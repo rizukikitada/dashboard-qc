@@ -102,17 +102,21 @@ table.over .bad{color:var(--bad);font-weight:600}
 .recent td{border-bottom:1px solid var(--line);padding:6px 4px;font-variant-numeric:tabular-nums}
 .recent td.num{text-align:right}
 .tv .tabs{display:none}
+.tv #view-dash{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
 /* Mode TV */
-.wrap.tv{height:100vh;min-height:0;overflow:hidden;padding:10px 18px;gap:8px}
+.wrap.tv{height:100vh;min-height:0;overflow:auto;padding:8px 16px;gap:6px}
 .tv .tiles{grid-template-columns:repeat(4,1fr);gap:10px}
 .tv .tile{padding:8px 14px}.tv .tile .v{font-size:34px}
-.tv .grid{flex:1;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px}
+.tv .grid{flex:1;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(230px,1fr));gap:8px}
 .tv .card{min-height:0;padding:10px 14px}.tv .card.wide{grid-column:auto}
 .tv .card h2{font-size:20px}.tv .sub,.tv .note,.tv .lede{display:none}
 .tv .chart{min-height:0}.tv .chart svg{position:absolute;inset:0;height:100%}
 .tv .chart .lbl,.tv .chart .tick text,.tv .chart .val,.tv .legend,.tv table.over{font-size:15px}
 .tv .bar{position:static;padding:2px 0}
 .tv h1{font-size:26px}
+.tv .logo{width:44px;height:44px}.tv .updated{margin:0}
+.tv .bar label{flex-direction:row;align-items:center;gap:6px}
+@media (max-height:820px){.tv .tile{padding:4px 12px}.tv .tile .v{font-size:26px;margin-top:0}.tv .tile .s{display:none}.tv .card h2{font-size:17px}.tv .legend{margin-bottom:2px}}
 </style>
 </head>
 <body>
@@ -331,7 +335,7 @@ table.over .bad{color:var(--bad);font-weight:600}
 
   // ---------- helpers ----------
   const isTV = () => $('wrap').classList.contains('tv');
-  const H = (el, def) => (isTV() && el.clientHeight > 80 ? el.clientHeight : def);
+  const H = (el, def) => (isTV() && el.clientHeight > 40 ? el.clientHeight : def);
   function message(el, text, err) { const p = document.createElement('p'); p.className = 'msg' + (err ? ' err' : ''); p.textContent = text; el.replaceChildren(p); }
   function tip(el) {
     let t = el.querySelector('.tip'); if (!t) { t = document.createElement('div'); t.className = 'tip'; t.hidden = true; el.appendChild(t); }
