@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard QC – NG Customer | PT Kitada Manufacturing Indonesia</title>
+<link rel="icon" href="logo.png">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<style>
+:root{
+  --color-fg:#1a1a1a;--color-fg-muted:#5f5f5f;--color-bg:#f6f6f4;--color-panel:#ffffff;--color-border-line:#e2e2de;
+  --color-ok:#1e8e4e;--color-warn:#d99a00;--color-bad:#d23b3b;
+  --font-anthropic-sans:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
+  --cds-font-size-caption:12px;--cds-font-size-body:14px;--cds-font-size-heading:16px;--cds-font-size-title:26px;--cds-font-weight-medium:600;
+  --cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:12px;--cds-gap-lg:16px;--cds-gap-xl:24px;
+  --cds-pad-xs:4px;--cds-pad-sm:8px;--cds-pad-md:12px;--cds-pad-lg:16px;--cds-pad-xl:24px;--cds-radius:10px;
+  --cds-chart-muted:#b4b4b0;--cds-chart-status-critical:#d23b3b;--cds-chart-grid:#ececea;--cds-chart-axis:#c8c8c4;--cds-chart-reference:#8a8a86;
+  --cds-text-secondary:#5f5f5f;--cds-surface-popover:#ffffff;--cds-border:#dcdcd8;--cds-shadow-popover:0 4px 16px rgba(0,0,0,.12);
+  --c0:#2f80ed;--c1:#eb7a2f;--c2:#27a69a;--c3:#f2994a;
+}
+@media (prefers-color-scheme: dark){:root{
+  --color-fg:#ececec;--color-fg-muted:#a8a8a8;--color-bg:#161616;--color-panel:#222222;--color-border-line:#363636;
+  --color-ok:#3fbf73;--color-warn:#e8b030;--color-bad:#ef5b5b;
+  --cds-chart-muted:#5c5c5c;--cds-chart-status-critical:#ef5b5b;--cds-chart-grid:#333333;--cds-chart-axis:#4a4a4a;--cds-chart-reference:#9a9a9a;
+  --cds-text-secondary:#a8a8a8;--cds-surface-popover:#2b2b2b;--cds-border:#444444;--cds-shadow-popover:0 4px 16px rgba(0,0,0,.5);
+  --c0:#4c95f5;--c1:#f08c48;--c2:#3cbcae;--c3:#f5a55c;
+}}
+html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-body)}
+#dash-root{padding:var(--cds-pad-md)}
+.dash-select{font:inherit;color:var(--color-fg);background-color:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:6px 10px}
+.dash-skeleton{color:transparent!important;background:var(--color-border-line);border-radius:4px;display:inline-block;min-width:3em}
+.qc-updated{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+</style>
+<script>
+// Runtime kecil pengganti platform dashboard: memuat data dari Google Sheets dan menggambar ulang diagram.
+window.dash = (function () {
+  const loaders = {}, calcs = {}, draws = {}, cache = {};
+  const defaults = { minggu: '', model: '', jenis: '' };
+  let params = Object.assign({}, defaults);
+  const state = { logbook: { status: 'loading', data: [] } };
+  function data(id) {
+    if (state[id]) return state[id];
+    const c = calcs[id];
+    if (!c) return { status: 'missing', data: [] };
+    if (!(id in cache)) {
+      const ins = c.inputs.map(data);
+      const bad = ins.find((x) => x.status !== 'ok');
+      if (bad) return { status: bad.status, data: null };
+      cache[id] = { status: 'ok', data: c.fn.apply(null, ins.map((x) => x.data)) };
+    }
+    return cache[id];
+  }
+  function run(name) {
+    document.querySelectorAll('[data-draw="' + name + '"]').forEach((el) => { try { draws[name](el); } catch (e) { console.error(name, e); } });
+  }
+  function redraw() { Object.keys(cache).forEach((k) => delete cache[k]); Object.keys(draws).forEach(run); }
+  return {
+    loader: (id, o) => { loaders[id] = o; },
+    calc: (id, o) => { calcs[id] = o; },
+    draw: (name, fn) => { if (fn) draws[name] = fn; else run(name); },
+    data, params: () => params,
+    setParams: (o) => { params = Object.assign({}, params, o); redraw(); },
+    resetParams: () => { params = Object.assign({}, defaults); redraw(); },
+    colors: ['var(--c0)', 'var(--c1)', 'var(--c2)', 'var(--c3)'],
+    onData: () => {}, refresh: () => window.QC_load && window.QC_load(),
+    _loaders: loaders, _state: state, _redraw: redraw,
+  };
+})();
+</script>
+</head>
+<body>
+<div id="dash-root">
+<style>
+#dash-root{--dash-gutter:var(--cds-pad-md)}
+.qc-wrap{min-height:calc(100vh - 2*var(--cds-pad-md));display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.qc-brand{display:flex;align-items:center;gap:var(--cds-gap-md)}
+.qc-logo{width:56px;height:56px;flex:none;object-fit:contain;background:#fff;border-radius:50%;padding:2px}
+.qc-company{margin:0;font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);letter-spacing:.08em;color:var(--color-fg-muted)}
+.qc-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.qc-lede{color:var(--color-fg-muted);margin:var(--cds-gap-xs) 0 0}
+.qc-lede b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.qc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:var(--cds-gap-lg)}
+.qc-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.qc-card.wide{grid-column:1/-1}
+.qc-card h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0}
+.qc-sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:2px 0 var(--cds-gap-md)}
+.qc-chart{position:relative;min-height:300px}
+.qc-chart svg{display:block;width:100%;overflow:visible}
+.qc-chart .tick text,.qc-chart .lbl{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans)}
+.qc-chart .val{fill:var(--color-fg);font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.qc-chart .domain{stroke:var(--cds-chart-axis)}
+.qc-chart .tick line{stroke:var(--cds-chart-grid)}
+.qc-legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--cds-text-secondary);margin-bottom:var(--cds-gap-sm)}
+.qc-legend span{display:inline-flex;align-items:center;gap:6px}
+.qc-legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+#dash-root{--qc-4L45:#8b5cf6;--qc-5J45:#22a35a;--qc-5H45:#2f7fe0}
+.qc-legend .m1{background:var(--qc-4L45)}.qc-legend .m2{background:var(--qc-5J45)}.qc-legend .m3{background:var(--qc-5H45)}
+.qc-legend .st-open{background:var(--color-bad)}.qc-legend .st-prog{background:var(--color-warn)}.qc-legend .st-closed{background:var(--color-ok)}
+.qc-legend .tl{width:16px;height:0;border-top:2px solid var(--qc-c3);border-radius:0}
+.qc-legend .tg{width:14px;height:0;border-top:2px dashed var(--cds-chart-status-critical);border-radius:0}
+.qc-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 10px;font-size:var(--cds-font-size-caption);white-space:nowrap;z-index:5}
+.qc-tip .k{color:var(--cds-text-secondary)}
+.qc-filters{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;align-items:end;gap:var(--cds-gap-md);background:var(--color-bg);padding:var(--cds-pad-sm) 0;border-bottom:1px solid var(--color-border-line)}
+.qc-filters label{display:flex;flex-direction:column;gap:4px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.qc-filters select{min-width:160px}
+.qc-reset{font:inherit;font-size:var(--cds-font-size-caption);background:none;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:6px 12px;color:var(--color-fg);cursor:pointer}
+.qc-reset:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}
+.qc-note{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0}
+.qc-chart rect{cursor:pointer}
+.qc-sheetbtn{text-decoration:none;display:inline-block;border-color:var(--color-ok);color:var(--color-ok)}
+.qc-sheetbtn:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}
+.qc-tvbtn[aria-pressed="true"]{background:var(--color-fg);color:var(--color-bg)}
+/* Mode TV: semua diagram muat 1 layar, huruf besar */
+.qc-wrap.qc-tv{height:100vh;min-height:0;overflow:hidden;background:var(--color-bg);padding:12px 20px;box-sizing:border-box;gap:10px}
+.qc-tv .qc-grid{flex:1;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:12px}
+.qc-tv .qc-card{display:flex;flex-direction:column;min-height:0;padding:12px 16px}
+.qc-tv .qc-card h2{font-size:22px;margin-bottom:6px}
+.qc-tv .qc-sub,.qc-tv .qc-note{display:none}
+.qc-tv .qc-chart{flex:1;min-height:0}
+.qc-tv .qc-chart svg{position:absolute;inset:0;height:100%}
+.qc-tv .qc-chart .tick text,.qc-tv .qc-chart .lbl,.qc-tv .qc-chart .val{font-size:15px}
+.qc-tv .qc-legend{font-size:15px;margin-bottom:4px}
+.qc-tv .qc-title{font-size:28px}
+.qc-tv .qc-lede{font-size:18px;margin:0}
+.qc-tv .qc-logo{width:52px;height:52px}
+.qc-tv #judul{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.qc-tv .qc-filters{position:static;padding:4px 0}
+.qc-tv .qc-tip{font-size:15px}
+.qc-err{color:var(--color-bad);font-size:var(--cds-font-size-caption)}
+</style>
+
+<div class="qc-wrap" id="qc-wrap">
+  <header id="judul">
+    <div class="qc-brand">
+      <img class="qc-logo" src="logo.png" alt="Logo PT Kitada Manufacturing Indonesia">
+      <div>
+        <p class="qc-company">PT KITADA MANUFACTURING INDONESIA</p>
+        <h1 class="qc-title">Dashboard QC – NG Customer</h1>
+      </div>
+    </div>
+    <p class="qc-lede">Total <b data-draw="total" data-source="ringkasan" data-field="total" class="dash-skeleton">—</b> pcs NG customer dari <b data-draw="kasus" data-source="ringkasan" data-field="kasus" class="dash-skeleton">—</b> kasus (<span data-draw="periode">—</span>). Jenis NG terbanyak: <b data-draw="topjenis" data-source="per_jenis" data-field="jenis_ng" data-row="0">—</b>, <b data-draw="toppct" data-source="per_jenis" data-field="pct" data-row="0">—</b> dari total.</p>
+    <p class="qc-updated" id="qc-updated">Memuat data dari Google Sheets…</p>
+  </header>
+
+  <div class="qc-filters" id="filter">
+    <label>Minggu<select class="dash-select" data-draw="f_minggu" aria-label="Pilih minggu"></select></label>
+    <label>Model<select class="dash-select" data-draw="f_model" aria-label="Pilih model"></select></label>
+    <label>Jenis NG<select class="dash-select" data-draw="f_jenis" aria-label="Pilih jenis NG"></select></label>
+    <button type="button" class="qc-reset" id="reset-filter">Reset filter</button>
+    <a class="qc-reset qc-sheetbtn" id="buka-sheet" href="https://docs.google.com/spreadsheets/d/15gwHlOQdqOaHQ1d3A4ext-YVul0T5cgxxXM6Cqzzmrw/edit" target="_blank" rel="noopener noreferrer">Buka Google Sheets (data detail) ↗</a>
+    <button type="button" class="qc-reset qc-tvbtn" id="tv-mode" aria-pressed="false">Mode TV (layar penuh)</button>
+    <p class="qc-note">Klik batang di diagram untuk memfilter.</p>
+  </div>
+
+  <div class="qc-grid">
+    <section class="qc-card" id="tren-mingguan" data-embeddable>
+      <h2>Tren Qty NG per minggu</h2>
+      <p class="qc-sub">Batang = qty NG (pcs) per minggu, ditumpuk per model. Garis tren menghubungkan total tiap minggu. Garis putus = target maks. per minggu. Mengikuti filter model dan jenis NG.</p>
+      <div class="qc-legend"><span><i class="m1"></i>4L45</span><span><i class="m2"></i>5J45</span><span><i class="m3"></i>5H45</span><span><i class="tl"></i>Tren naik/turun</span><span><i class="tg"></i>Target ≤ <span data-draw="target">—</span> pcs</span></div>
+      <div class="qc-chart" data-draw="tren" data-source="per_minggu_model per_minggu"></div>
+    </section>
+
+    <section class="qc-card" id="pareto-jenis" data-embeddable>
+      <h2>Pareto jenis NG</h2>
+      <p class="qc-sub">Qty NG (pcs) per jenis NG, urut dari terbanyak. Batang biru = jenis NG yang menyumbang 80% pertama dari total NG (prioritas perbaikan).</p>
+      <div class="qc-chart" data-draw="pareto" data-source="per_jenis"></div>
+    </section>
+
+    <section class="qc-card" id="status-kasus" data-embeddable>
+      <h2>Status kasus NG</h2>
+      <p class="qc-sub">Jumlah kasus per status. Angka di tengah = closing rate (kasus Closed ÷ semua kasus).</p>
+      <div class="qc-chart" data-draw="status" data-source="per_status"></div>
+    </section>
+
+    <section class="qc-card" id="status-mingguan" data-embeddable>
+      <h2>Status kasus per minggu</h2>
+      <p class="qc-sub">Jumlah kasus per minggu, ditumpuk per status (mengikuti filter model dan jenis NG).</p>
+      <div class="qc-legend"><span><i class="st-open"></i>Open</span><span><i class="st-prog"></i>On Progress</span><span><i class="st-closed"></i>Closed</span></div>
+      <div class="qc-chart" data-draw="status_minggu" data-source="per_minggu_status"></div>
+    </section>
+
+    <section class="qc-card" id="ng-per-model" data-embeddable>
+      <h2>Qty NG per model</h2>
+      <p class="qc-sub">Total pcs dan persentase dari seluruh NG.</p>
+      <div class="qc-chart" data-draw="model" data-source="per_model"></div>
+    </section>
+
+    <section class="qc-card" id="top-part" data-embeddable>
+      <h2>Top 10 part NG</h2>
+      <p class="qc-sub">Part dengan qty NG terbanyak.</p>
+      <div class="qc-chart" data-draw="part" data-source="per_part"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+dash.loader('logbook', {
+  description: "Membaca sheet 'Logbook NG': mencari baris judul kolom, mengubah tiap baris jadi data, mengubah tanggal (mis. 17-Des-2026 atau 17/12/2026) jadi format YYYY-MM-DD, dan menambah kolom minggu (nomor minggu ISO, Senin–Minggu). Baris tanpa tanggal atau tanpa Qty NG dilewati.",
+  fn: ({ answer }) => {
+    if (answer && answer.error) throw new Error(answer.error.message || String(answer.error));
+    const values = (answer && answer.values) || [];
+    const hi = values.findIndex((r) => (r || []).some((c) => String(c).trim().toLowerCase() === 'tgl surat jalan'));
+    if (hi < 0) throw new Error("Judul kolom 'Tgl Surat Jalan' tidak ditemukan di sheet Logbook NG.");
+    const head = values[hi].map((c) => String(c).trim().toLowerCase());
+    const col = (name) => { const i = head.indexOf(name); if (i < 0) throw new Error("Kolom '" + name + "' tidak ditemukan di sheet Logbook NG."); return i; };
+    const ci = { tgl: col('tgl surat jalan'), kode: col('kode part'), nama: col('nama part'), model: col('jenis model'), qty: col('qty ng'), jenis: col('jenis ng'), status: col('status') };
+    const MON = { jan: 1, feb: 2, peb: 2, mar: 3, apr: 4, mei: 5, may: 5, jun: 6, jul: 7, agu: 8, agt: 8, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, des: 12, dec: 12 };
+    const pad = (n) => String(n).padStart(2, '0');
+    const parseDate = (v) => {
+      const s = String(v || '').trim();
+      let m;
+      if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return [+m[1], +m[2], +m[3]];
+      if ((m = s.match(/^(\d{1,2})[-\s]([A-Za-z]{3})[A-Za-z]*[-\s](\d{2,4})$/))) { const mo = MON[m[2].toLowerCase()]; if (mo) return [m[3].length === 2 ? 2000 + +m[3] : +m[3], mo, +m[1]]; }
+      if ((m = s.match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})$/))) return [+m[3], +m[2], +m[1]];
+      return null;
+    };
+    const isoWeek = (y, mo, d) => {
+      const t = new Date(Date.UTC(y, mo - 1, d));
+      const day = t.getUTCDay() || 7;
+      t.setUTCDate(t.getUTCDate() + 4 - day);
+      const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+      return Math.ceil(((t - y0) / 86400000 + 1) / 7);
+    };
+    const rows = [];
+    for (const r of values.slice(hi + 1)) {
+      if (!r) continue;
+      const dt = parseDate(r[ci.tgl]);
+      const qty = Number(String(r[ci.qty] ?? '').replace(',', '.'));
+      if (!dt || !(qty > 0)) continue;
+      const [y, mo, d] = dt;
+      rows.push({
+        tanggal: y + '-' + pad(mo) + '-' + pad(d),
+        minggu: 'W' + pad(isoWeek(y, mo, d)),
+        kode_part: String(r[ci.kode] ?? '').trim(),
+        nama_part: String(r[ci.nama] ?? '').trim(),
+        model: String(r[ci.model] ?? '').trim(),
+        qty_ng: qty,
+        jenis_ng: String(r[ci.jenis] ?? '').trim(),
+        status: String(r[ci.status] ?? '').trim(),
+      });
+    }
+    return { data: rows, columns: ['tanggal', 'minggu', 'kode_part', 'nama_part', 'model', 'qty_ng', 'jenis_ng', 'status'], meta: [{ label: 'Range dibaca', value: String(answer.range || '') }] };
+  },
+});
+
+const TARGET = 100; // target Qty NG maks. per minggu (dari sheet Dashboard KPI QC)
+window.QC_TARGET = TARGET;
+const num = (v) => +v || 0;
+window.QC_filt = function (logbook, skipWeek) {
+  const p = dash.params() || {};
+  return logbook.filter((r) => (skipWeek || !p.minggu || r.minggu === p.minggu) && (!p.model || r.model === p.model) && (!p.jenis || r.jenis_ng === p.jenis));
+};
+const filt = window.QC_filt;
+
+dash.calc('per_minggu_model', {
+  title: 'Qty NG per minggu per model',
+  description: 'Jumlah qty_ng dikelompokkan per minggu dan model.',
+  fn: (all) => {
+    const logbook = filt(all, true);
+    const m = d3.rollup(logbook, (v) => d3.sum(v, (r) => num(r.qty_ng)), (r) => r.minggu, (r) => r.model);
+    const first = d3.rollup(logbook, (v) => d3.min(v, (r) => r.tanggal), (r) => r.minggu);
+    const out = [];
+    [...m.keys()].sort((a, b) => d3.ascending(first.get(a), first.get(b))).forEach((w) => {
+      for (const [model, qty] of m.get(w)) out.push({ minggu: w, model, qty });
+    });
+    return out;
+  },
+  inputs: ['logbook'],
+});
+
+dash.calc('per_minggu', {
+  title: 'Qty NG per minggu',
+  description: 'Total qty_ng dan jumlah kasus per minggu (ISO, Senin–Minggu).',
+  inputs: ['logbook'],
+  fn: (all) => d3.groups(filt(all, true), (r) => r.minggu)
+    .map(([minggu, v]) => ({ minggu, qty: d3.sum(v, (r) => num(r.qty_ng)), kasus: v.length, mulai: d3.min(v, (r) => r.tanggal), selesai: d3.max(v, (r) => r.tanggal) }))
+    .sort((a, b) => d3.ascending(a.mulai, b.mulai)),
+});
+
+dash.calc('per_jenis', {
+  title: 'Qty NG per jenis NG',
+  description: 'Total qty_ng per jenis NG, urut terbanyak, dengan persentase dan kumulatif.',
+  inputs: ['logbook'],
+  fn: (all) => {
+    const logbook = filt(all);
+    const total = d3.sum(logbook, (r) => num(r.qty_ng));
+    let cum = 0;
+    return d3.rollups(logbook, (v) => d3.sum(v, (r) => num(r.qty_ng)), (r) => r.jenis_ng)
+      .sort((a, b) => b[1] - a[1])
+      .map(([jenis_ng, qty]) => { cum += qty; return { jenis_ng, qty, pct: qty / total, kumulatif: cum / total }; });
+  },
+});
+
+dash.calc('per_model', {
+  title: 'Qty NG per model',
+  description: 'Total qty_ng per model dan persentasenya.',
+  inputs: ['logbook'],
+  fn: (all) => {
+    const logbook = filt(all);
+    const total = d3.sum(logbook, (r) => num(r.qty_ng));
+    return d3.rollups(logbook, (v) => ({ qty: d3.sum(v, (r) => num(r.qty_ng)), kasus: v.length }), (r) => r.model)
+      .map(([model, o]) => ({ model, qty: o.qty, kasus: o.kasus, pct: o.qty / total }))
+      .sort((a, b) => b.qty - a.qty);
+  },
+});
+
+dash.calc('per_part', {
+  title: 'Top 10 part NG',
+  description: 'Total qty_ng per part (nama part + model), 10 terbanyak.',
+  inputs: ['logbook'],
+  fn: (all) => d3.rollups(filt(all), (v) => ({ qty: d3.sum(v, (r) => num(r.qty_ng)), model: v[0].model }), (r) => r.nama_part)
+    .map(([nama_part, o]) => ({ nama_part, model: o.model, qty: o.qty }))
+    .sort((a, b) => b.qty - a.qty).slice(0, 10),
+});
+
+const STATUS_ORDER = ['Open', 'On Progress', 'Closed'];
+window.QC_STATUS = STATUS_ORDER;
+const normStatus = (s) => { const t = String(s || '').trim().toLowerCase(); if (t === 'closed' || t === 'close') return 'Closed'; if (t === 'open') return 'Open'; if (t.startsWith('on prog')) return 'On Progress'; return t ? String(s).trim() : '(kosong)'; };
+
+dash.calc('per_status', {
+  title: 'Kasus NG per status',
+  description: 'Jumlah kasus (baris logbook) dan qty_ng per status, sesuai filter. Open / On Progress / Closed dibaca tanpa beda huruf besar-kecil.',
+  inputs: ['logbook'],
+  fn: (all) => {
+    const logbook = filt(all);
+    const total = logbook.length;
+    const g = d3.rollups(logbook, (v) => ({ kasus: v.length, qty: d3.sum(v, (r) => num(r.qty_ng)) }), (r) => normStatus(r.status));
+    const rank = (s) => { const i = STATUS_ORDER.indexOf(s); return i < 0 ? 99 : i; };
+    return g.map(([status, o]) => ({ status, kasus: o.kasus, qty: o.qty, pct: total ? o.kasus / total : 0 }))
+      .sort((a, b) => rank(a.status) - rank(b.status));
+  },
+});
+
+dash.calc('per_minggu_status', {
+  title: 'Kasus NG per minggu per status',
+  description: 'Jumlah kasus per minggu dan status, mengikuti filter model dan jenis NG.',
+  inputs: ['logbook'],
+  fn: (all) => {
+    const logbook = filt(all, true);
+    const first = d3.rollup(logbook, (v) => d3.min(v, (r) => r.tanggal), (r) => r.minggu);
+    const m = d3.rollup(logbook, (v) => v.length, (r) => r.minggu, (r) => normStatus(r.status));
+    const out = [];
+    [...m.keys()].sort((a, b) => d3.ascending(first.get(a), first.get(b))).forEach((w) => {
+      for (const [status, kasus] of m.get(w)) out.push({ minggu: w, status, kasus });
+    });
+    return out;
+  },
+});
+
+dash.calc('ringkasan', {
+  title: 'Ringkasan NG customer',
+  description: 'Total qty_ng, jumlah kasus, dan rentang tanggal surat jalan, sesuai filter.',
+  inputs: ['logbook'],
+  fn: (all) => { const logbook = filt(all); return [{ total: d3.sum(logbook, (r) => num(r.qty_ng)), kasus: logbook.length, dari: d3.min(logbook, (r) => r.tanggal), sampai: d3.max(logbook, (r) => r.tanggal) }]; },
+});
+</script>
+
+<script>
+(function () {
+  const fmtD = d3.utcFormat('%d %b %Y');
+  const pct = d3.format('.0%');
+  const colors = () => (dash.colors || []);
+  const root = document.getElementById('dash-root') || document.documentElement;
+  const c = colors();
+  root.style.setProperty('--qc-c0', c[0]); root.style.setProperty('--qc-c1', c[1]); root.style.setProperty('--qc-c2', c[2]); root.style.setProperty('--qc-c3', c[3]);
+  const MODELS = ['4L45', '5J45', '5H45'];
+  // Warna tetap per model: 4L45 ungu, 5J45 hijau, 5H45 biru
+  const MODEL_COLOR = { '4L45': 'var(--qc-4L45)', '5J45': 'var(--qc-5J45)', '5H45': 'var(--qc-5H45)' };
+  const modelColor = (m) => MODEL_COLOR[m] || 'var(--cds-chart-muted)';
+
+  function state(el, d) {
+    if (d.status === 'ok' && (!d.data || !d.data.length)) { el.classList.remove('dash-skeleton'); const p = document.createElement('p'); p.className = 'qc-note'; p.textContent = 'Tidak ada NG untuk filter ini.'; el.replaceChildren(p); return false; }
+    if (d.status === 'ok') { el.classList.remove('dash-skeleton'); return true; }
+    if (d.status === 'loading') { el.classList.add('dash-skeleton'); el.textContent = ''; return false; }
+    el.classList.remove('dash-skeleton');
+    if (d.status === 'error') { const p = document.createElement('p'); p.className = 'qc-err'; p.textContent = 'Data diagram ini gagal dimuat.'; el.replaceChildren(p); }
+    else el.textContent = '—';
+    return false;
+  }
+  function textOut(id, f) {
+    return (el) => { const d = dash.data(id); if (d.status !== 'ok' || !d.data || !d.data.length) { el.textContent = '—'; if (d.status !== 'loading') el.classList.remove('dash-skeleton'); return; } el.classList.remove('dash-skeleton'); el.textContent = f(d.data); };
+  }
+  dash.draw('total', textOut('ringkasan', (r) => d3.format(',')(r[0].total)));
+  dash.draw('kasus', textOut('ringkasan', (r) => r[0].kasus));
+  dash.draw('periode', textOut('ringkasan', (r) => fmtD(new Date(r[0].dari)) + ' – ' + fmtD(new Date(r[0].sampai))));
+  dash.draw('topjenis', textOut('per_jenis', (r) => r[0].jenis_ng));
+  dash.draw('toppct', textOut('per_jenis', (r) => pct(r[0].pct)));
+  dash.draw('target', (el) => { el.textContent = window.QC_TARGET; });
+
+  // Filter
+  const setP = (o) => dash.setParams(o);
+  function selectDraw(name, param, allLabel, valuesOf) {
+    dash.draw(name, (sel) => {
+      const g = dash.data('logbook');
+      const vals = g.status === 'ok' ? valuesOf(g.data) : [];
+      const cur = (dash.params() || {})[param] || '';
+      if (cur && !vals.includes(cur)) vals.push(cur);
+      sel.replaceChildren(new Option(allLabel, ''), ...vals.map((v) => new Option(v)));
+      sel.value = cur;
+      sel.onchange = () => setP({ [param]: sel.value || '' });
+    });
+  }
+  selectDraw('f_minggu', 'minggu', 'Semua minggu', (rows) => d3.groups(rows, (r) => r.minggu).sort((a, b) => d3.ascending(d3.min(a[1], (r) => r.tanggal), d3.min(b[1], (r) => r.tanggal))).map((d) => d[0]));
+  selectDraw('f_model', 'model', 'Semua model', (rows) => [...new Set(rows.map((r) => r.model))].sort());
+  selectDraw('f_jenis', 'jenis', 'Semua jenis NG', (rows) => [...new Set(rows.map((r) => r.jenis_ng))].sort());
+  document.querySelectorAll('#reset-filter').forEach((b) => b.addEventListener('click', () => dash.resetParams()));
+  // Mode TV
+  window.QC_tvH = (el, def) => { const w = el.closest('.qc-wrap'); return w && w.classList.contains('qc-tv') && el.clientHeight > 80 ? el.clientHeight : def; };
+  const DRAWS = ['tren', 'pareto', 'status', 'status_minggu', 'model', 'part'];
+  const setTV = (on) => {
+    document.querySelectorAll('#qc-wrap').forEach((w) => w.classList.toggle('qc-tv', on));
+    document.querySelectorAll('#tv-mode').forEach((b) => b.setAttribute('aria-pressed', on ? 'true' : 'false'));
+    requestAnimationFrame(() => DRAWS.forEach((n) => dash.draw(n)));
+  };
+  document.querySelectorAll('#tv-mode').forEach((b) => b.addEventListener('click', () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    const w = document.getElementById('qc-wrap');
+    if (on && w && w.requestFullscreen) w.requestFullscreen().catch(() => {});
+    if (!on && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    setTV(on);
+  }));
+  document.addEventListener('fullscreenchange', () => { requestAnimationFrame(() => DRAWS.forEach((n) => dash.draw(n))); });
+  window.addEventListener('resize', () => { const w = document.getElementById('qc-wrap'); if (w && w.classList.contains('qc-tv')) DRAWS.forEach((n) => dash.draw(n)); });
+  const toggle = (param, v) => { const cur = (dash.params() || {})[param] || ''; setP({ [param]: cur === v ? '' : v }); };
+
+  function tip(el) {
+    let t = el.querySelector('.qc-tip');
+    if (!t) { t = document.createElement('div'); t.className = 'qc-tip'; t.hidden = true; el.appendChild(t); }
+    return {
+      show(ev, lines) {
+        t.replaceChildren(...lines.map(([k, v]) => { const row = document.createElement('div'); if (k) { const s = document.createElement('span'); s.className = 'k'; s.textContent = k + ': '; row.appendChild(s); } row.appendChild(document.createTextNode(v)); return row; }));
+        t.hidden = false;
+        const b = el.getBoundingClientRect();
+        let x = ev.clientX - b.left + 12, y = ev.clientY - b.top + 12;
+        if (x + t.offsetWidth > b.width) x = Math.max(0, ev.clientX - b.left - t.offsetWidth - 12);
+        t.style.left = x + 'px'; t.style.top = y + 'px';
+      },
+      hide() { t.hidden = true; },
+    };
+  }
+  function measure(svg, texts) {
+    const g = svg.append('g');
+    const w = d3.max(texts, (s) => { const n = g.append('text').attr('class', 'lbl').text(s).node(); return n.getComputedTextLength(); }) || 0;
+    g.remove(); return w;
+  }
+
+  // Tren mingguan bertumpuk per model
+  dash.draw('tren', (el) => {
+    const d = dash.data('per_minggu_model'), w = dash.data('per_minggu');
+    if (!state(el, d) || w.status !== 'ok') return;
+    const weeks = w.data.map((r) => r.minggu);
+    const byW = d3.group(d.data, (r) => r.minggu);
+    const stackRows = weeks.map((wk) => { const o = { minggu: wk }; MODELS.forEach((m) => { o[m] = d3.sum((byW.get(wk) || []).filter((r) => r.model === m), (r) => r.qty); }); return o; });
+    const series = d3.stack().keys(MODELS)(stackRows);
+    const W = el.clientWidth || 600, H = window.QC_tvH(el, 380), M = { t: 24, r: 12, b: 30, l: 44 };
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Diagram batang bertumpuk qty NG per minggu per model, dengan garis target');
+    const yMax = Math.max(d3.max(w.data, (r) => r.qty), window.QC_TARGET) * 1.12;
+    const x = d3.scaleBand(weeks, [M.l, W - M.r]).padding(0.35);
+    const y = d3.scaleLinear([0, yMax], [H - M.b, M.t]).nice();
+    svg.append('g').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - M.l - M.r))).call((g) => g.select('.domain').remove());
+    svg.append('g').attr('transform', `translate(0,${H - M.b})`).call(d3.axisBottom(x).tickSize(0).tickPadding(8));
+    const tp = tip(el);
+    svg.append('g').selectAll('g').data(series).join('g').style('fill', (s) => modelColor(s.key))
+      .selectAll('rect').data((s) => s.map((p) => Object.assign(p, { key: s.key }))).join('rect')
+      .attr('x', (p) => x(p.data.minggu)).attr('width', x.bandwidth())
+      .attr('y', (p) => y(p[1])).attr('height', (p) => Math.max(0, y(p[0]) - y(p[1])))
+      .style('opacity', (p) => { const sw = (dash.params() || {}).minggu; return !sw || sw === p.data.minggu ? 1 : 0.3; })
+      .on('click', (ev, p) => toggle('minggu', p.data.minggu))
+      .on('mousemove', (ev, p) => { const wr = w.data.find((r) => r.minggu === p.data.minggu); tp.show(ev, [[null, p.data.minggu + ' · ' + p.key], ['Qty model', (p[1] - p[0]) + ' pcs'], ['Total minggu', wr.qty + ' pcs'], ['Kasus', wr.kasus]]); })
+      .on('mouseleave', () => tp.hide());
+    svg.append('g').selectAll('text').data(w.data).join('text').attr('class', 'val').attr('text-anchor', 'middle')
+      .attr('x', (r) => x(r.minggu) + x.bandwidth() / 2).attr('y', (r) => y(r.qty) - 10)
+      .style('fill', (r) => r.qty > window.QC_TARGET ? 'var(--cds-chart-status-critical)' : 'var(--color-fg)').text((r) => r.qty);
+    const tx = (r) => x(r.minggu) + x.bandwidth() / 2;
+    svg.append('path').datum(w.data).attr('fill', 'none').style('stroke', colors()[3]).attr('stroke-width', 2.5)
+      .attr('d', d3.line().x(tx).y((r) => y(r.qty)));
+    svg.append('g').selectAll('circle').data(w.data).join('circle').attr('r', 5)
+      .attr('cx', tx).attr('cy', (r) => y(r.qty)).style('fill', colors()[3]).style('stroke', 'var(--color-panel)').attr('stroke-width', 1.5)
+      .on('mousemove', (ev, r) => { const i = w.data.indexOf(r); const prev = i > 0 ? w.data[i - 1].qty : null; tp.show(ev, [[null, r.minggu], ['Total', r.qty + ' pcs'], ['vs minggu lalu', prev == null ? '—' : (r.qty - prev > 0 ? '▲ +' : r.qty - prev < 0 ? '▼ ' : '') + (r.qty - prev) + ' pcs']]); })
+      .on('mouseleave', () => tp.hide());
+    svg.append('line').attr('x1', M.l).attr('x2', W - M.r).attr('y1', y(window.QC_TARGET)).attr('y2', y(window.QC_TARGET))
+      .style('stroke', 'var(--cds-chart-status-critical)').attr('stroke-width', 1.5).attr('stroke-dasharray', '5 4');
+  });
+
+  // Pareto jenis NG (batang tegak + garis kumulatif)
+  dash.draw('pareto', (el) => {
+    const d = dash.data('per_jenis');
+    if (!state(el, d)) return;
+    const rows = d.data;
+    const W = el.clientWidth || 500;
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', 'Diagram pareto batang tegak qty NG per jenis NG, urut dari terbanyak');
+    const lw = measure(svg, rows.map((r) => r.jenis_ng));
+    const yw = measure(svg, [String(rows[0].qty)]);
+    const M = { t: 20, r: 8, b: Math.min(lw, 140) * 0.75 + 16, l: yw + 14 };
+    const H = Math.max(window.QC_tvH(el, 280 + M.b), M.b + 80);
+    svg.attr('viewBox', `0 0 ${W} ${H}`);
+    const x = d3.scaleBand(rows.map((r) => r.jenis_ng), [M.l, W - M.r]).padding(0.2);
+    const y = d3.scaleLinear([0, rows[0].qty * 1.1], [H - M.b, M.t]).nice();
+    svg.append('g').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - M.l - M.r))).call((g) => g.select('.domain').remove());
+    const xa = svg.append('g').attr('transform', `translate(0,${H - M.b})`).call(d3.axisBottom(x).tickSize(0).tickPadding(6));
+    xa.selectAll('text').attr('text-anchor', 'end').attr('transform', 'rotate(-45)').attr('dx', '-0.4em').attr('dy', '0.3em')
+      .text((s) => s.length > 18 ? s.slice(0, 17) + '…' : s);
+    const tp = tip(el);
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (r) => x(r.jenis_ng)).attr('width', x.bandwidth())
+      .attr('y', (r) => y(r.qty)).attr('height', (r) => Math.max(1, y(0) - y(r.qty)))
+      .style('fill', (r) => r.kumulatif - r.pct < 0.8 ? colors()[0] : 'var(--cds-chart-muted)')
+      .style('opacity', (r) => { const j = (dash.params() || {}).jenis; return !j || j === r.jenis_ng ? 1 : 0.3; })
+      .on('click', (ev, r) => toggle('jenis', r.jenis_ng))
+      .on('mousemove', (ev, r) => tp.show(ev, [[null, r.jenis_ng], ['Qty', r.qty + ' pcs'], ['% total', d3.format('.1%')(r.pct)], ['Kumulatif', d3.format('.1%')(r.kumulatif)]]))
+      .on('mouseleave', () => tp.hide());
+    if (x.bandwidth() >= 14) {
+      svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'val').attr('text-anchor', 'middle')
+        .attr('x', (r) => x(r.jenis_ng) + x.bandwidth() / 2).attr('y', (r) => y(r.qty) - 4).text((r) => r.qty);
+    }
+  });
+
+  function hbars(name, id, labelOf, colorOf, valueText, tipLines, aria, onClick) {
+    dash.draw(name, (el) => {
+      const d = dash.data(id);
+      if (!state(el, d)) return;
+      const rows = d.data, W = el.clientWidth || 400;
+      el.replaceChildren();
+      const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', aria);
+      const lw = Math.min(measure(svg, rows.map(labelOf)), W * 0.45);
+      const vw = measure(svg, rows.map(valueText)) + 8;
+      const rowH = rows.length > 5 ? 24 : 44, M = { t: 4, r: 4, b: 4, l: lw + 10 };
+      const H = window.QC_tvH(el, M.t + rows.length * rowH + M.b);
+      svg.attr('viewBox', `0 0 ${W} ${H}`);
+      const y = d3.scaleBand(rows.map(labelOf), [M.t, H - M.b]).padding(0.25);
+      const x = d3.scaleLinear([0, d3.max(rows, (r) => r.qty)], [M.l, W - M.r - vw]);
+      svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'lbl').attr('text-anchor', 'end')
+        .attr('x', M.l - 8).attr('y', (r) => y(labelOf(r)) + y.bandwidth() / 2).attr('dy', '0.35em').text(labelOf);
+      const tp = tip(el);
+      svg.append('g').selectAll('rect').data(rows).join('rect').attr('rx', 2)
+        .attr('x', M.l).attr('y', (r) => y(labelOf(r))).attr('height', y.bandwidth()).attr('width', (r) => Math.max(1, x(r.qty) - M.l))
+        .style('fill', colorOf)
+        .on('click', (ev, r) => onClick && onClick(r))
+        .on('mousemove', (ev, r) => tp.show(ev, tipLines(r))).on('mouseleave', () => tp.hide());
+      svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'val')
+        .attr('x', (r) => x(r.qty) + 4).attr('y', (r) => y(labelOf(r)) + y.bandwidth() / 2).attr('dy', '0.35em').text(valueText);
+    });
+  }
+  // Status
+  const statusColor = (s) => s === 'Closed' ? 'var(--color-ok)' : s === 'On Progress' ? 'var(--color-warn)' : s === 'Open' ? 'var(--color-bad)' : 'var(--cds-chart-muted)';
+
+  dash.draw('status', (el) => {
+    const d = dash.data('per_status');
+    if (!state(el, d)) return;
+    const rows = d.data, total = d3.sum(rows, (r) => r.kasus);
+    const closed = (rows.find((r) => r.status === 'Closed') || { kasus: 0 }).kasus;
+    const W = el.clientWidth || 400, H = window.QC_tvH(el, 300);
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+      .attr('aria-label', 'Diagram donat jumlah kasus NG per status: ' + rows.map((r) => r.status + ' ' + r.kasus).join(', '));
+    const legendW = Math.min(200, W * 0.45);
+    const R = Math.min((W - legendW - 24) / 2, H / 2 - 10), cx = R + 4, cy = H / 2;
+    const arcs = d3.pie().sort(null).value((r) => r.kasus)(rows);
+    const arc = d3.arc().innerRadius(R * 0.62).outerRadius(R).padAngle(0.01);
+    const tp = tip(el);
+    svg.append('g').attr('transform', `translate(${cx},${cy})`).selectAll('path').data(arcs).join('path')
+      .attr('d', arc).style('fill', (a) => statusColor(a.data.status))
+      .on('mousemove', (ev, a) => tp.show(ev, [[null, a.data.status], ['Kasus', a.data.kasus], ['% kasus', d3.format('.1%')(a.data.pct)], ['Qty', a.data.qty + ' pcs']]))
+      .on('mouseleave', () => tp.hide());
+    svg.append('text').attr('x', cx).attr('y', cy - 2).attr('text-anchor', 'middle').style('font-family', 'var(--font-anthropic-serif)').style('font-size', '28px').style('fill', 'var(--color-fg)')
+      .text(total ? d3.format('.0%')(closed / total) : '—');
+    svg.append('text').attr('class', 'lbl').attr('x', cx).attr('y', cy + 18).attr('text-anchor', 'middle').text('closing rate');
+    const lg = svg.append('g').attr('transform', `translate(${cx + R + 24},${cy - rows.length * 22 / 2})`);
+    rows.forEach((r, i) => {
+      const g = lg.append('g').attr('transform', `translate(0,${i * 22})`);
+      g.append('rect').attr('width', 10).attr('height', 10).attr('y', -9).attr('rx', 2).style('fill', statusColor(r.status));
+      g.append('text').attr('class', 'lbl').attr('x', 16).text(r.status);
+      g.append('text').attr('class', 'val').attr('x', 16 + 96).text(r.kasus + ' (' + d3.format('.0%')(r.pct) + ')');
+    });
+  });
+
+  dash.draw('status_minggu', (el) => {
+    const d = dash.data('per_minggu_status');
+    if (!state(el, d)) return;
+    const weeks = [...new Set(d.data.map((r) => r.minggu))];
+    const statuses = [...new Set([...window.QC_STATUS, ...d.data.map((r) => r.status)])];
+    const byW = d3.group(d.data, (r) => r.minggu);
+    const stackRows = weeks.map((w) => { const o = { minggu: w }; statuses.forEach((s) => { o[s] = d3.sum((byW.get(w) || []).filter((r) => r.status === s), (r) => r.kasus); }); return o; });
+    const series = d3.stack().keys(statuses)(stackRows);
+    const W = el.clientWidth || 400, H = window.QC_tvH(el, 300), M = { t: 24, r: 8, b: 30, l: 38 };
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Diagram batang bertumpuk jumlah kasus NG per minggu per status');
+    const tot = (o) => d3.sum(statuses, (s) => o[s]);
+    const x = d3.scaleBand(weeks, [M.l, W - M.r]).padding(0.35);
+    const y = d3.scaleLinear([0, (d3.max(stackRows, tot) || 1) * 1.12], [H - M.b, M.t]).nice();
+    svg.append('g').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - M.l - M.r))).call((g) => g.select('.domain').remove());
+    svg.append('g').attr('transform', `translate(0,${H - M.b})`).call(d3.axisBottom(x).tickSize(0).tickPadding(8));
+    const tp = tip(el);
+    svg.append('g').selectAll('g').data(series).join('g').style('fill', (s) => statusColor(s.key))
+      .selectAll('rect').data((s) => s.map((p) => Object.assign(p, { key: s.key }))).join('rect')
+      .attr('x', (p) => x(p.data.minggu)).attr('width', x.bandwidth())
+      .attr('y', (p) => y(p[1])).attr('height', (p) => Math.max(0, y(p[0]) - y(p[1])))
+      .style('opacity', (p) => { const sw = (dash.params() || {}).minggu; return !sw || sw === p.data.minggu ? 1 : 0.3; })
+      .on('click', (ev, p) => toggle('minggu', p.data.minggu))
+      .on('mousemove', (ev, p) => { const t = tot(p.data); const c = p.data.Closed || 0; tp.show(ev, [[null, p.data.minggu + ' · ' + p.key], ['Kasus', p[1] - p[0]], ['Total kasus minggu', t], ['Closing rate', t ? d3.format('.0%')(c / t) : '—']]); })
+      .on('mouseleave', () => tp.hide());
+    svg.append('g').selectAll('text').data(stackRows).join('text').attr('class', 'val').attr('text-anchor', 'middle')
+      .attr('x', (o) => x(o.minggu) + x.bandwidth() / 2).attr('y', (o) => y(tot(o)) - 5).text((o) => tot(o));
+  });
+
+  hbars('model', 'per_model', (r) => r.model, (r) => modelColor(r.model), (r) => r.qty + ' (' + pct(r.pct) + ')',
+    (r) => [[null, r.model], ['Qty', r.qty + ' pcs'], ['% total', d3.format('.1%')(r.pct)], ['Kasus', r.kasus]], 'Diagram batang qty NG per model', (r) => toggle('model', r.model));
+  hbars('part', 'per_part', (r) => r.nama_part, (r) => modelColor(r.model), (r) => String(r.qty),
+    (r) => [[null, r.nama_part], ['Model', r.model], ['Qty', r.qty + ' pcs']], 'Diagram batang 10 part dengan qty NG terbanyak');
+})();
+</script>
+
+</div>
+<script>
+(function () {
+  const SHEET_ID = '15gwHlOQdqOaHQ1d3A4ext-YVul0T5cgxxXM6Cqzzmrw', GID = '38611229';
+  const URL = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv&headers=0&range=A5:G&gid=' + GID;
+  const HEADER = ['Tgl Surat Jalan', 'Kode Part', 'Nama Part', 'Jenis Model', 'Qty NG', 'Jenis NG', 'Status'];
+  const upd = () => document.querySelectorAll('#qc-updated');
+  window.QC_load = async function () {
+    try {
+      const res = await fetch(URL + '&_=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const text = await res.text();
+      if (/^\s*</.test(text)) throw new Error('Google Sheets tidak bisa dibaca (cek akses link).');
+      const values = [HEADER].concat(d3.csvParseRows(text));
+      const out = dash._loaders.logbook.fn({ answer: { range: 'Logbook NG!A5:G', values } });
+      dash._state.logbook = { status: 'ok', data: out.data || out };
+      const t = d3.timeFormat('%d %b %Y %H:%M')(new Date());
+      upd().forEach((el) => { el.textContent = 'Data Google Sheets · update terakhir ' + t + ' · refresh otomatis tiap 5 menit'; });
+    } catch (e) {
+      console.error(e);
+      if (dash._state.logbook.status !== 'ok') dash._state.logbook = { status: 'error', data: [], message: String(e) };
+      upd().forEach((el) => { el.textContent = 'Gagal memuat data Google Sheets: ' + e.message; });
+    }
+    dash._redraw();
+  };
+  dash._redraw();
+  window.QC_load();
+  setInterval(window.QC_load, 5 * 60 * 1000);
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(dash._redraw, 150); });
+  if (/[?&]tv=1/.test(location.search)) document.querySelectorAll('#tv-mode').forEach((b) => b.click());
+})();
+</script>
+</body>
+</html>
