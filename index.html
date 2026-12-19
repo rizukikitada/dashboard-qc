@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard In Proses QC | PT Kitada Manufacturing Indonesia</title>
+<link rel="icon" href="logo.png">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<style>
+:root{
+  --fg:#1a1a1a;--muted:#5f5f5f;--bg:#f6f6f4;--panel:#fff;--line:#e2e2de;--grid:#ececea;--axis:#c8c8c4;
+  --ok:#1e8e4e;--bad:#d23b3b;--warn:#d99a00;--neutral:#b4b4b0;--accent:#2f80ed;--trend:#f2994a;
+  --m-5J45:#22a35a;--m-5H45:#2f7fe0;--m-4L45:#8b5cf6;
+  --pop:#fff;--shadow:0 4px 16px rgba(0,0,0,.12);
+  --sans:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--serif:Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme: dark){:root{
+  --fg:#ececec;--muted:#a8a8a8;--bg:#161616;--panel:#222;--line:#363636;--grid:#333;--axis:#4a4a4a;
+  --ok:#3fbf73;--bad:#ef5b5b;--warn:#e8b030;--neutral:#5c5c5c;--accent:#4c95f5;--trend:#f5a55c;
+  --pop:#2b2b2b;--shadow:0 4px 16px rgba(0,0,0,.5);
+}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px}
+.wrap{display:flex;flex-direction:column;gap:14px;padding:14px;min-height:100vh}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:54px;height:54px;border-radius:50%;background:#fff;padding:2px;flex:none}
+.company{margin:0;font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--muted)}
+h1{margin:0;font-family:var(--serif);font-weight:400;font-size:26px}
+.lede{margin:4px 0 0;color:var(--muted)}
+.lede b{color:var(--fg)}
+.updated{font-size:12px;color:var(--muted);margin:2px 0 0}
+.bar{position:sticky;top:0;z-index:6;background:var(--bg);display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}
+.bar label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+select{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:150px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;background:var(--panel);color:var(--fg);border:0;border-right:1px solid var(--line);padding:6px 12px;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.btn{font:inherit;font-size:13px;background:none;border:1px solid var(--line);border-radius:8px;padding:6px 12px;color:var(--fg);cursor:pointer;text-decoration:none;display:inline-block}
+.btn.sheet{border-color:var(--ok);color:var(--ok)}
+.btn[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.tile .k{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.tile .v{font-family:var(--serif);font-size:30px;margin-top:4px;font-variant-numeric:tabular-nums}
+.tile .s{font-size:12px;color:var(--muted);margin-top:2px}
+.tile .v.ok{color:var(--ok)}.tile .v.bad{color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0;display:flex;flex-direction:column}
+.card.wide{grid-column:1/-1}
+.card h2{font-size:16px;font-weight:600;margin:0}
+.sub{color:var(--muted);font-size:12px;margin:2px 0 8px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-bottom:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.legend i.line{height:0;width:16px;border-top:2px dashed var(--bad);border-radius:0}
+.chart{position:relative;min-height:280px;flex:1}
+.chart svg{display:block;width:100%;overflow:visible}
+.chart text{font-family:var(--sans)}
+.chart .lbl,.chart .tick text{fill:var(--muted);font-size:12px}
+.chart .val{fill:var(--fg);font-size:12px;font-variant-numeric:tabular-nums}
+.chart .tick line{stroke:var(--grid)}.chart .domain{stroke:var(--axis)}
+.chart rect.click{cursor:pointer}
+.msg{color:var(--muted);font-size:13px;padding:20px 0}
+.msg.err{color:var(--bad)}
+.tip{position:absolute;pointer-events:none;background:var(--pop);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:8px;padding:6px 10px;font-size:12px;white-space:nowrap;z-index:5}
+.tip .k{color:var(--muted)}
+table.over{width:100%;border-collapse:collapse;font-size:13px}
+table.over th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;border-bottom:1px solid var(--line);padding:6px 4px}
+table.over td{padding:6px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+table.over td.num{text-align:right}
+table.over .bad{color:var(--bad);font-weight:600}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.tablewrap{overflow:auto;flex:1}
+.note{font-size:12px;color:var(--muted);margin:0}
+/* Tabs + form input */
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line)}
+.tabs button{font:inherit;font-size:15px;font-weight:600;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:8px 14px;cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.form{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:900px){.form{grid-template-columns:1fr}}
+.fcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.fcard h2{font-size:17px;margin:0}
+.step{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;align-items:center;justify-content:center;font-size:13px;margin-right:8px}
+.frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fld{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted);font-weight:600}
+.fld input,.fld select{font:inherit;font-size:16px;font-weight:400;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-width:0;width:100%}
+.fld input:focus,.fld select:focus{outline:2px solid var(--accent);outline-offset:0}
+.auto{background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:9px 10px;font-size:16px;color:var(--fg);font-variant-numeric:tabular-nums;min-height:42px}
+.auto.ok{color:var(--ok);font-weight:600}.auto.bad{color:var(--bad);font-weight:600}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) 110px 40px;gap:8px;align-items:end}
+.drow .del{font:inherit;font-size:18px;height:42px;border:1px solid var(--line);background:none;color:var(--muted);border-radius:8px;cursor:pointer}
+.remain{font-size:14px;padding:8px 10px;border-radius:8px;background:var(--bg)}
+.remain.ok{color:var(--ok)}.remain.bad{color:var(--bad)}
+.submit{font:inherit;font-size:17px;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:12px 18px;cursor:pointer}
+.submit:disabled{opacity:.45;cursor:not-allowed}
+.status{font-size:14px;margin:0}.status.ok{color:var(--ok)}.status.bad{color:var(--bad)}
+.warn{background:var(--bg);border-left:4px solid var(--warn);padding:10px 12px;border-radius:6px;font-size:13px;color:var(--fg)}
+.recent{width:100%;border-collapse:collapse;font-size:13px}
+.recent th{text-align:left;color:var(--muted);font-size:12px;border-bottom:1px solid var(--line);padding:6px 4px}
+.recent td{border-bottom:1px solid var(--line);padding:6px 4px;font-variant-numeric:tabular-nums}
+.recent td.num{text-align:right}
+.tv .tabs{display:none}
+/* Mode TV */
+.wrap.tv{height:100vh;min-height:0;overflow:hidden;padding:10px 18px;gap:8px}
+.tv .tiles{grid-template-columns:repeat(4,1fr);gap:10px}
+.tv .tile{padding:8px 14px}.tv .tile .v{font-size:34px}
+.tv .grid{flex:1;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px}
+.tv .card{min-height:0;padding:10px 14px}.tv .card.wide{grid-column:auto}
+.tv .card h2{font-size:20px}.tv .sub,.tv .note,.tv .lede{display:none}
+.tv .chart{min-height:0}.tv .chart svg{position:absolute;inset:0;height:100%}
+.tv .chart .lbl,.tv .chart .tick text,.tv .chart .val,.tv .legend,.tv table.over{font-size:15px}
+.tv .bar{position:static;padding:2px 0}
+.tv h1{font-size:26px}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <header>
+    <img class="logo" src="logo.png" alt="Logo PT Kitada Manufacturing Indonesia">
+    <div>
+      <p class="company">PT KITADA MANUFACTURING INDONESIA</p>
+      <h1>Dashboard In Proses QC</h1>
+      <p class="lede" id="lede">Memuat data…</p>
+      <p class="updated" id="updated">Memuat data dari Google Sheets…</p>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tab-dash" aria-selected="true">📊 Dashboard</button>
+    <button type="button" role="tab" id="tab-input" aria-selected="false">✏️ Input Data Harian</button>
+  </div>
+
+  <div id="view-input" hidden>
+    <div class="form">
+      <section class="fcard" aria-labelledby="h-part">
+        <h2 id="h-part"><span class="step">1</span>Data part</h2>
+        <div class="frow">
+          <label class="fld">Tanggal<input type="date" id="i-tgl" required></label>
+          <label class="fld">Shift<select id="i-shift"><option value="1">Shift 1</option><option value="2">Shift 2</option><option value="3">Shift 3</option></select></label>
+          <label class="fld">No mesin<select id="i-mesin"><option value="">(pilih)</option></select></label>
+        </div>
+        <div class="frow">
+          <label class="fld">Model<select id="i-model"><option value="">Semua model</option></select></label>
+          <label class="fld" style="grid-column:span 2">Part number &amp; part name<select id="i-part" required><option value="">(pilih part)</option></select></label>
+        </div>
+        <div class="frow">
+          <label class="fld">Qty OK (pcs)<input type="number" id="i-ok" min="0" step="1" inputmode="numeric" placeholder="0"></label>
+          <label class="fld">Qty NG (pcs)<input type="number" id="i-ng" min="0" step="1" inputmode="numeric" placeholder="0"></label>
+          <div class="fld">Total process (otomatis)<div class="auto" id="i-proc">—</div></div>
+          <div class="fld">NG ratio (otomatis)<div class="auto" id="i-ratio">—</div></div>
+        </div>
+      </section>
+      <section class="fcard" aria-labelledby="h-ng">
+        <h2 id="h-ng"><span class="step">2</span>Detail NG</h2>
+        <p class="note" id="d-hint">Isi Qty NG dulu. Lalu pilih jenis defect dan qty-nya.</p>
+        <div id="d-rows"></div>
+        <button type="button" class="btn" id="d-add">+ Tambah jenis NG</button>
+        <div class="remain" id="d-remain" hidden></div>
+      </section>
+      <section class="fcard" aria-labelledby="h-save" style="grid-column:1/-1">
+        <h2 id="h-save"><span class="step">3</span>Simpan</h2>
+        <div class="warn" id="i-noconfig" hidden>Form belum tersambung ke Google Sheets. Isi URL Web App di sheet <b>Setting</b> sel <b>B3</b> (lihat Panduan), lalu muat ulang halaman ini.</div>
+        <div class="frow">
+          <label class="fld">PIN pribadi Anda<input type="password" id="i-pin" autocomplete="off" placeholder="PIN dari admin utama"></label>
+          <div class="fld">&nbsp;<button type="button" class="btn" id="i-cek" style="height:42px">Cek PIN</button></div>
+          <div class="fld">&nbsp;<button type="button" class="submit" id="i-save" disabled>Simpan ke Google Sheets</button></div>
+        </div>
+        <p class="status" id="i-who" aria-live="polite"></p>
+        <p class="status" id="i-status" role="status" aria-live="polite"></p>
+        <h2 style="font-size:15px;margin-top:6px">Input terakhir</h2>
+        <div class="tablewrap" id="i-recent"></div>
+      </section>
+    </div>
+  </div>
+
+  <div id="view-dash">
+  <div class="bar">
+    <label>Periode<select id="f-bulan" aria-label="Pilih bulan"></select></label>
+    <label>Model<select id="f-model" aria-label="Pilih model"></select></label>
+    <label>Part<select id="f-part" aria-label="Pilih part"></select></label>
+    <label>Trend yang ditampilkan
+      <span class="seg" id="f-metric" role="group" aria-label="Pilih trend">
+        <button type="button" data-m="ratio" aria-pressed="true">NG Ratio %</button>
+        <button type="button" data-m="ng" aria-pressed="false">Qty NG</button>
+        <button type="button" data-m="check" aria-pressed="false">Total OK</button>
+        <button type="button" data-m="process" aria-pressed="false">Total Process</button>
+      </span>
+    </label>
+    <button type="button" class="btn" id="reset">Reset</button>
+    <a class="btn sheet" id="sheet-link" target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/146gS0n_Yj9DZmjGtKnIi0ZqcJhNh6X5EcaKh9opIFEc/edit">Buka Google Sheets (input &amp; detail) ↗</a>
+    <button type="button" class="btn" id="tv" aria-pressed="false">Mode TV</button>
+  </div>
+
+  <div class="tiles">
+    <div class="tile"><div class="k">TOTAL PROCESS</div><div class="v" id="t-process">—</div><div class="s">pcs diproses</div></div>
+    <div class="tile"><div class="k">TOTAL OK</div><div class="v" id="t-check">—</div><div class="s">pcs OK</div></div>
+    <div class="tile"><div class="k">TOTAL NG</div><div class="v" id="t-ng">—</div><div class="s">pcs NG</div></div>
+    <div class="tile"><div class="k">NG RATIO</div><div class="v" id="t-ratio">—</div><div class="s" id="t-ratio-s">target ≤ —</div></div>
+  </div>
+
+  <div class="grid">
+    <section class="card" id="card-trend">
+      <h2 id="trend-title">Trend harian – NG Ratio %</h2>
+      <p class="sub" id="trend-sub">Per hari, per model. Garis putus merah = target.</p>
+      <div class="legend" id="trend-legend"></div>
+      <div class="chart" id="c-trend"></div>
+    </section>
+    <section class="card" id="card-model">
+      <h2>NG Ratio per model</h2>
+      <p class="sub">Qty NG ÷ Total OK. Merah = di atas target. Klik batang untuk memilih model.</p>
+      <div class="chart" id="c-model"></div>
+    </section>
+    <section class="card" id="card-part">
+      <h2>Top 10 part – Qty NG</h2>
+      <p class="sub">Warna = model. Angka di kanan = qty NG (NG ratio). Klik untuk memilih part.</p>
+      <div class="chart" id="c-part"></div>
+    </section>
+    <section class="card" id="card-jenis">
+      <h2>Pareto jenis NG</h2>
+      <p class="sub">Dari sheet Input NG Detail. Urut dari terbanyak.</p>
+      <div class="chart" id="c-jenis"></div>
+    </section>
+    <section class="card" id="card-mesin">
+      <h2>Qty NG per mesin</h2>
+      <p class="sub">Dari sheet Input NG Detail, dibagi per shift.</p>
+      <div class="legend"><span><i style="background:var(--accent)"></i>Shift 1</span><span><i style="background:var(--trend)"></i>Shift 2</span><span><i style="background:var(--neutral)"></i>Shift 3 / kosong</span></div>
+      <div class="chart" id="c-mesin"></div>
+    </section>
+    <section class="card" id="card-over">
+      <h2>Part di atas target</h2>
+      <p class="sub">Part dengan NG ratio melebihi target pada periode terpilih.</p>
+      <div class="tablewrap" id="c-over"></div>
+    </section>
+  </div>
+  <p class="note">Cara input: buka Google Sheets → sheet "Input Harian" (Tanggal, Part Code, Total Process, Total OK, Qty NG) dan "Input NG Detail" (Tanggal, Shift, Part Code, No Mesin, Jenis NG, Qty NG). Dashboard membaca data otomatis dan refresh tiap 5 menit.</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  const SHEET = '146gS0n_Yj9DZmjGtKnIi0ZqcJhNh6X5EcaKh9opIFEc';
+  const GID = { harian: '513189001', ng: '1318917621', setting: '1242265012', part: '1464389896', jenis: '1059781277' };
+  const url = (gid, range) => 'https://docs.google.com/spreadsheets/d/' + SHEET + '/gviz/tq?tqx=out:csv&headers=0&gid=' + gid + '&range=' + range + '&_=' + Date.now();
+  const MODELS = ['5J45 2ND', '5H45', '4L45W'];
+  const modelColor = (m) => { const s = String(m || '').toUpperCase(); return s.startsWith('5J45') ? 'var(--m-5J45)' : s.startsWith('5H45') ? 'var(--m-5H45)' : s.startsWith('4L45') ? 'var(--m-4L45)' : 'var(--neutral)'; };
+  const fmtInt = d3.format(',');
+  const fmtPct = (v) => (v * 100).toFixed(2).replace('.', ',') + '%';
+  const fmtDay = d3.utcFormat('%d %b');
+  const fmtMonth = d3.utcFormat('%B %Y');
+  const S = { harian: null, ng: null, parts: [], jenis: [], api: '', target: 0.02, f: { bulan: '', model: '', part: '' }, metric: 'ratio', err: null };
+  const $ = (id) => document.getElementById(id);
+
+  // ---------- parsing ----------
+  const num = (v) => { const s = String(v ?? '').trim(); if (!s) return 0; const t = s.replace(/[^\d,.\-]/g, ''); if (/^-?\d{1,3}([.,]\d{3})+$/.test(t)) return +t.replace(/[.,]/g, ''); return +t.replace(',', '.') || 0; };
+  const MON = { jan: 1, feb: 2, peb: 2, mar: 3, apr: 4, mei: 5, may: 5, jun: 6, jul: 7, agu: 8, agt: 8, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, des: 12, dec: 12 };
+  function date(v) {
+    const s = String(v ?? '').trim(); let m;
+    if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return Date.UTC(+m[1], m[2] - 1, +m[3]);
+    if ((m = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/))) return Date.UTC(m[3].length === 2 ? 2000 + +m[3] : +m[3], m[2] - 1, +m[1]);
+    if ((m = s.match(/^(\d{1,2})[\s\-]([A-Za-z]{3})[A-Za-z]*[\s\-](\d{4})$/)) && MON[m[2].toLowerCase()]) return Date.UTC(+m[3], MON[m[2].toLowerCase()] - 1, +m[1]);
+    return null;
+  }
+  async function csv(gid, range) {
+    const r = await fetch(url(gid, range), { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const t = await r.text();
+    if (/^\s*</.test(t)) throw new Error('Google Sheets tidak bisa dibaca. Pastikan akses link: "Siapa saja yang memiliki link – Viewer".');
+    return d3.csvParseRows(t);
+  }
+  async function load() {
+    try {
+      const [h, n, st, mp, mj] = await Promise.all([csv(GID.harian, 'A2:I'), csv(GID.ng, 'A2:H'), csv(GID.setting, 'B2:B3'), csv(GID.part, 'A2:C'), csv(GID.jenis, 'A2:A')]);
+      S.parts = mp.map((r) => ({ code: String(r[0] || '').trim(), name: String(r[1] || '').trim(), model: String(r[2] || '').trim() })).filter((p) => p.code);
+      S.jenis = mj.map((r) => String(r[0] || '').trim()).filter(Boolean);
+      const PM = new Map(S.parts.map((p) => [p.code, p]));
+      S.api = st[1] && /^https:\/\/script\.google\.com\//.test(String(st[1][0] || '').trim()) ? String(st[1][0]).trim() : '';
+      S.harian = h.map((r) => ({ t: date(r[0]), code: String(r[1] || '').trim(), process: num(r[2]), check: num(r[3]), ng: num(r[4]), name: String(r[5] || '').trim(), model: String(r[6] || '').trim(), by: String(r[8] || '').trim() }))
+        .filter((r) => r.t != null && r.code).map((r) => { const p = PM.get(r.code); if (p) { r.name = r.name && r.name !== 'KODE TIDAK ADA' ? r.name : p.name; r.model = r.model || p.model; } return r; });
+      S.ng = n.map((r) => ({ t: date(r[0]), shift: String(r[1] || '').trim(), code: String(r[2] || '').trim(), mesin: String(r[3] || '').trim(), jenis: String(r[4] || '').trim() || '(kosong)', qty: num(r[5]), name: String(r[6] || '').trim(), model: String(r[7] || '').trim() }))
+        .filter((r) => r.t != null && r.qty > 0).map((r) => { const p = PM.get(r.code); if (p) { r.name = r.name && r.name !== 'KODE TIDAK ADA' ? r.name : p.name; r.model = r.model || p.model; } return r; });
+      if (st[0] && st[0][0]) { const s = String(st[0][0]); const v = num(s); S.target = /%/.test(s) ? v / 100 : (v > 1 ? v / 100 : v) || 0.02; }
+      S.err = null;
+      if (!S.f.bulan) { const last = d3.max(S.harian, (r) => r.t); if (last != null) S.f.bulan = monthKey(last); }
+      $('updated').textContent = 'Data Google Sheets · update terakhir ' + d3.timeFormat('%d %b %Y %H:%M')(new Date()) + ' · refresh otomatis tiap 5 menit';
+    } catch (e) {
+      console.error(e); S.err = String(e.message || e);
+      $('updated').textContent = 'Gagal memuat data: ' + S.err;
+    }
+    render(); initForm();
+  }
+  const monthKey = (t) => { const d = new Date(t); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0'); };
+
+  // ---------- filters ----------
+  function inF(r, skip) {
+    const f = S.f;
+    return (skip === 'bulan' || !f.bulan || monthKey(r.t) === f.bulan) && (skip === 'model' || !f.model || r.model === f.model) && (skip === 'part' || !f.part || r.code === f.part);
+  }
+  function fillSelect(sel, opts, cur, all) {
+    sel.replaceChildren(new Option(all, ''), ...opts.map(([v, l]) => new Option(l, v)));
+    sel.value = opts.some(([v]) => v === cur) ? cur : '';
+  }
+  function drawFilters() {
+    const h = S.harian || [];
+    const months = [...new Set(h.map((r) => monthKey(r.t)))].sort().reverse();
+    fillSelect($('f-bulan'), months.map((k) => [k, fmtMonth(Date.UTC(+k.slice(0, 4), +k.slice(5) - 1, 1))]), S.f.bulan, 'Semua periode');
+    const models = [...new Set(h.map((r) => r.model).filter(Boolean))].sort((a, b) => MODELS.indexOf(a) - MODELS.indexOf(b));
+    fillSelect($('f-model'), models.map((m) => [m, m]), S.f.model, 'Semua model');
+    const parts = d3.rollups(h.filter((r) => !S.f.model || r.model === S.f.model), (v) => v[0].name, (r) => r.code).sort((a, b) => d3.ascending(a[1], b[1]));
+    fillSelect($('f-part'), parts.map(([c, n]) => [c, (n || c) + ' (' + c + ')']), S.f.part, 'Semua part');
+    if (S.f.part && !parts.some(([c]) => c === S.f.part)) S.f.part = '';
+  }
+  $('f-bulan').onchange = (e) => { S.f.bulan = e.target.value; render(); };
+  $('f-model').onchange = (e) => { S.f.model = e.target.value; S.f.part = ''; render(); };
+  $('f-part').onchange = (e) => { S.f.part = e.target.value; render(); };
+  $('reset').onclick = () => { S.f.model = ''; S.f.part = ''; const last = d3.max(S.harian || [], (r) => r.t); S.f.bulan = last != null ? monthKey(last) : ''; render(); };
+  document.querySelectorAll('#f-metric button').forEach((b) => b.addEventListener('click', () => {
+    S.metric = b.dataset.m; document.querySelectorAll('#f-metric button').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); render();
+  }));
+  const toggle = (k, v) => { S.f[k] = S.f[k] === v ? '' : v; if (k === 'model') S.f.part = ''; render(); };
+  $('tv').onclick = () => {
+    const on = $('tv').getAttribute('aria-pressed') !== 'true';
+    $('tv').setAttribute('aria-pressed', on ? 'true' : 'false'); $('wrap').classList.toggle('tv', on); if (on) showTab('dash');
+    if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+    if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    requestAnimationFrame(render);
+  };
+  document.addEventListener('fullscreenchange', () => requestAnimationFrame(render));
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+
+  // ---------- helpers ----------
+  const isTV = () => $('wrap').classList.contains('tv');
+  const H = (el, def) => (isTV() && el.clientHeight > 80 ? el.clientHeight : def);
+  function message(el, text, err) { const p = document.createElement('p'); p.className = 'msg' + (err ? ' err' : ''); p.textContent = text; el.replaceChildren(p); }
+  function tip(el) {
+    let t = el.querySelector('.tip'); if (!t) { t = document.createElement('div'); t.className = 'tip'; t.hidden = true; el.appendChild(t); }
+    return {
+      show(ev, lines) {
+        t.replaceChildren(...lines.map(([k, v]) => { const d = document.createElement('div'); if (k) { const s = document.createElement('span'); s.className = 'k'; s.textContent = k + ': '; d.appendChild(s); } d.appendChild(document.createTextNode(v)); return d; }));
+        t.hidden = false; const b = el.getBoundingClientRect(); let x = ev.clientX - b.left + 12; const y = ev.clientY - b.top + 12;
+        if (x + t.offsetWidth > b.width) x = Math.max(0, ev.clientX - b.left - t.offsetWidth - 12); t.style.left = x + 'px'; t.style.top = y + 'px';
+      }, hide() { t.hidden = true; },
+    };
+  }
+  function measure(svg, texts, cls) { const g = svg.append('g'); const w = d3.max(texts, (s) => g.append('text').attr('class', cls || 'lbl').text(s).node().getComputedTextLength()) || 0; g.remove(); return w; }
+  function newSvg(el, h, aria) { el.replaceChildren(); return d3.select(el).append('svg').attr('viewBox', `0 0 ${el.clientWidth || 500} ${h}`).attr('role', 'img').attr('aria-label', aria); }
+  const sums = (v) => ({ process: d3.sum(v, (r) => r.process), check: d3.sum(v, (r) => r.check), ng: d3.sum(v, (r) => r.ng) });
+  const ratio = (o) => (o.check ? o.ng / o.check : 0);
+
+  // ---------- render ----------
+  function render() {
+    drawFilters();
+    const els = ['c-trend', 'c-model', 'c-part', 'c-jenis', 'c-mesin', 'c-over'].map($);
+    if (S.err && !S.harian) { els.forEach((el) => message(el, 'Data gagal dimuat dari Google Sheets.', true)); return; }
+    if (!S.harian) { els.forEach((el) => message(el, 'Memuat…')); return; }
+    const h = S.harian.filter((r) => inF(r));
+    const n = S.ng.filter((r) => inF(r));
+    const tot = sums(h);
+    $('t-process').textContent = fmtInt(tot.process); $('t-check').textContent = fmtInt(tot.check); $('t-ng').textContent = fmtInt(tot.ng);
+    const rr = ratio(tot); $('t-ratio').textContent = tot.check ? fmtPct(rr) : '—';
+    $('t-ratio').className = 'v ' + (tot.check ? (rr > S.target ? 'bad' : 'ok') : '');
+    $('t-ratio-s').textContent = 'target ≤ ' + fmtPct(S.target) + (tot.check ? (rr > S.target ? ' · DI ATAS TARGET' : ' · OK') : '');
+    const scope = [S.f.part ? (h[0] ? h[0].name : S.f.part) : (S.f.model || 'semua model'), S.f.bulan ? fmtMonth(Date.UTC(+S.f.bulan.slice(0, 4), +S.f.bulan.slice(5) - 1, 1)) : 'semua periode'].join(', ');
+    const lede = $('lede'); lede.replaceChildren();
+    if (tot.check) {
+      lede.append('NG ratio ' + scope + ' ');
+      const b = document.createElement('b'); b.textContent = fmtPct(rr); lede.append(b, ' (' + fmtInt(tot.ng) + ' NG, ' + fmtInt(tot.check) + ' pcs OK), ' + (rr > S.target ? 'di atas' : 'di bawah') + ' target ' + fmtPct(S.target) + '.');
+    } else lede.textContent = 'Belum ada data untuk ' + scope + '.';
+    drawTrend(els[0], h); drawModel(els[1]); drawPart(els[2], h); drawJenis(els[3], n); drawMesin(els[4], n); drawOver(els[5], h);
+  }
+
+  const METRIC = { ratio: 'NG Ratio %', ng: 'Qty NG (pcs)', check: 'Total OK (pcs)', process: 'Total Process (pcs)' };
+  function drawTrend(el, h) {
+    $('trend-title').textContent = 'Trend harian – ' + METRIC[S.metric];
+    $('trend-sub').textContent = S.metric === 'ratio' ? 'NG ratio per hari per model (garis) dan total (garis tebal). Garis putus merah = target.' : 'Jumlah per hari, ditumpuk per model.';
+    const models = [...new Set(h.map((r) => r.model).filter(Boolean))].sort((a, b) => MODELS.indexOf(a) - MODELS.indexOf(b));
+    const lg = $('trend-legend'); lg.replaceChildren(...models.map((m) => { const s = document.createElement('span'); const i = document.createElement('i'); i.style.background = modelColor(m); s.append(i, m); return s; }));
+    if (S.metric === 'ratio') { const s = document.createElement('span'); const i = document.createElement('i'); i.className = 'line'; s.append(i, 'Target ' + fmtPct(S.target)); lg.append(s); const s2 = document.createElement('span'); const i2 = document.createElement('i'); i2.style.cssText = 'height:0;width:16px;border-top:3px solid var(--fg);border-radius:0'; s2.append(i2, 'Total'); lg.append(s2); }
+    if (!h.length) return message(el, 'Belum ada data untuk filter ini.');
+    const days = [...new Set(h.map((r) => r.t))].sort((a, b) => a - b);
+    const by = d3.rollup(h, sums, (r) => r.t, (r) => r.model);
+    const byDay = d3.rollup(h, sums, (r) => r.t);
+    const W = el.clientWidth || 600, Hh = H(el, 300);
+    const svg = newSvg(el, Hh, 'Trend harian ' + METRIC[S.metric]);
+    const M = { t: 16, r: 10, b: 28, l: 52 };
+    const x = d3.scaleBand(days, [M.l, W - M.r]).padding(0.25);
+    const tp = tip(el);
+    const every = Math.max(1, Math.ceil(days.length / Math.max(4, Math.floor((W - M.l) / 46))));
+    const xAxis = (g) => g.attr('transform', `translate(0,${Hh - M.b})`).call(d3.axisBottom(x).tickSize(0).tickPadding(8).tickValues(days.filter((d, i) => i % every === 0)).tickFormat((d) => fmtDay(d)));
+    if (S.metric === 'ratio') {
+      const maxR = d3.max([...by.values()].flatMap((m) => [...m.values()].map(ratio))) || 0;
+      const y = d3.scaleLinear([0, Math.max(maxR, S.target) * 1.15], [Hh - M.b, M.t]).nice();
+      svg.append('g').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat((v) => (v * 100).toFixed(1).replace('.', ',') + '%').tickSize(-(W - M.l - M.r))).call((g) => g.select('.domain').remove());
+      svg.append('g').call(xAxis);
+      const cx = (d) => x(d) + x.bandwidth() / 2;
+      models.forEach((m) => {
+        const pts = days.filter((d) => by.get(d)?.get(m)?.check).map((d) => ({ d, v: ratio(by.get(d).get(m)), o: by.get(d).get(m) }));
+        svg.append('path').datum(pts).attr('fill', 'none').style('stroke', modelColor(m)).attr('stroke-width', 1.8).attr('d', d3.line().x((p) => cx(p.d)).y((p) => y(p.v)));
+        svg.append('g').selectAll('circle').data(pts).join('circle').attr('r', 3.5).attr('cx', (p) => cx(p.d)).attr('cy', (p) => y(p.v)).style('fill', modelColor(m))
+          .on('mousemove', (ev, p) => tp.show(ev, [[null, fmtDay(p.d) + ' · ' + m], ['NG ratio', fmtPct(p.v)], ['NG', fmtInt(p.o.ng) + ' pcs'], ['OK', fmtInt(p.o.check) + ' pcs']])).on('mouseleave', () => tp.hide());
+      });
+      if (models.length > 1) {
+        const pts = days.filter((d) => byDay.get(d).check).map((d) => ({ d, v: ratio(byDay.get(d)), o: byDay.get(d) }));
+        svg.append('path').datum(pts).attr('fill', 'none').style('stroke', 'var(--fg)').attr('stroke-width', 3).attr('d', d3.line().x((p) => cx(p.d)).y((p) => y(p.v)));
+        svg.append('g').selectAll('circle').data(pts).join('circle').attr('r', 4).attr('cx', (p) => cx(p.d)).attr('cy', (p) => y(p.v)).style('fill', 'var(--fg)')
+          .on('mousemove', (ev, p) => tp.show(ev, [[null, fmtDay(p.d) + ' · Total'], ['NG ratio', fmtPct(p.v)], ['NG', fmtInt(p.o.ng) + ' pcs'], ['OK', fmtInt(p.o.check) + ' pcs']])).on('mouseleave', () => tp.hide());
+      }
+      svg.append('line').attr('x1', M.l).attr('x2', W - M.r).attr('y1', y(S.target)).attr('y2', y(S.target)).style('stroke', 'var(--bad)').attr('stroke-width', 1.5).attr('stroke-dasharray', '5 4');
+    } else {
+      const key = S.metric;
+      const rows = days.map((d) => { const o = { d }; models.forEach((m) => { o[m] = by.get(d)?.get(m)?.[key] || 0; }); return o; });
+      const series = d3.stack().keys(models)(rows);
+      const y = d3.scaleLinear([0, (d3.max(rows, (o) => d3.sum(models, (m) => o[m])) || 1) * 1.12], [Hh - M.b, M.t]).nice();
+      svg.append('g').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('~s')).tickSize(-(W - M.l - M.r))).call((g) => g.select('.domain').remove());
+      svg.append('g').call(xAxis);
+      svg.append('g').selectAll('g').data(series).join('g').style('fill', (s) => modelColor(s.key))
+        .selectAll('rect').data((s) => s.map((p) => Object.assign(p, { key: s.key }))).join('rect')
+        .attr('x', (p) => x(p.data.d)).attr('width', x.bandwidth()).attr('y', (p) => y(p[1])).attr('height', (p) => Math.max(0, y(p[0]) - y(p[1])))
+        .on('mousemove', (ev, p) => tp.show(ev, [[null, fmtDay(p.data.d) + ' · ' + p.key], [METRIC[key], fmtInt(p[1] - p[0])], ['Total hari ini', fmtInt(d3.sum(models, (m) => p.data[m]))]])).on('mouseleave', () => tp.hide());
+    }
+  }
+
+  function hbars(el, rows, o) {
+    if (!rows.length) return message(el, 'Belum ada data untuk filter ini.');
+    const W = el.clientWidth || 400;
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', o.aria);
+    const lw = Math.min(measure(svg, rows.map(o.label)), W * 0.42), vw = measure(svg, rows.map(o.text), 'val') + 8;
+    const rowH = rows.length > 5 ? 24 : 40, M = { t: 4, r: 4, b: 4, l: lw + 10 };
+    const Hh = H(el, M.t + rows.length * rowH + M.b);
+    svg.attr('viewBox', `0 0 ${W} ${Hh}`);
+    const y = d3.scaleBand(rows.map(o.label), [M.t, Hh - M.b]).padding(0.25);
+    const x = d3.scaleLinear([0, d3.max(rows, o.value) || 1], [M.l, W - M.r - vw]);
+    const tp = tip(el);
+    svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'lbl').attr('text-anchor', 'end').attr('x', M.l - 8).attr('y', (r) => y(o.label(r)) + y.bandwidth() / 2).attr('dy', '0.35em')
+      .text((r) => { const s = o.label(r); return s.length > 34 ? s.slice(0, 33) + '…' : s; });
+    svg.append('g').selectAll('rect').data(rows).join('rect').attr('class', 'click').attr('rx', 2).attr('x', M.l).attr('y', (r) => y(o.label(r))).attr('height', y.bandwidth())
+      .attr('width', (r) => Math.max(1, x(o.value(r)) - M.l)).style('fill', o.color).style('opacity', (r) => (o.active && !o.active(r) ? 0.35 : 1))
+      .on('click', (ev, r) => o.click && o.click(r)).on('mousemove', (ev, r) => tp.show(ev, o.tip(r))).on('mouseleave', () => tp.hide());
+    svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'val').attr('x', (r) => x(o.value(r)) + 4).attr('y', (r) => y(o.label(r)) + y.bandwidth() / 2).attr('dy', '0.35em').text(o.text);
+    if (o.ref != null) { const rx = x(o.ref); if (rx <= W - M.r - vw) svg.append('line').attr('x1', rx).attr('x2', rx).attr('y1', M.t).attr('y2', Hh - M.b).style('stroke', 'var(--bad)').attr('stroke-width', 1.5).attr('stroke-dasharray', '5 4'); }
+  }
+  function drawModel(el) {
+    const h = S.harian.filter((r) => inF(r, 'model') && (!S.f.part || r.code === S.f.part));
+    const rows = d3.rollups(h, sums, (r) => r.model).filter(([m]) => m).map(([m, o]) => ({ m, ...o, r: ratio(o) })).sort((a, b) => MODELS.indexOf(a.m) - MODELS.indexOf(b.m));
+    hbars(el, rows, { aria: 'NG ratio per model', label: (r) => r.m, value: (r) => r.r, ref: S.target, text: (r) => fmtPct(r.r) + ' (' + fmtInt(r.ng) + ' NG)',
+      color: (r) => (r.r > S.target ? 'var(--bad)' : modelColor(r.m)), active: (r) => !S.f.model || r.m === S.f.model, click: (r) => toggle('model', r.m),
+      tip: (r) => [[null, r.m], ['NG ratio', fmtPct(r.r)], ['NG', fmtInt(r.ng) + ' pcs'], ['OK', fmtInt(r.check) + ' pcs'], ['Process', fmtInt(r.process) + ' pcs']] });
+  }
+  function drawPart(el, h0) {
+    const h = S.harian.filter((r) => inF(r, 'part'));
+    const rows = d3.rollups(h, (v) => ({ ...sums(v), name: v[0].name, model: v[0].model }), (r) => r.code).map(([code, o]) => ({ code, ...o, r: ratio(o) }))
+      .filter((r) => r.ng > 0).sort((a, b) => b.ng - a.ng).slice(0, 10);
+    hbars(el, rows, { aria: 'Top 10 part dengan qty NG terbanyak', label: (r) => r.name || r.code, value: (r) => r.ng, text: (r) => fmtInt(r.ng) + ' (' + fmtPct(r.r) + ')',
+      color: (r) => modelColor(r.model), active: (r) => !S.f.part || r.code === S.f.part, click: (r) => toggle('part', r.code),
+      tip: (r) => [[null, r.name + ' (' + r.code + ')'], ['Model', r.model], ['NG', fmtInt(r.ng) + ' pcs'], ['OK', fmtInt(r.check) + ' pcs'], ['NG ratio', fmtPct(r.r)]] });
+  }
+  function drawJenis(el, n) {
+    if (!n.length) return message(el, 'Belum ada data NG detail untuk filter ini.');
+    const total = d3.sum(n, (r) => r.qty); let cum = 0;
+    const rows = d3.rollups(n, (v) => d3.sum(v, (r) => r.qty), (r) => r.jenis).sort((a, b) => b[1] - a[1]).map(([j, q]) => { cum += q; return { j, q, p: q / total, k: cum / total }; });
+    const W = el.clientWidth || 500;
+    el.replaceChildren();
+    const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', 'Pareto jenis NG');
+    const lw = Math.min(measure(svg, rows.map((r) => r.j)), 120);
+    const M = { t: 18, r: 6, b: lw * 0.72 + 14, l: measure(svg, [String(rows[0].q)]) + 14 };
+    const Hh = Math.max(H(el, 240 + M.b), M.b + 80);
+    svg.attr('viewBox', `0 0 ${W} ${Hh}`);
+    const x = d3.scaleBand(rows.map((r) => r.j), [M.l, W - M.r]).padding(0.2);
+    const y = d3.scaleLinear([0, rows[0].q * 1.12], [Hh - M.b, M.t]).nice();
+    svg.append('g').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - M.l - M.r))).call((g) => g.select('.domain').remove());
+    svg.append('g').attr('transform', `translate(0,${Hh - M.b})`).call(d3.axisBottom(x).tickSize(0).tickPadding(6)).selectAll('text').attr('text-anchor', 'end').attr('transform', 'rotate(-45)').attr('dx', '-0.4em').attr('dy', '0.3em');
+    const tp = tip(el);
+    svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (r) => x(r.j)).attr('width', x.bandwidth()).attr('y', (r) => y(r.q)).attr('height', (r) => Math.max(1, y(0) - y(r.q)))
+      .style('fill', (r) => (r.k - r.p < 0.8 ? 'var(--accent)' : 'var(--neutral)'))
+      .on('mousemove', (ev, r) => tp.show(ev, [[null, r.j], ['Qty NG', fmtInt(r.q) + ' pcs'], ['% total', (r.p * 100).toFixed(1).replace('.', ',') + '%']])).on('mouseleave', () => tp.hide());
+    if (x.bandwidth() >= 14) svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'val').attr('text-anchor', 'middle').attr('x', (r) => x(r.j) + x.bandwidth() / 2).attr('y', (r) => y(r.q) - 4).text((r) => fmtInt(r.q));
+  }
+  function drawMesin(el, n) {
+    if (!n.length) return message(el, 'Belum ada data NG detail untuk filter ini.');
+    const sh = (s) => (s === '1' ? '1' : s === '2' ? '2' : 'lain');
+    const mesin = [...new Set(n.map((r) => r.mesin || '?'))].sort((a, b) => (+a || 999) - (+b || 999) || d3.ascending(a, b));
+    const rows = mesin.map((m) => { const v = n.filter((r) => (r.mesin || '?') === m); return { m, '1': d3.sum(v.filter((r) => sh(r.shift) === '1'), (r) => r.qty), '2': d3.sum(v.filter((r) => sh(r.shift) === '2'), (r) => r.qty), lain: d3.sum(v.filter((r) => sh(r.shift) === 'lain'), (r) => r.qty) }; });
+    const keys = ['1', '2', 'lain'], col = { '1': 'var(--accent)', '2': 'var(--trend)', lain: 'var(--neutral)' };
+    const W = el.clientWidth || 500, Hh = H(el, 280), M = { t: 18, r: 6, b: 30, l: 40 };
+    const svg = newSvg(el, Hh, 'Qty NG per mesin per shift');
+    const x = d3.scaleBand(mesin, [M.l, W - M.r]).padding(0.25);
+    const tot = (o) => o['1'] + o['2'] + o.lain;
+    const y = d3.scaleLinear([0, (d3.max(rows, tot) || 1) * 1.12], [Hh - M.b, M.t]).nice();
+    svg.append('g').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - M.l - M.r))).call((g) => g.select('.domain').remove());
+    svg.append('g').attr('transform', `translate(0,${Hh - M.b})`).call(d3.axisBottom(x).tickSize(0).tickPadding(8).tickFormat((m) => (m === '?' ? 'Tanpa no' : 'M' + m)));
+    const tp = tip(el);
+    svg.append('g').selectAll('g').data(d3.stack().keys(keys)(rows)).join('g').style('fill', (s) => col[s.key])
+      .selectAll('rect').data((s) => s.map((p) => Object.assign(p, { key: s.key }))).join('rect')
+      .attr('x', (p) => x(p.data.m)).attr('width', x.bandwidth()).attr('y', (p) => y(p[1])).attr('height', (p) => Math.max(0, y(p[0]) - y(p[1])))
+      .on('mousemove', (ev, p) => tp.show(ev, [[null, 'Mesin ' + p.data.m], ['Shift 1', fmtInt(p.data['1'])], ['Shift 2', fmtInt(p.data['2'])], ['Lainnya', fmtInt(p.data.lain)], ['Total', fmtInt(tot(p.data)) + ' pcs']])).on('mouseleave', () => tp.hide());
+    svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'val').attr('text-anchor', 'middle').attr('x', (o) => x(o.m) + x.bandwidth() / 2).attr('y', (o) => y(tot(o)) - 4).text((o) => fmtInt(tot(o)));
+  }
+  function drawOver(el, h) {
+    const rows = d3.rollups(h, (v) => ({ ...sums(v), name: v[0].name, model: v[0].model }), (r) => r.code).map(([code, o]) => ({ code, ...o, r: ratio(o) }))
+      .filter((r) => r.check > 0 && r.r > S.target).sort((a, b) => b.r - a.r);
+    if (!rows.length) { const p = document.createElement('p'); p.className = 'msg'; p.style.color = 'var(--ok)'; p.textContent = '✔ Tidak ada part di atas target ' + fmtPct(S.target) + ' untuk filter ini.'; return el.replaceChildren(p); }
+    const t = document.createElement('table'); t.className = 'over';
+    const hd = t.createTHead().insertRow(); ['Part', 'Model', 'NG', 'OK', 'NG Ratio'].forEach((s, i) => { const th = document.createElement('th'); th.textContent = s; if (i > 1) th.style.textAlign = 'right'; hd.appendChild(th); });
+    const tb = t.createTBody();
+    rows.forEach((r) => { const tr = tb.insertRow(); const c0 = tr.insertCell(); const dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = modelColor(r.model); c0.append(dot, r.name || r.code); tr.insertCell().textContent = r.model;
+      [fmtInt(r.ng), fmtInt(r.check)].forEach((s) => { const c = tr.insertCell(); c.className = 'num'; c.textContent = s; }); const c = tr.insertCell(); c.className = 'num bad'; c.textContent = fmtPct(r.r); });
+    el.replaceChildren(t);
+  }
+
+  // ---------- tab Input Data ----------
+  function showTab(which) {
+    const inp = which === 'input';
+    $('tab-dash').setAttribute('aria-selected', inp ? 'false' : 'true'); $('tab-input').setAttribute('aria-selected', inp ? 'true' : 'false');
+    $('view-dash').hidden = inp; $('view-input').hidden = !inp;
+    if (!inp) requestAnimationFrame(render);
+  }
+  $('tab-dash').onclick = () => showTab('dash');
+  $('tab-input').onclick = () => showTab('input');
+
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const intVal = (el) => { const v = Math.floor(+el.value); return Number.isFinite(v) && v > 0 ? v : 0; };
+  let formReady = false;
+  function initForm() {
+    $('i-noconfig').hidden = !!S.api;
+    // model & part dropdown (isi ulang tanpa menghapus pilihan admin)
+    const curM = $('i-model').value, curP = $('i-part').value;
+    const models = [...new Set(S.parts.map((p) => p.model).filter(Boolean))].sort((a, b) => MODELS.indexOf(a) - MODELS.indexOf(b));
+    $('i-model').replaceChildren(new Option('Semua model', ''), ...models.map((m) => new Option(m, m)));
+    $('i-model').value = models.includes(curM) ? curM : '';
+    fillParts(curP);
+    // jenis NG di baris detail yang sudah ada
+    document.querySelectorAll('#d-rows select').forEach((sel) => fillJenis(sel, sel.value));
+    if (!formReady) {
+      formReady = true;
+      $('i-tgl').value = today();
+      const ms = $('i-mesin'); for (let i = 1; i <= 11; i++) ms.appendChild(new Option('Mesin ' + i, String(i)));
+      try { $('i-pin').value = localStorage.getItem('qc-pin') || ''; } catch (e) {}
+    }
+    drawRecent(); validate();
+  }
+  function fillParts(cur) {
+    const m = $('i-model').value;
+    const list = S.parts.filter((p) => !m || p.model === m).sort((a, b) => d3.ascending(a.code, b.code));
+    const sel = $('i-part');
+    sel.replaceChildren(new Option('(pilih part)', ''));
+    d3.groups(list, (p) => p.model || 'Lainnya').forEach(([model, ps]) => {
+      const g = document.createElement('optgroup'); g.label = model;
+      ps.forEach((p) => g.appendChild(new Option(p.code + ' – ' + p.name, p.code))); sel.appendChild(g);
+    });
+    sel.value = list.some((p) => p.code === cur) ? cur : '';
+  }
+  function fillJenis(sel, cur) {
+    sel.replaceChildren(new Option('(pilih jenis NG)', ''), ...S.jenis.map((j) => new Option(j, j)));
+    sel.value = S.jenis.includes(cur) ? cur : '';
+  }
+  function addRow(jenis, qty) {
+    const row = document.createElement('div'); row.className = 'drow';
+    const l1 = document.createElement('label'); l1.className = 'fld'; l1.append('Jenis NG'); const sel = document.createElement('select'); fillJenis(sel, jenis || ''); l1.appendChild(sel);
+    const l2 = document.createElement('label'); l2.className = 'fld'; l2.append('Qty (pcs)'); const q = document.createElement('input'); q.type = 'number'; q.min = '0'; q.step = '1'; q.inputMode = 'numeric'; q.placeholder = '0'; if (qty) q.value = qty; l2.appendChild(q);
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.textContent = '✕'; del.setAttribute('aria-label', 'Hapus baris jenis NG');
+    del.onclick = () => { row.remove(); validate(); };
+    sel.onchange = validate; q.oninput = validate;
+    row.append(l1, l2, del); $('d-rows').appendChild(row); return sel;
+  }
+  function details() {
+    return [...document.querySelectorAll('#d-rows .drow')].map((r) => ({ jenis: r.querySelector('select').value, qty: intVal(r.querySelector('input')) }));
+  }
+  function validate() {
+    const ok = intVal($('i-ok')), ng = intVal($('i-ng')), proc = ok + ng;
+    $('i-proc').textContent = proc ? fmtInt(proc) + ' pcs' : '—';
+    const okv = ok ? ng / ok : null;
+    // NG ratio = Qty NG ÷ Qty OK (sama dengan rumus di sheet dan dashboard)
+    $('i-ratio').textContent = okv == null ? '—' : fmtPct(okv) + (okv > S.target ? '  ▲ di atas target' : '  ✔ OK');
+    $('i-ratio').className = 'auto' + (okv == null ? '' : okv > S.target ? ' bad' : ' ok');
+    if (ng > 0 && !document.querySelector('#d-rows .drow')) addRow();
+    $('d-hint').textContent = ng > 0 ? 'Pilih jenis defect dan qty-nya. Jumlah semua qty harus sama dengan Qty NG (' + fmtInt(ng) + ' pcs).' : 'Qty NG = 0, jadi detail NG tidak perlu diisi.';
+    $('d-add').hidden = ng === 0; $('d-rows').hidden = ng === 0;
+    const ds = details(), sum = d3.sum(ds, (d) => d.qty), rem = ng - sum;
+    const dupe = new Set(ds.filter((d) => d.jenis).map((d) => d.jenis)).size !== ds.filter((d) => d.jenis).length;
+    const missing = ds.some((d) => d.qty > 0 && !d.jenis);
+    const rm = $('d-remain'); rm.hidden = ng === 0;
+    if (ng > 0) {
+      rm.className = 'remain ' + (rem === 0 && !dupe && !missing ? 'ok' : 'bad');
+      rm.textContent = missing ? 'Ada qty yang jenis NG-nya belum dipilih.' : dupe ? 'Jenis NG yang sama dipilih dua kali. Gabungkan qty-nya di satu baris.' : rem === 0 ? '✔ Detail NG lengkap: ' + fmtInt(sum) + ' pcs.' : rem > 0 ? 'Sisa belum dirinci: ' + fmtInt(rem) + ' pcs.' : 'Kelebihan ' + fmtInt(-rem) + ' pcs dari Qty NG.';
+    }
+    const why = !S.api ? 'Form belum tersambung ke Google Sheets.' : !$('i-tgl').value ? 'Isi tanggal.' : !$('i-part').value ? 'Pilih part.' : proc === 0 ? 'Isi Qty OK atau Qty NG.' : ng > 0 && (rem !== 0 || dupe || missing) ? 'Lengkapi detail NG.' : !$('i-pin').value.trim() ? 'Isi PIN pribadi Anda.' : '';
+    $('i-save').disabled = !!why || saving;
+    if (!saving && !lastMsg) { $('i-status').className = 'status'; $('i-status').textContent = why ? 'Belum bisa disimpan: ' + why : 'Siap disimpan.'; }
+    return !why;
+  }
+  ['i-tgl', 'i-part', 'i-shift', 'i-mesin'].forEach((id) => $(id).addEventListener('change', () => { lastMsg = ''; validate(); }));
+  ['i-ok', 'i-ng', 'i-pin'].forEach((id) => $(id).addEventListener('input', () => { lastMsg = ''; validate(); }));
+  $('i-model').onchange = () => { fillParts($('i-part').value); validate(); };
+  $('d-add').onclick = () => { addRow().focus(); validate(); };
+
+  let saving = false, lastMsg = '';
+  $('i-save').onclick = async () => {
+    if (!validate()) return;
+    const part = S.parts.find((p) => p.code === $('i-part').value);
+    const ok = intVal($('i-ok')), ng = intVal($('i-ng'));
+    const body = { pin: $('i-pin').value.trim(), tanggal: $('i-tgl').value, shift: $('i-shift').value, mesin: $('i-mesin').value, code: part.code, ok, ng,
+      detail: ng > 0 ? details().filter((d) => d.qty > 0) : [] };
+    saving = true; $('i-save').disabled = true; $('i-status').className = 'status'; $('i-status').textContent = 'Menyimpan…';
+    try {
+      // text/plain agar tidak perlu preflight CORS ke Apps Script
+      const r = await fetch(S.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || 'Gagal menyimpan');
+      try { localStorage.setItem('qc-pin', body.pin); } catch (e) {}
+      if (j.nama) { $('i-who').className = 'status ok'; $('i-who').textContent = 'Login sebagai: ' + j.nama; }
+      lastMsg = '✔ Tersimpan' + (j.nama ? ' oleh ' + j.nama : '') + ': ' + part.code + ' – ' + part.name + ', OK ' + fmtInt(ok) + ', NG ' + fmtInt(ng) + (body.detail.length ? ' (' + body.detail.map((d) => d.jenis + ' ' + d.qty).join(', ') + ')' : '') + '.';
+      $('i-status').className = 'status ok'; $('i-status').textContent = lastMsg;
+      $('i-ok').value = ''; $('i-ng').value = ''; $('d-rows').replaceChildren(); $('i-part').value = '';
+      saving = false; await load();
+    } catch (e) {
+      saving = false; lastMsg = '✖ ' + (String(e.message || e) === 'Failed to fetch' ? 'Tidak bisa terhubung ke Google. Cek internet lalu coba lagi.' : String(e.message || e));
+      $('i-status').className = 'status bad'; $('i-status').textContent = lastMsg; validate();
+    }
+  };
+  $('i-cek').onclick = async () => {
+    const w = $('i-who'); const pin = $('i-pin').value.trim();
+    if (!S.api) { w.className = 'status bad'; w.textContent = 'Form belum tersambung ke Google Sheets.'; return; }
+    if (!pin) { w.className = 'status bad'; w.textContent = 'Isi PIN dulu.'; return; }
+    w.className = 'status'; w.textContent = 'Mengecek PIN…';
+    try {
+      const r = await fetch(S.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ pin, cekPin: true }) });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || 'PIN tidak dikenal');
+      try { localStorage.setItem('qc-pin', pin); } catch (e) {}
+      w.className = 'status ok'; w.textContent = '✔ Halo, ' + j.nama + (j.peran ? ' (' + j.peran + ')' : '') + '. Data yang Anda simpan akan tercatat atas nama Anda.';
+    } catch (e) { w.className = 'status bad'; w.textContent = '✖ ' + (String(e.message || e) === 'Failed to fetch' ? 'Tidak bisa terhubung ke Google.' : String(e.message || e)); }
+  };
+  $('i-pin').addEventListener('input', () => { $('i-who').textContent = ''; });
+  function drawRecent() {
+    const el = $('i-recent');
+    const rows = (S.harian || []).slice(-8).reverse();
+    if (!rows.length) return message(el, 'Belum ada data.');
+    const t = document.createElement('table'); t.className = 'recent';
+    const hd = t.createTHead().insertRow(); ['Tanggal', 'Part', 'Model', 'OK', 'NG', 'NG Ratio', 'Diinput oleh'].forEach((s, i) => { const th = document.createElement('th'); th.textContent = s; if (i > 2 && i < 6) th.style.textAlign = 'right'; hd.appendChild(th); });
+    const tb = t.createTBody();
+    rows.forEach((r) => { const tr = tb.insertRow(); tr.insertCell().textContent = d3.utcFormat('%d/%m/%Y')(r.t); tr.insertCell().textContent = r.code + ' – ' + r.name; tr.insertCell().textContent = r.model;
+      [fmtInt(r.check), fmtInt(r.ng), r.check ? fmtPct(r.ng / r.check) : '—'].forEach((s) => { const c = tr.insertCell(); c.className = 'num'; c.textContent = s; }); tr.insertCell().textContent = r.by || '—'; });
+    el.replaceChildren(t);
+  }
+
+  render(); load(); setInterval(() => { if (!saving) load(); }, 5 * 60 * 1000);
+  if (/[?&]tv=1/.test(location.search)) $('tv').click();
+})();
+</script>
+</body>
+</html>
