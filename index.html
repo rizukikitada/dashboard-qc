@@ -271,11 +271,11 @@ table.over .bad{color:var(--bad);font-weight:600}
   }
   async function load() {
     try {
-      const [h, n, st, mp, mj] = await Promise.all([csv(GID.harian, 'A2:I'), csv(GID.ng, 'A2:H'), csv(GID.setting, 'B2:B3'), csv(GID.part, 'A2:C'), csv(GID.jenis, 'A2:A')]);
+      const [h, n, st, st3, mp, mj] = await Promise.all([csv(GID.harian, 'A2:I'), csv(GID.ng, 'A2:H'), csv(GID.setting, 'B2:B2'), csv(GID.setting, 'B3:B3'), csv(GID.part, 'A2:C'), csv(GID.jenis, 'A2:A')]);
       S.parts = mp.map((r) => ({ code: String(r[0] || '').trim(), name: String(r[1] || '').trim(), model: String(r[2] || '').trim() })).filter((p) => p.code);
       S.jenis = mj.map((r) => String(r[0] || '').trim()).filter(Boolean);
       const PM = new Map(S.parts.map((p) => [p.code, p]));
-      S.api = st[1] && /^https:\/\/script\.google\.com\//.test(String(st[1][0] || '').trim()) ? String(st[1][0]).trim() : '';
+      const apiUrl = st3[0] ? String(st3[0][0] || '').trim() : ''; S.api = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(apiUrl) ? apiUrl : '';
       S.harian = h.map((r) => ({ t: date(r[0]), code: String(r[1] || '').trim(), process: num(r[2]), check: num(r[3]), ng: num(r[4]), name: String(r[5] || '').trim(), model: String(r[6] || '').trim(), by: String(r[8] || '').trim() }))
         .filter((r) => r.t != null && r.code).map((r) => { const p = PM.get(r.code); if (p) { r.name = r.name && r.name !== 'KODE TIDAK ADA' ? r.name : p.name; r.model = r.model || p.model; } return r; });
       S.ng = n.map((r) => ({ t: date(r[0]), shift: String(r[1] || '').trim(), code: String(r[2] || '').trim(), mesin: String(r[3] || '').trim(), jenis: String(r[4] || '').trim() || '(kosong)', qty: num(r[5]), name: String(r[6] || '').trim(), model: String(r[7] || '').trim() }))
