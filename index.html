@@ -101,6 +101,9 @@ table.over .bad{color:var(--bad);font-weight:600}
 .recent th{text-align:left;color:var(--muted);font-size:12px;border-bottom:1px solid var(--line);padding:6px 4px}
 .recent td{border-bottom:1px solid var(--line);padding:6px 4px;font-variant-numeric:tabular-nums}
 .recent td.num{text-align:right}
+.matinfo{align-self:end;font-size:13px;padding:6px 10px;border:1px dashed var(--line);border-radius:8px;color:var(--muted)}.matinfo b{color:var(--fg)}
+.card .head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.seg.mini button{padding:3px 10px;font-size:12px}
 .tv .tabs{display:none}
 .tv #view-dash{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
 /* Mode TV */
@@ -148,6 +151,7 @@ table.over .bad{color:var(--bad);font-weight:600}
         <div class="frow">
           <label class="fld">Model<select id="i-model"><option value="">Semua model</option></select></label>
           <label class="fld" style="grid-column:span 2">Part number &amp; part name<select id="i-part" required><option value="">(pilih part)</option></select></label>
+          <div class="fld">Material (otomatis)<div class="auto" id="i-mat">—</div></div>
         </div>
         <div class="frow">
           <label class="fld">Qty OK (pcs)<input type="number" id="i-ok" min="0" step="1" inputmode="numeric" placeholder="0"></label>
@@ -184,6 +188,8 @@ table.over .bad{color:var(--bad);font-weight:600}
     <label>Periode<select id="f-bulan" aria-label="Pilih bulan"></select></label>
     <label>Model<select id="f-model" aria-label="Pilih model"></select></label>
     <label>Part<select id="f-part" aria-label="Pilih part"></select></label>
+    <label>Material<select id="f-material" aria-label="Pilih material"></select></label>
+    <span class="matinfo" id="f-matinfo" hidden></span>
     <label>Trend yang ditampilkan
       <span class="seg" id="f-metric" role="group" aria-label="Pilih trend">
         <button type="button" data-m="ratio" aria-pressed="true">NG Ratio %</button>
@@ -212,8 +218,9 @@ table.over .bad{color:var(--bad);font-weight:600}
       <div class="chart" id="c-trend"></div>
     </section>
     <section class="card" id="card-model">
-      <h2>NG Ratio per model</h2>
-      <p class="sub">Qty NG ÷ Total OK. Merah = di atas target. Klik batang untuk memilih model.</p>
+      <div class="head"><h2 id="model-title">NG Ratio per model</h2>
+        <span class="seg mini" id="model-by" role="group" aria-label="Kelompokkan per"><button type="button" data-b="model" aria-pressed="true">Per model</button><button type="button" data-b="material" aria-pressed="false">Per material</button></span></div>
+      <p class="sub" id="model-sub">Qty NG ÷ Total OK. Merah = di atas target. Klik batang untuk memilih model.</p>
       <div class="chart" id="c-model"></div>
     </section>
     <section class="card" id="card-part">
@@ -248,12 +255,13 @@ table.over .bad{color:var(--bad);font-weight:600}
   const GID = { harian: '513189001', ng: '1318917621', setting: '1242265012', part: '1464389896', jenis: '1059781277' };
   const url = (gid, range) => 'https://docs.google.com/spreadsheets/d/' + SHEET + '/gviz/tq?tqx=out:csv&headers=0&gid=' + gid + '&range=' + range + '&_=' + Date.now();
   const MODELS = ['5J45 2ND', '5H45', '4L45W'];
+  const NOMAT = '(material belum diisi)';
   const modelColor = (m) => { const s = String(m || '').toUpperCase(); return s.startsWith('5J45') ? 'var(--m-5J45)' : s.startsWith('5H45') ? 'var(--m-5H45)' : s.startsWith('4L45') ? 'var(--m-4L45)' : 'var(--neutral)'; };
   const fmtInt = d3.format(',');
   const fmtPct = (v) => (v * 100).toFixed(2).replace('.', ',') + '%';
   const fmtDay = d3.utcFormat('%d %b');
   const fmtMonth = d3.utcFormat('%B %Y');
-  const S = { harian: null, ng: null, parts: [], jenis: [], api: '', target: 0.02, f: { bulan: '', model: '', part: '' }, metric: 'ratio', err: null };
+  const S = { harian: null, ng: null, parts: [], jenis: [], api: '', target: 0.02, f: { bulan: '', model: '', part: '', material: '' }, metric: 'ratio', by: 'model', err: null };
   const $ = (id) => document.getElementById(id);
 
   // ---------- parsing ----------
@@ -275,15 +283,15 @@ table.over .bad{color:var(--bad);font-weight:600}
   }
   async function load() {
     try {
-      const [h, n, st, st3, mp, mj] = await Promise.all([csv(GID.harian, 'A2:I'), csv(GID.ng, 'A2:H'), csv(GID.setting, 'B2:B2'), csv(GID.setting, 'B3:B3'), csv(GID.part, 'A2:C'), csv(GID.jenis, 'A2:A')]);
-      S.parts = mp.map((r) => ({ code: String(r[0] || '').trim(), name: String(r[1] || '').trim(), model: String(r[2] || '').trim() })).filter((p) => p.code);
+      const [h, n, st, st3, mp, mj] = await Promise.all([csv(GID.harian, 'A2:I'), csv(GID.ng, 'A2:H'), csv(GID.setting, 'B2:B2'), csv(GID.setting, 'B3:B3'), csv(GID.part, 'A2:D'), csv(GID.jenis, 'A2:A')]);
+      S.parts = mp.map((r) => ({ code: String(r[0] || '').trim(), name: String(r[1] || '').trim(), model: String(r[2] || '').trim(), material: String(r[3] || '').trim() })).filter((p) => p.code);
       S.jenis = mj.map((r) => String(r[0] || '').trim()).filter(Boolean);
       const PM = new Map(S.parts.map((p) => [p.code, p]));
       const apiUrl = st3[0] ? String(st3[0][0] || '').trim() : ''; S.api = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(apiUrl) ? apiUrl : '';
       S.harian = h.map((r) => ({ t: date(r[0]), code: String(r[1] || '').trim(), process: num(r[2]), check: num(r[3]), ng: num(r[4]), name: String(r[5] || '').trim(), model: String(r[6] || '').trim(), by: String(r[8] || '').trim() }))
-        .filter((r) => r.t != null && r.code).map((r) => { const p = PM.get(r.code); if (p) { r.name = r.name && r.name !== 'KODE TIDAK ADA' ? r.name : p.name; r.model = r.model || p.model; } return r; });
+        .filter((r) => r.t != null && r.code).map((r) => { const p = PM.get(r.code); if (p) { r.name = r.name && r.name !== 'KODE TIDAK ADA' ? r.name : p.name; r.model = r.model || p.model; } r.material = (p && p.material) || NOMAT; return r; });
       S.ng = n.map((r) => ({ t: date(r[0]), shift: String(r[1] || '').trim(), code: String(r[2] || '').trim(), mesin: String(r[3] || '').trim(), jenis: String(r[4] || '').trim() || '(kosong)', qty: num(r[5]), name: String(r[6] || '').trim(), model: String(r[7] || '').trim() }))
-        .filter((r) => r.t != null && r.qty > 0).map((r) => { const p = PM.get(r.code); if (p) { r.name = r.name && r.name !== 'KODE TIDAK ADA' ? r.name : p.name; r.model = r.model || p.model; } return r; });
+        .filter((r) => r.t != null && r.qty > 0).map((r) => { const p = PM.get(r.code); if (p) { r.name = r.name && r.name !== 'KODE TIDAK ADA' ? r.name : p.name; r.model = r.model || p.model; } r.material = (p && p.material) || NOMAT; return r; });
       if (st[0] && st[0][0]) { const s = String(st[0][0]); const v = num(s); S.target = /%/.test(s) ? v / 100 : (v > 1 ? v / 100 : v) || 0.02; }
       S.err = null;
       if (!S.f.bulan) { const last = d3.max(S.harian, (r) => r.t); if (last != null) S.f.bulan = monthKey(last); }
@@ -299,7 +307,7 @@ table.over .bad{color:var(--bad);font-weight:600}
   // ---------- filters ----------
   function inF(r, skip) {
     const f = S.f;
-    return (skip === 'bulan' || !f.bulan || monthKey(r.t) === f.bulan) && (skip === 'model' || !f.model || r.model === f.model) && (skip === 'part' || !f.part || r.code === f.part);
+    return (skip === 'bulan' || !f.bulan || monthKey(r.t) === f.bulan) && (skip === 'model' || !f.model || r.model === f.model) && (skip === 'part' || !f.part || r.code === f.part) && (skip === 'material' || !f.material || r.material === f.material);
   }
   function fillSelect(sel, opts, cur, all) {
     sel.replaceChildren(new Option(all, ''), ...opts.map(([v, l]) => new Option(l, v)));
@@ -314,11 +322,21 @@ table.over .bad{color:var(--bad);font-weight:600}
     const parts = d3.rollups(h.filter((r) => !S.f.model || r.model === S.f.model), (v) => v[0].name, (r) => r.code).sort((a, b) => d3.ascending(a[1], b[1]));
     fillSelect($('f-part'), parts.map(([c, n]) => [c, (n || c) + ' (' + c + ')']), S.f.part, 'Semua part');
     if (S.f.part && !parts.some(([c]) => c === S.f.part)) S.f.part = '';
+    const mats = [...new Set(h.filter((r) => !S.f.model || r.model === S.f.model).map((r) => r.material))].sort((a, b) => (a === NOMAT) - (b === NOMAT) || d3.ascending(a, b));
+    fillSelect($('f-material'), mats.map((m) => [m, m]), S.f.material, 'Semua material');
+    if (S.f.material && !mats.includes(S.f.material)) S.f.material = '';
+    const pm = S.f.part ? S.parts.find((p) => p.code === S.f.part) : null;
+    const mi = $('f-matinfo'); mi.hidden = !S.f.part;
+    if (S.f.part) { mi.replaceChildren('Material part ini: '); const b = document.createElement('b'); b.textContent = (pm && pm.material) || 'belum diisi di Master Part'; mi.append(b); }
   }
   $('f-bulan').onchange = (e) => { S.f.bulan = e.target.value; render(); };
   $('f-model').onchange = (e) => { S.f.model = e.target.value; S.f.part = ''; render(); };
   $('f-part').onchange = (e) => { S.f.part = e.target.value; render(); };
-  $('reset').onclick = () => { S.f.model = ''; S.f.part = ''; const last = d3.max(S.harian || [], (r) => r.t); S.f.bulan = last != null ? monthKey(last) : ''; render(); };
+  $('f-material').onchange = (e) => { S.f.material = e.target.value; render(); };
+  document.querySelectorAll('#model-by button').forEach((b) => b.addEventListener('click', () => {
+    S.by = b.dataset.b; document.querySelectorAll('#model-by button').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); render();
+  }));
+  $('reset').onclick = () => { S.f.model = ''; S.f.part = ''; S.f.material = ''; const last = d3.max(S.harian || [], (r) => r.t); S.f.bulan = last != null ? monthKey(last) : ''; render(); };
   document.querySelectorAll('#f-metric button').forEach((b) => b.addEventListener('click', () => {
     S.metric = b.dataset.m; document.querySelectorAll('#f-metric button').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); render();
   }));
@@ -369,7 +387,7 @@ table.over .bad{color:var(--bad);font-weight:600}
     const lede = $('lede'); lede.replaceChildren();
     if (tot.check) {
       lede.append('NG ratio ' + scope + ' ');
-      const b = document.createElement('b'); b.textContent = fmtPct(rr); lede.append(b, ' (' + fmtInt(tot.ng) + ' NG, ' + fmtInt(tot.check) + ' pcs OK), ' + (rr > S.target ? 'di atas' : 'di bawah') + ' target ' + fmtPct(S.target) + '.');
+      const b = document.createElement('b'); b.textContent = fmtPct(rr); lede.append(b, ' (' + fmtInt(tot.ng) + ' NG, ' + fmtInt(tot.check) + ' pcs OK), ' + (rr > S.target ? 'di atas' : 'di bawah') + ' target ' + fmtPct(S.target) + '.' + (S.f.material ? ' Material: ' + S.f.material + '.' : S.f.part && h[0] && h[0].material !== NOMAT ? ' Material: ' + h[0].material + '.' : ''));
     } else lede.textContent = 'Belum ada data untuk ' + scope + '.';
     drawTrend(els[0], h); drawModel(els[1]); drawPart(els[2], h); drawJenis(els[3], n); drawMesin(els[4], n); drawOver(els[5], h);
   }
@@ -446,6 +464,15 @@ table.over .bad{color:var(--bad);font-weight:600}
     if (o.ref != null) { const rx = x(o.ref); if (rx <= W - M.r - vw) svg.append('line').attr('x1', rx).attr('x2', rx).attr('y1', M.t).attr('y2', Hh - M.b).style('stroke', 'var(--bad)').attr('stroke-width', 1.5).attr('stroke-dasharray', '5 4'); }
   }
   function drawModel(el) {
+    $('model-title').textContent = S.by === 'material' ? 'NG Ratio per material' : 'NG Ratio per model';
+    $('model-sub').textContent = 'Qty NG ÷ Total OK. Merah = di atas target. Klik batang untuk memilih ' + (S.by === 'material' ? 'material.' : 'model.');
+    if (S.by === 'material') {
+      const hm = S.harian.filter((r) => inF(r, 'material'));
+      const rows = d3.rollups(hm, sums, (r) => r.material).map(([m, o]) => ({ m, ...o, r: ratio(o) })).filter((r) => r.check > 0).sort((a, b) => (a.m === NOMAT) - (b.m === NOMAT) || b.r - a.r).slice(0, 12);
+      return hbars(el, rows, { aria: 'NG ratio per material', label: (r) => r.m, value: (r) => r.r, ref: S.target, text: (r) => fmtPct(r.r) + ' (' + fmtInt(r.ng) + ' NG)',
+        color: (r) => (r.r > S.target ? 'var(--bad)' : r.m === NOMAT ? 'var(--neutral)' : 'var(--accent)'), active: (r) => !S.f.material || r.m === S.f.material, click: (r) => toggle('material', r.m),
+        tip: (r) => [[null, r.m], ['NG ratio', fmtPct(r.r)], ['NG', fmtInt(r.ng) + ' pcs'], ['OK', fmtInt(r.check) + ' pcs'], ['Jumlah part', String(new Set(hm.filter((x) => x.material === r.m).map((x) => x.code)).size)]] });
+    }
     const h = S.harian.filter((r) => inF(r, 'model') && (!S.f.part || r.code === S.f.part));
     const rows = d3.rollups(h, sums, (r) => r.model).filter(([m]) => m).map(([m, o]) => ({ m, ...o, r: ratio(o) })).sort((a, b) => MODELS.indexOf(a.m) - MODELS.indexOf(b.m));
     hbars(el, rows, { aria: 'NG ratio per model', label: (r) => r.m, value: (r) => r.r, ref: S.target, text: (r) => fmtPct(r.r) + ' (' + fmtInt(r.ng) + ' NG)',
@@ -454,11 +481,11 @@ table.over .bad{color:var(--bad);font-weight:600}
   }
   function drawPart(el, h0) {
     const h = S.harian.filter((r) => inF(r, 'part'));
-    const rows = d3.rollups(h, (v) => ({ ...sums(v), name: v[0].name, model: v[0].model }), (r) => r.code).map(([code, o]) => ({ code, ...o, r: ratio(o) }))
+    const rows = d3.rollups(h, (v) => ({ ...sums(v), name: v[0].name, model: v[0].model, material: v[0].material }), (r) => r.code).map(([code, o]) => ({ code, ...o, r: ratio(o) }))
       .filter((r) => r.ng > 0).sort((a, b) => b.ng - a.ng).slice(0, 10);
     hbars(el, rows, { aria: 'Top 10 part dengan qty NG terbanyak', label: (r) => r.name || r.code, value: (r) => r.ng, text: (r) => fmtInt(r.ng) + ' (' + fmtPct(r.r) + ')',
       color: (r) => modelColor(r.model), active: (r) => !S.f.part || r.code === S.f.part, click: (r) => toggle('part', r.code),
-      tip: (r) => [[null, r.name + ' (' + r.code + ')'], ['Model', r.model], ['NG', fmtInt(r.ng) + ' pcs'], ['OK', fmtInt(r.check) + ' pcs'], ['NG ratio', fmtPct(r.r)]] });
+      tip: (r) => [[null, r.name + ' (' + r.code + ')'], ['Model', r.model], ['Material', r.material], ['NG', fmtInt(r.ng) + ' pcs'], ['OK', fmtInt(r.check) + ' pcs'], ['NG ratio', fmtPct(r.r)]] });
   }
   function drawJenis(el, n) {
     if (!n.length) return message(el, 'Belum ada data NG detail untuk filter ini.');
@@ -502,7 +529,7 @@ table.over .bad{color:var(--bad);font-weight:600}
     svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'val').attr('text-anchor', 'middle').attr('x', (o) => x(o.m) + x.bandwidth() / 2).attr('y', (o) => y(tot(o)) - 4).text((o) => fmtInt(tot(o)));
   }
   function drawOver(el, h) {
-    const rows = d3.rollups(h, (v) => ({ ...sums(v), name: v[0].name, model: v[0].model }), (r) => r.code).map(([code, o]) => ({ code, ...o, r: ratio(o) }))
+    const rows = d3.rollups(h, (v) => ({ ...sums(v), name: v[0].name, model: v[0].model, material: v[0].material }), (r) => r.code).map(([code, o]) => ({ code, ...o, r: ratio(o) }))
       .filter((r) => r.check > 0 && r.r > S.target).sort((a, b) => b.r - a.r);
     if (!rows.length) { const p = document.createElement('p'); p.className = 'msg'; p.style.color = 'var(--ok)'; p.textContent = '✔ Tidak ada part di atas target ' + fmtPct(S.target) + ' untuk filter ini.'; return el.replaceChildren(p); }
     const t = document.createElement('table'); t.className = 'over';
@@ -544,6 +571,7 @@ table.over .bad{color:var(--bad);font-weight:600}
     }
     drawRecent(); validate();
   }
+  function showMat() { const p = S.parts.find((x) => x.code === $('i-part').value); $('i-mat').textContent = p ? (p.material || 'belum diisi') : '—'; }
   function fillParts(cur) {
     const m = $('i-model').value;
     const list = S.parts.filter((p) => !m || p.model === m).sort((a, b) => d3.ascending(a.code, b.code));
@@ -554,6 +582,7 @@ table.over .bad{color:var(--bad);font-weight:600}
       ps.forEach((p) => g.appendChild(new Option(p.code + ' – ' + p.name, p.code))); sel.appendChild(g);
     });
     sel.value = list.some((p) => p.code === cur) ? cur : '';
+    showMat();
   }
   function fillJenis(sel, cur) {
     sel.replaceChildren(new Option('(pilih jenis NG)', ''), ...S.jenis.map((j) => new Option(j, j)));
@@ -595,6 +624,7 @@ table.over .bad{color:var(--bad);font-weight:600}
     return !why;
   }
   ['i-tgl', 'i-part', 'i-shift', 'i-mesin'].forEach((id) => $(id).addEventListener('change', () => { lastMsg = ''; validate(); }));
+  $('i-part').addEventListener('change', showMat);
   ['i-ok', 'i-ng', 'i-pin'].forEach((id) => $(id).addEventListener('input', () => { lastMsg = ''; validate(); }));
   $('i-model').onchange = () => { fillParts($('i-part').value); validate(); };
   $('d-add').onclick = () => { addRow().focus(); validate(); };
@@ -616,7 +646,7 @@ table.over .bad{color:var(--bad);font-weight:600}
       if (j.nama) { $('i-who').className = 'status ok'; $('i-who').textContent = 'Login sebagai: ' + j.nama; }
       lastMsg = '✔ Tersimpan' + (j.nama ? ' oleh ' + j.nama : '') + ': ' + part.code + ' – ' + part.name + ', OK ' + fmtInt(ok) + ', NG ' + fmtInt(ng) + (body.detail.length ? ' (' + body.detail.map((d) => d.jenis + ' ' + d.qty).join(', ') + ')' : '') + '.';
       $('i-status').className = 'status ok'; $('i-status').textContent = lastMsg;
-      $('i-ok').value = ''; $('i-ng').value = ''; $('d-rows').replaceChildren(); $('i-part').value = '';
+      $('i-ok').value = ''; $('i-ng').value = ''; $('d-rows').replaceChildren(); $('i-part').value = ''; showMat();
       saving = false; await load();
     } catch (e) {
       saving = false; lastMsg = '✖ ' + (String(e.message || e) === 'Failed to fetch' ? 'Tidak bisa terhubung ke Google. Cek internet lalu coba lagi.' : String(e.message || e));
