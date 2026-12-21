@@ -149,6 +149,32 @@ table.over .bad{color:var(--bad);font-weight:600}
   .chart{min-height:300px}
   .note{display:none}
 }
+
+/* Kartu foto part */
+.fotobox{flex:1;min-height:260px;position:relative;overflow:hidden}
+.fgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.fitem{background:var(--bg);border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;padding:0;font:inherit;color:var(--fg);text-align:left}
+.fitem:hover{border-color:var(--fg)}
+.fitem .pic{background:#fff;height:120px;display:flex;align-items:center;justify-content:center}
+.fitem img{max-width:100%;max-height:100%;object-fit:contain;padding:4px}
+.fitem .cap{padding:5px 8px;font-size:12px;line-height:1.3}
+.fitem .cap b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.fitem .cap span{color:var(--muted)}
+.nofoto{color:#888;font-size:12px;padding:10px;text-align:center}
+.fone{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;height:100%;align-items:start}
+.fone .pic{background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;min-height:240px;height:100%}
+.fone img{max-width:100%;max-height:340px;object-fit:contain;padding:6px}
+.fone dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:13px}
+.fone dt{color:var(--muted)}.fone dd{margin:0;font-variant-numeric:tabular-nums}
+.fone .bad{color:var(--bad);font-weight:600}.fone .ok{color:var(--ok);font-weight:600}
+@media (min-width:1420px){.card.foto{grid-column:span 2}}
+@media (max-width:700px){.fone{grid-template-columns:1fr}.fgal{grid-template-columns:1fr 1fr}}
+.tv .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tv .card.foto{grid-column:span 2}
+.tv .fotobox{min-height:0}
+.tv .fgal{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));height:100%}
+.tv .fitem .pic{height:auto;flex:1;min-height:0}
+.tv .fone .pic{min-height:0}.tv .fone img{max-height:100%}
 </style>
 </head>
 <body>
@@ -279,6 +305,11 @@ table.over .bad{color:var(--bad);font-weight:600}
       <p class="sub">Part dengan NG ratio melebihi target pada periode terpilih.</p>
       <div class="tablewrap" id="c-over"></div>
     </section>
+    <section class="card foto" id="card-foto">
+      <h2 id="foto-title">Foto part</h2>
+      <p class="sub" id="foto-sub">Part dengan NG terbanyak. Klik foto untuk memilih part.</p>
+      <div class="fotobox" id="c-foto"></div>
+    </section>
   </div>
   <p class="note">Cara input: buka Google Sheets → sheet "Input Harian" (Tanggal, Part Code, Total Process, Total OK, Qty NG) dan "Input NG Detail" (Tanggal, Shift, Part Code, No Mesin, Jenis NG, Qty NG). Dashboard membaca data otomatis dan refresh tiap 5 menit.</p>
   </div>
@@ -296,7 +327,7 @@ table.over .bad{color:var(--bad);font-weight:600}
   const fmtPct = (v) => (v * 100).toFixed(2).replace('.', ',') + '%';
   const fmtDay = d3.utcFormat('%d %b');
   const fmtMonth = d3.utcFormat('%B %Y');
-  const S = { harian: null, ng: null, parts: [], jenis: [], api: '', target: 0.02, f: { bulan: '', model: '', part: '', material: '' }, metric: 'ratio', by: 'model', err: null };
+  const S = { harian: null, ng: null, parts: [], jenis: [], foto: new Set(), api: '', target: 0.02, f: { bulan: '', model: '', part: '', material: '' }, metric: 'ratio', by: 'model', err: null };
   const $ = (id) => document.getElementById(id);
 
   // ---------- parsing ----------
@@ -318,6 +349,7 @@ table.over .bad{color:var(--bad);font-weight:600}
   }
   async function load() {
     try {
+      if (!S.foto.size) { try { const fr = await fetch('foto/index.json', { cache: 'no-store' }); if (fr.ok) S.foto = new Set(await fr.json()); } catch (e) { /* tanpa foto */ } }
       const [h, n, st, st3, mp, mj] = await Promise.all([csv(GID.harian, 'A2:I'), csv(GID.ng, 'A2:H'), csv(GID.setting, 'B2:B2'), csv(GID.setting, 'B3:B3'), csv(GID.part, 'A2:F'), csv(GID.jenis, 'A2:A')]);
       S.parts = mp.map((r) => ({ code: String(r[0] || '').trim(), name: String(r[1] || '').trim(), model: String(r[2] || '').trim(), material: String(r[3] || '').trim(), pw: num(r[4]), gw: num(r[5]) })).filter((p) => p.code);
       S.jenis = mj.map((r) => String(r[0] || '').trim()).filter(Boolean);
@@ -429,7 +461,7 @@ table.over .bad{color:var(--bad);font-weight:600}
   // ---------- render ----------
   function render() {
     drawFilters();
-    const els = ['c-trend', 'c-model', 'c-part', 'c-jenis', 'c-mesin', 'c-over'].map($);
+    const els = ['c-trend', 'c-model', 'c-part', 'c-jenis', 'c-mesin', 'c-over', 'c-foto'].map($);
     if (S.err && !S.harian) { els.forEach((el) => message(el, 'Data gagal dimuat dari Google Sheets.', true)); return; }
     if (!S.harian) { els.forEach((el) => message(el, 'Memuat…')); return; }
     const h = S.harian.filter((r) => inF(r));
@@ -448,7 +480,52 @@ table.over .bad{color:var(--bad);font-weight:600}
       const b = document.createElement('b'); b.textContent = fmtPct(rr); lede.append(b, ' (' + fmtInt(tot.ng) + ' NG, ' + fmtInt(tot.check) + ' pcs OK), ' + (rr > S.target ? 'di atas' : 'di bawah') + ' target ' + fmtPct(S.target) + '.' + (S.f.material ? ' Material: ' + S.f.material + '.' : S.f.part && h[0] && h[0].material !== NOMAT ? ' Material: ' + h[0].material + '.' : ''));
     } else lede.textContent = 'Belum ada data untuk ' + scope + '.';
     if (S.updSlide) setTimeout(S.updSlide, 0);
-    drawTrend(els[0], h); drawModel(els[1]); drawPart(els[2], h); drawJenis(els[3], n); drawMesin(els[4], n); drawOver(els[5], h);
+    drawTrend(els[0], h); drawModel(els[1]); drawPart(els[2], h); drawJenis(els[3], n); drawMesin(els[4], n); drawOver(els[5], h); drawFoto(els[6], h, n);
+  }
+
+
+  // ---------- foto part ----------
+  const fotoUrl = (code) => 'foto/' + encodeURIComponent(code.replace(/\s+/g, '_')) + '.jpg';
+  function picEl(code, alt) {
+    const d = document.createElement('div'); d.className = 'pic';
+    if (S.foto.has(code)) { const im = document.createElement('img'); im.src = fotoUrl(code); im.alt = alt; im.loading = 'lazy'; d.appendChild(im); }
+    else { const t = document.createElement('div'); t.className = 'nofoto'; t.textContent = 'Foto belum ada'; d.appendChild(t); }
+    return d;
+  }
+  function drawFoto(el, h, n) {
+    el.replaceChildren();
+    if (S.f.part) {
+      const p = S.parts.find((x) => x.code === S.f.part) || { code: S.f.part, name: S.f.part };
+      const o = sums(h); const r = ratio(o);
+      const top = d3.rollups(n, (v) => d3.sum(v, (x) => x.qty), (x) => x.jenis).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      $('foto-title').textContent = 'Foto part – ' + (p.name || p.code);
+      $('foto-sub').textContent = 'Klik batang part lain atau Reset untuk kembali ke galeri.';
+      const box = document.createElement('div'); box.className = 'fone';
+      const dl = document.createElement('dl');
+      const row = (k, v, cls) => { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; if (cls) dd.className = cls; dl.append(dt, dd); };
+      row('Part code', p.code); row('Part name', p.name || '—'); row('Model', p.model || '—'); row('Material', p.material || '—');
+      if (p.pw) row('Berat part', String(p.pw).replace('.', ',') + ' g');
+      row('Total OK', fmtInt(o.check) + ' pcs'); row('Qty NG', fmtInt(o.ng) + ' pcs');
+      row('NG ratio', o.check ? fmtPct(r) : '—', o.check ? (r > S.target ? 'bad' : 'ok') : '');
+      row('NG terbanyak', top.length ? top.map(([j, q]) => j + ' (' + fmtInt(q) + ')').join(', ') : '—');
+      box.append(picEl(p.code, 'Foto ' + (p.name || p.code)), dl); el.appendChild(box);
+      return;
+    }
+    $('foto-title').textContent = 'Foto part – NG terbanyak';
+    $('foto-sub').textContent = 'Part dengan NG terbanyak pada filter ini. Klik foto untuk melihat detail part.';
+    const rows = d3.rollups(h, (v) => ({ ...sums(v), name: v[0].name, model: v[0].model }), (r) => r.code).map(([code, o]) => ({ code, ...o, r: ratio(o) }))
+      .filter((r) => r.ng > 0).sort((a, b) => b.ng - a.ng).slice(0, 6);
+    if (!rows.length) return message(el, 'Belum ada NG untuk filter ini.');
+    const g = document.createElement('div'); g.className = 'fgal';
+    rows.forEach((r) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'fitem'; b.title = r.name + ' (' + r.code + ')';
+      b.addEventListener('click', () => toggle('part', r.code));
+      const cap = document.createElement('div'); cap.className = 'cap';
+      const nm = document.createElement('b'); nm.textContent = r.name || r.code;
+      const sp = document.createElement('span'); sp.textContent = fmtInt(r.ng) + ' NG · ' + fmtPct(r.r);
+      cap.append(nm, sp); b.append(picEl(r.code, 'Foto ' + (r.name || r.code)), cap); g.appendChild(b);
+    });
+    el.appendChild(g);
   }
 
   const METRIC = { ratio: 'NG Ratio %', ng: 'Qty NG (pcs)', check: 'Total OK (pcs)', process: 'Total Process (pcs)' };
