@@ -349,7 +349,7 @@ table.over .bad{color:var(--bad);font-weight:600}
   }
   async function load() {
     try {
-      if (!S.foto.size) { try { const fr = await fetch('foto/index.json', { cache: 'no-store' }); if (fr.ok) S.foto = new Set(await fr.json()); } catch (e) { /* tanpa foto */ } }
+      if (!S.foto.size) { try { const fr = await fetch('foto/index.json?v=' + Date.now(), { cache: 'no-store' }); if (fr.ok) S.foto = new Set(await fr.json()); } catch (e) { /* tanpa foto */ } }
       const [h, n, st, st3, mp, mj] = await Promise.all([csv(GID.harian, 'A2:I'), csv(GID.ng, 'A2:H'), csv(GID.setting, 'B2:B2'), csv(GID.setting, 'B3:B3'), csv(GID.part, 'A2:F'), csv(GID.jenis, 'A2:A')]);
       S.parts = mp.map((r) => ({ code: String(r[0] || '').trim(), name: String(r[1] || '').trim(), model: String(r[2] || '').trim(), material: String(r[3] || '').trim(), pw: num(r[4]), gw: num(r[5]) })).filter((p) => p.code);
       S.jenis = mj.map((r) => String(r[0] || '').trim()).filter(Boolean);
@@ -485,7 +485,7 @@ table.over .bad{color:var(--bad);font-weight:600}
 
 
   // ---------- foto part ----------
-  const fotoUrl = (code) => 'foto/' + encodeURIComponent(code.replace(/\s+/g, '_')) + '.jpg';
+  const fotoUrl = (code) => 'foto/' + encodeURIComponent(code.replace(/\s+/g, '_')) + '.jpg?v=3';
   function picEl(code, alt) {
     const d = document.createElement('div'); d.className = 'pic';
     if (S.foto.has(code)) { const im = document.createElement('img'); im.src = fotoUrl(code); im.alt = alt; im.loading = 'lazy'; d.appendChild(im); }
