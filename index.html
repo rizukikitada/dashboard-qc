@@ -488,7 +488,7 @@ table.over .bad{color:var(--bad);font-weight:600}
   const fotoUrl = (code) => 'foto/' + encodeURIComponent(code.replace(/\s+/g, '_')) + '.jpg?v=3';
   function picEl(code, alt) {
     const d = document.createElement('div'); d.className = 'pic';
-    if (S.foto.has(code)) { const im = document.createElement('img'); im.src = fotoUrl(code); im.alt = alt; im.loading = 'lazy'; d.appendChild(im); }
+    if (S.foto.has(code)) { const im = document.createElement('img'); im.src = fotoUrl(code); im.alt = alt; d.appendChild(im); }
     else { const t = document.createElement('div'); t.className = 'nofoto'; t.textContent = 'Foto belum ada'; d.appendChild(t); }
     return d;
   }
