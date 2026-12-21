@@ -121,6 +121,34 @@ table.over .bad{color:var(--bad);font-weight:600}
 .tv .logo{width:44px;height:44px}.tv .updated{margin:0}
 .tv .bar label{flex-direction:row;align-items:center;gap:6px}
 @media (max-height:820px){.tv .tile{padding:4px 12px}.tv .tile .v{font-size:26px;margin-top:0}.tv .tile .s{display:none}.tv .card h2{font-size:17px}.tv .legend{margin-bottom:2px}}
+
+/* Tampilan HP: filter tidak menempel, grafik per slide (geser kiri-kanan) */
+.slidenav{display:none}
+@media (max-width:700px){
+  .wrap{padding:10px;gap:10px}
+  header{gap:10px}.logo{width:40px;height:40px}h1{font-size:21px}.lede{font-size:13px}
+  .bar{position:static;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 0 8px}
+  .bar label{min-width:0}.bar select{min-width:0;width:100%;padding:6px 8px}
+  .bar .full,.bar .matinfo{grid-column:1/-1}
+  .seg{display:flex;width:100%}.seg button{flex:1;padding:7px 2px;font-size:12px}
+  #tv{display:none}
+  .bar .btn{text-align:center}
+  .tiles{grid-template-columns:1fr 1fr;gap:8px}
+  .tile{padding:8px 10px}.tile .v{font-size:22px}.tile .k{font-size:11px}
+  .tiles .tile:last-child{grid-column:1/-1}
+  .slidenav{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:6;background:var(--bg);padding:6px 0}
+  .slidenav button{font:inherit;font-size:20px;line-height:1;width:40px;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);cursor:pointer;flex:none}
+  .slidenav button:disabled{opacity:.35}
+  .slidenav .now{flex:1;min-width:0;text-align:center;font-size:13px;font-weight:600}
+  .slidenav .dots{display:flex;justify-content:center;gap:6px;margin-top:4px}
+  .slidenav .dots i{width:7px;height:7px;border-radius:50%;background:var(--line);display:inline-block}
+  .slidenav .dots i.on{background:var(--fg)}
+  .grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .grid::-webkit-scrollbar{display:none}
+  .grid>.card{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
+  .chart{min-height:300px}
+  .note{display:none}
+}
 </style>
 </head>
 <body>
@@ -191,7 +219,7 @@ table.over .bad{color:var(--bad);font-weight:600}
     <label>Part<select id="f-part" aria-label="Pilih part"></select></label>
     <label>Material<select id="f-material" aria-label="Pilih material"></select></label>
     <span class="matinfo" id="f-matinfo" hidden></span>
-    <label>Trend yang ditampilkan
+    <label class="full">Trend yang ditampilkan
       <span class="seg" id="f-metric" role="group" aria-label="Pilih trend">
         <button type="button" data-m="ratio" aria-pressed="true">NG Ratio %</button>
         <button type="button" data-m="ng" aria-pressed="false">Qty NG</button>
@@ -212,7 +240,12 @@ table.over .bad{color:var(--bad);font-weight:600}
     <div class="tile"><div class="k">MATERIAL TERPAKAI</div><div class="v" id="t-mat">—</div><div class="s" id="t-mat-s">perkiraan dari berat standar</div></div>
   </div>
 
-  <div class="grid">
+  <div class="slidenav" id="slidenav" aria-label="Pindah grafik">
+    <button type="button" id="sl-prev" aria-label="Grafik sebelumnya">‹</button>
+    <div class="now"><div id="sl-title">1/6</div><div class="dots" id="sl-dots"></div></div>
+    <button type="button" id="sl-next" aria-label="Grafik berikutnya">›</button>
+  </div>
+  <div class="grid" id="slides">
     <section class="card" id="card-trend">
       <h2 id="trend-title">Trend harian – NG Ratio %</h2>
       <p class="sub" id="trend-sub">Per hari, per model. Garis putus merah = target.</p>
@@ -351,6 +384,24 @@ table.over .bad{color:var(--bad);font-weight:600}
     requestAnimationFrame(render);
   };
   document.addEventListener('fullscreenchange', () => requestAnimationFrame(render));
+
+  // ---------- slide grafik di HP ----------
+  (function () {
+    const box = $('slides'), cards = [...box.querySelectorAll(':scope > .card')];
+    const dots = $('sl-dots'); dots.replaceChildren(...cards.map(() => document.createElement('i')));
+    const idx = () => Math.round(box.scrollLeft / Math.max(1, box.clientWidth));
+    let cur = 0; const go = (i) => { i = Math.max(0, Math.min(cards.length - 1, i)); cur = i; box.scrollTo({ left: cards[i].offsetLeft - box.offsetLeft, behavior: 'smooth' }); };
+    function upd() {
+      const i = Math.max(0, Math.min(cards.length - 1, idx())); cur = i;
+      const h = cards[i].querySelector('h2'); $('sl-title').textContent = (i + 1) + '/' + cards.length + ' · ' + (h ? h.textContent : '');
+      [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i));
+      $('sl-prev').disabled = i === 0; $('sl-next').disabled = i === cards.length - 1;
+    }
+    $('sl-prev').onclick = () => go(cur - 1); $('sl-next').onclick = () => go(cur + 1);
+    [...dots.children].forEach((d, k) => d.addEventListener('click', () => go(k)));
+    let t; box.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(upd, 60); }, { passive: true });
+    window.addEventListener('resize', upd); S.updSlide = upd; upd();
+  })();
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 150); });
 
   // ---------- helpers ----------
@@ -396,6 +447,7 @@ table.over .bad{color:var(--bad);font-weight:600}
       lede.append('NG ratio ' + scope + ' ');
       const b = document.createElement('b'); b.textContent = fmtPct(rr); lede.append(b, ' (' + fmtInt(tot.ng) + ' NG, ' + fmtInt(tot.check) + ' pcs OK), ' + (rr > S.target ? 'di atas' : 'di bawah') + ' target ' + fmtPct(S.target) + '.' + (S.f.material ? ' Material: ' + S.f.material + '.' : S.f.part && h[0] && h[0].material !== NOMAT ? ' Material: ' + h[0].material + '.' : ''));
     } else lede.textContent = 'Belum ada data untuk ' + scope + '.';
+    if (S.updSlide) setTimeout(S.updSlide, 0);
     drawTrend(els[0], h); drawModel(els[1]); drawPart(els[2], h); drawJenis(els[3], n); drawMesin(els[4], n); drawOver(els[5], h);
   }
 
