@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV Monitoring QC & Produksi | PT Kitada Manufacturing Indonesia</title>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--line:#2a2f3a;--fg:#f1f3f6;--muted:#9aa3b2;--accent:#22c55e}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+.top{height:64px;display:flex;align-items:center;gap:18px;padding:0 20px;border-bottom:1px solid var(--line);position:relative}
+.top img{width:44px;height:44px;border-radius:50%;background:#fff;object-fit:contain}
+.brand{display:flex;flex-direction:column;line-height:1.15}
+.brand small{font-size:12px;letter-spacing:.08em;color:var(--muted)}
+.brand b{font-size:18px}
+.now{flex:1;display:flex;align-items:center;gap:14px;justify-content:center;min-width:0}
+.tag{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.tag.ipqc{background:#1d4ed8}.tag.cust{background:#b45309}.tag.prod{background:#15803d}
+#title{font-size:24px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots{display:flex;gap:8px}
+.dots button{width:12px;height:12px;border-radius:50%;border:0;background:#3a404c;cursor:pointer;padding:0}
+.dots button.on{background:var(--fg)}
+.clock{text-align:right;line-height:1.15;font-variant-numeric:tabular-nums;min-width:150px}
+.clock b{font-size:24px}.clock small{display:block;color:var(--muted);font-size:13px}
+.prog{position:absolute;left:0;bottom:-1px;height:3px;background:var(--accent);width:0}
+.stage{position:absolute;top:64px;left:0;right:0;bottom:0}
+.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .8s;pointer-events:none;background:var(--bg)}
+.stage iframe.on{opacity:1;pointer-events:auto}
+.paused{position:absolute;right:20px;bottom:16px;background:#000a;border:1px solid var(--line);padding:6px 12px;border-radius:8px;font-size:14px;display:none}
+.paused.on{display:block}
+</style>
+</head>
+<body>
+<div class="top">
+  <img src="https://rizukikitada.github.io/dashboard-qc/logo.png" alt="Logo PT Kitada Manufacturing Indonesia">
+  <div class="brand"><small>PT KITADA MANUFACTURING INDONESIA</small><b>Monitoring QC &amp; Produksi</b></div>
+  <div class="now"><span class="tag" id="tag"></span><span id="title"></span><div class="dots" id="dots"></div></div>
+  <div class="clock"><b id="jam">--:--</b><small id="tgl"></small></div>
+  <div class="prog" id="prog"></div>
+</div>
+<div class="stage" id="stage"></div>
+<div class="paused" id="paused">⏸ Dijeda – tekan Spasi untuk lanjut</div>
+<script>
+(function () {
+  // Setiap tampilan memuat halaman aslinya, jadi data tetap dari sumber masing-masing.
+  // Parameter URL: ?detik=20 (lama tampilan QC) &detikprod=40 (slot produksi: separuh Mesin Lama, separuh Mesin Baru)
+  const QC = 'https://rizukikitada.github.io/dashboard-qc/';
+  const PROD = 'https://rizukikitada.github.io/layout-pabrik-kmi/dashboard.html';
+  const q = new URLSearchParams(location.search);
+  const DETIK = Math.max(5, Number(q.get('detik')) || 20);
+  const DETIK_PROD = Math.max(5, Number(q.get('detikprod')) || 40);
+  const qc = (page, show) => QC + page + '?tv=1&kiosk=1&show=' + encodeURIComponent(show);
+
+  const SLIDES = [
+    { tag: 'IPQC', cls: 'ipqc', title: 'In Proses QC – Ringkasan & tren harian', src: qc('index.html', 'tiles,card-trend,card-model,card-over'), detik: DETIK },
+    { tag: 'IPQC', cls: 'ipqc', title: 'In Proses QC – Part & jenis NG terbanyak', src: qc('index.html', 'card-part,card-foto,card-jenis'), detik: DETIK },
+    { tag: 'PRODUKSI', cls: 'prod', title: 'Monitor produksi injeksi – Mesin lama & baru bergantian', src: PROD + '?view=tv&slide=auto&detik=' + Math.max(5, Math.round(DETIK_PROD / 2)), detik: DETIK_PROD, tvPanel: true },
+    { tag: 'NG CUSTOMER', cls: 'cust', title: 'NG Customer – Tren mingguan & status kasus', src: qc('ng-customer.html', 'tren-mingguan,status-kasus,status-mingguan'), detik: DETIK },
+    { tag: 'NG CUSTOMER', cls: 'cust', title: 'NG Customer – Jenis NG, model & part', src: qc('ng-customer.html', 'pareto-jenis,ng-per-model,top-part'), detik: DETIK },
+  ];
+
+  // Dashboard produksi tidak punya mode kiosk: panel "Lampu mesin (TV)" dibesarkan memenuhi bingkai.
+  // Hanya bisa bila halaman ini di-host di rizukikitada.github.io (origin sama); kalau tidak, halaman tampil apa adanya.
+  const TV_CSS = 'html,body{overflow:hidden!important}' +
+    '#vTv{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;margin:0!important;border-radius:0!important;z-index:2147483000}' +
+    '#tvFs{display:none!important}';
+  function fitTv(f) {
+    try {
+      const d = f.contentDocument;
+      if (!d || d.getElementById('tv-gabungan-css')) return;
+      const s = d.createElement('style'); s.id = 'tv-gabungan-css'; s.textContent = TV_CSS;
+      d.head.appendChild(s);
+    } catch (e) { /* beda origin: biarkan */ }
+  }
+
+  // Mulai ulang mode Bergantian tiap giliran produksi, supaya selalu Mesin Lama dulu lalu Mesin Baru.
+  function restartAuto(f) { try { f.contentWindow.setSlide('auto'); } catch (e) {} }
+
+  const stage = document.getElementById('stage'), dots = document.getElementById('dots');
+  const frames = SLIDES.map((s, i) => {
+    const f = document.createElement('iframe');
+    f.title = s.title; f.src = s.src;
+    if (s.tvPanel) f.addEventListener('load', () => fitTv(f));
+    stage.appendChild(f);
+    const d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', 'Tampilan ' + (i + 1) + ': ' + s.title);
+    d.addEventListener('click', () => go(i)); dots.appendChild(d);
+    return f;
+  });
+
+  let cur = -1, t0 = 0, paused = false;
+  function go(i) {
+    cur = (i + SLIDES.length) % SLIDES.length; t0 = Date.now();
+    frames.forEach((f, k) => f.classList.toggle('on', k === cur));
+    [...dots.children].forEach((d, k) => d.classList.toggle('on', k === cur));
+    const s = SLIDES[cur], tag = document.getElementById('tag');
+    tag.textContent = s.tag; tag.className = 'tag ' + s.cls;
+    document.getElementById('title').textContent = s.title;
+    if (s.tvPanel) { fitTv(frames[cur]); restartAuto(frames[cur]); }
+  }
+  function tick() {
+    const dur = SLIDES[cur].detik;
+    const el = paused ? 0 : (Date.now() - t0) / 1000;
+    if (!paused && el >= dur) go(cur + 1);
+    document.getElementById('prog').style.width = paused ? '0' : Math.min(100, el / dur * 100) + '%';
+    const n = new Date();
+    document.getElementById('jam').textContent = n.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    document.getElementById('tgl').textContent = n.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') go(cur + 1);
+    else if (e.key === 'ArrowLeft') go(cur - 1);
+    else if (e.key === ' ') { paused = !paused; t0 = Date.now(); document.getElementById('paused').classList.toggle('on', paused); e.preventDefault(); }
+    else if (e.key === 'f' || e.key === 'F') { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); else document.exitFullscreen(); }
+  });
+  go(0); tick(); setInterval(tick, 250);
+  // muat ulang tiap 60 menit supaya tampilan selalu versi terbaru (data masing-masing dashboard refresh sendiri)
+  setTimeout(() => location.reload(), 60 * 60 * 1000);
+})();
+</script>
+</body>
+</html>
