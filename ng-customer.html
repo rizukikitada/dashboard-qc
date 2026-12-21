@@ -30,6 +30,13 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:
 .dash-select{font:inherit;color:var(--color-fg);background-color:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:6px 10px}
 .dash-skeleton{color:transparent!important;background:var(--color-border-line);border-radius:4px;display:inline-block;min-width:3em}
 .qc-updated{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+
+/* mode kiosk (tv.html) */
+.kiosk body{overflow:hidden}
+.kiosk #judul, .kiosk #filter, .kiosk .qc-note{display:none!important}
+.kiosk .k-hide{display:none!important}
+.kiosk .qc-grid{grid-template-columns:repeat(var(--kn,3),minmax(0,1fr))!important;grid-template-rows:minmax(0,1fr)!important}
+.kiosk .qc-grid > section{grid-column:auto!important}
 </style>
 <script>
 // Runtime kecil pengganti platform dashboard: memuat data dari Google Sheets dan menggambar ulang diagram.
@@ -642,6 +649,23 @@ dash.calc('ringkasan', {
   setInterval(window.QC_load, 5 * 60 * 1000);
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(dash._redraw, 150); });
   if (/[?&]tv=1/.test(location.search)) document.querySelectorAll('#tv-mode').forEach((b) => b.click());
+  // ---------- mode kiosk untuk halaman TV bergilir (tv.html) ----------
+  (function () {
+    const q = new URLSearchParams(location.search);
+    if (q.get('kiosk') !== '1') return;
+    const show = (q.get('show') || '').split(',').map((x) => x.trim()).filter(Boolean);
+    document.documentElement.classList.add('kiosk');
+    const grid = document.querySelector('.qc-grid');
+    if (grid && show.length) {
+      let n = 0;
+      grid.querySelectorAll(':scope > section').forEach((c) => { const on = show.includes(c.id); c.classList.toggle('k-hide', !on); if (on) n++; });
+      grid.style.setProperty('--kn', Math.max(1, n));
+    }
+    const tiles = document.querySelector('#__none');
+    if (tiles) tiles.classList.toggle('k-hide', !show.includes('tiles'));
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 300);
+  })();
+
 })();
 </script>
 </body>

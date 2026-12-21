@@ -175,6 +175,13 @@ table.over .bad{color:var(--bad);font-weight:600}
 .tv .fgal{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));height:100%}
 .tv .fitem .pic{height:auto;flex:1;min-height:0}
 .tv .fone .pic{min-height:0}.tv .fone img{max-height:100%}
+
+/* mode kiosk (tv.html) */
+.kiosk body{overflow:hidden}
+.kiosk header, .kiosk .tabs, .kiosk .bar, .kiosk .note, .kiosk #slidenav{display:none!important}
+.kiosk .k-hide{display:none!important}
+.kiosk .grid{grid-template-columns:repeat(var(--kn,3),minmax(0,1fr))!important;grid-template-rows:minmax(0,1fr)!important}
+.kiosk .grid > section{grid-column:auto!important}
 </style>
 </head>
 <body>
@@ -817,6 +824,23 @@ table.over .bad{color:var(--bad);font-weight:600}
 
   render(); load(); setInterval(() => { if (!saving) load(); }, 5 * 60 * 1000);
   if (/[?&]tv=1/.test(location.search)) $('tv').click();
+  // ---------- mode kiosk untuk halaman TV bergilir (tv.html) ----------
+  (function () {
+    const q = new URLSearchParams(location.search);
+    if (q.get('kiosk') !== '1') return;
+    const show = (q.get('show') || '').split(',').map((x) => x.trim()).filter(Boolean);
+    document.documentElement.classList.add('kiosk');
+    const grid = document.querySelector('#slides');
+    if (grid && show.length) {
+      let n = 0;
+      grid.querySelectorAll(':scope > section').forEach((c) => { const on = show.includes(c.id); c.classList.toggle('k-hide', !on); if (on) n++; });
+      grid.style.setProperty('--kn', Math.max(1, n));
+    }
+    const tiles = document.querySelector('.tiles');
+    if (tiles) tiles.classList.toggle('k-hide', !show.includes('tiles'));
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 300);
+  })();
+
 })();
 </script>
 </body>
