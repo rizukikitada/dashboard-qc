@@ -182,6 +182,11 @@ table.over .bad{color:var(--bad);font-weight:600}
 .kiosk .k-hide{display:none!important}
 .kiosk .grid{grid-template-columns:repeat(var(--kn,3),minmax(0,1fr))!important;grid-template-rows:minmax(0,1fr)!important}
 .kiosk .grid > section{grid-column:auto!important}
+.tv #c-model{display:flex;flex-direction:column;gap:10px}
+.tv #c-model .mhalf{flex:1;min-height:0;display:flex;flex-direction:column}
+.tv #c-model .mhalf h3{margin:0 0 4px;font-size:15px;font-weight:600;color:var(--muted)}
+.tv #c-model .mhalf .chart{flex:1;min-height:0}
+.tv #model-by{display:none}
 </style>
 </head>
 <body>
@@ -595,7 +600,8 @@ table.over .bad{color:var(--bad);font-weight:600}
     const rowH = rows.length > 5 ? 24 : 40, M = { t: 4, r: 4, b: 4, l: lw + 10 };
     const Hh = H(el, M.t + rows.length * rowH + M.b);
     svg.attr('viewBox', `0 0 ${W} ${Hh}`);
-    const y = d3.scaleBand(rows.map(o.label), [M.t, Hh - M.b]).padding(0.25);
+    const step = (Hh - M.t - M.b) / rows.length;
+    const y = d3.scaleBand(rows.map(o.label), [M.t, Hh - M.b]).paddingInner(Math.max(0.25, 1 - 56 / step)).paddingOuter(Math.max(0.12, (1 - 56 / step) / 2));
     const x = d3.scaleLinear([0, d3.max(rows, o.value) || 1], [M.l, W - M.r - vw]);
     const tp = tip(el);
     svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'lbl').attr('text-anchor', 'end').attr('x', M.l - 8).attr('y', (r) => y(o.label(r)) + y.bandwidth() / 2).attr('dy', '0.35em')
@@ -607,6 +613,25 @@ table.over .bad{color:var(--bad);font-weight:600}
     if (o.ref != null) { const rx = x(o.ref); if (rx <= W - M.r - vw) svg.append('line').attr('x1', rx).attr('x2', rx).attr('y1', M.t).attr('y2', Hh - M.b).style('stroke', 'var(--bad)').attr('stroke-width', 1.5).attr('stroke-dasharray', '5 4'); }
   }
   function drawModel(el) {
+    if (isTV()) {
+      $('model-title').textContent = 'NG Ratio per model & material';
+      $('model-sub').textContent = 'Qty NG ÷ Total OK. Merah = di atas target.';
+      el.replaceChildren();
+      const by0 = S.by;
+      const parts = ['model', 'material'].map((b) => {
+        const box = document.createElement('div'); box.className = 'mhalf';
+        const h3 = document.createElement('h3'); h3.textContent = b === 'model' ? 'Per model' : 'Per material';
+        const c = document.createElement('div'); c.className = 'chart';
+        box.append(h3, c); el.appendChild(box); return [b, c];
+      });
+      parts.forEach(([b, c]) => { S.by = b; drawModelBy(c); });
+      S.by = by0;
+      $('model-title').textContent = 'NG Ratio per model & material';
+      return;
+    }
+    drawModelBy(el);
+  }
+  function drawModelBy(el) {
     $('model-title').textContent = S.by === 'material' ? 'NG Ratio per material' : 'NG Ratio per model';
     $('model-sub').textContent = 'Qty NG ÷ Total OK. Merah = di atas target. Klik batang untuk memilih ' + (S.by === 'material' ? 'material.' : 'model.');
     if (S.by === 'material') {
