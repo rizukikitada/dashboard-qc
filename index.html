@@ -105,10 +105,11 @@ table.over .bad{color:var(--bad);font-weight:600}
 .card .head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .seg.mini button{padding:3px 10px;font-size:12px}
 .tv .tabs{display:none}
+.tv #sheet-link{display:none}
 .tv #view-dash{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
 /* Mode TV */
 .wrap.tv{height:100vh;min-height:0;overflow:auto;padding:8px 16px;gap:6px}
-.tv .tiles{grid-template-columns:repeat(4,1fr);gap:10px}
+.tv .tiles{grid-template-columns:repeat(5,1fr);gap:10px}
 .tv .tile{padding:8px 14px}.tv .tile .v{font-size:34px}
 .tv .grid{flex:1;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(230px,1fr));gap:8px}
 .tv .card{min-height:0;padding:10px 14px}.tv .card.wide{grid-column:auto}
@@ -208,6 +209,7 @@ table.over .bad{color:var(--bad);font-weight:600}
     <div class="tile"><div class="k">TOTAL OK</div><div class="v" id="t-check">—</div><div class="s">pcs OK</div></div>
     <div class="tile"><div class="k">TOTAL NG</div><div class="v" id="t-ng">—</div><div class="s">pcs NG</div></div>
     <div class="tile"><div class="k">NG RATIO</div><div class="v" id="t-ratio">—</div><div class="s" id="t-ratio-s">target ≤ —</div></div>
+    <div class="tile"><div class="k">MATERIAL TERPAKAI</div><div class="v" id="t-mat">—</div><div class="s" id="t-mat-s">perkiraan dari berat standar</div></div>
   </div>
 
   <div class="grid">
@@ -283,13 +285,13 @@ table.over .bad{color:var(--bad);font-weight:600}
   }
   async function load() {
     try {
-      const [h, n, st, st3, mp, mj] = await Promise.all([csv(GID.harian, 'A2:I'), csv(GID.ng, 'A2:H'), csv(GID.setting, 'B2:B2'), csv(GID.setting, 'B3:B3'), csv(GID.part, 'A2:D'), csv(GID.jenis, 'A2:A')]);
-      S.parts = mp.map((r) => ({ code: String(r[0] || '').trim(), name: String(r[1] || '').trim(), model: String(r[2] || '').trim(), material: String(r[3] || '').trim() })).filter((p) => p.code);
+      const [h, n, st, st3, mp, mj] = await Promise.all([csv(GID.harian, 'A2:I'), csv(GID.ng, 'A2:H'), csv(GID.setting, 'B2:B2'), csv(GID.setting, 'B3:B3'), csv(GID.part, 'A2:F'), csv(GID.jenis, 'A2:A')]);
+      S.parts = mp.map((r) => ({ code: String(r[0] || '').trim(), name: String(r[1] || '').trim(), model: String(r[2] || '').trim(), material: String(r[3] || '').trim(), pw: num(r[4]), gw: num(r[5]) })).filter((p) => p.code);
       S.jenis = mj.map((r) => String(r[0] || '').trim()).filter(Boolean);
       const PM = new Map(S.parts.map((p) => [p.code, p]));
       const apiUrl = st3[0] ? String(st3[0][0] || '').trim() : ''; S.api = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(apiUrl) ? apiUrl : '';
       S.harian = h.map((r) => ({ t: date(r[0]), code: String(r[1] || '').trim(), process: num(r[2]), check: num(r[3]), ng: num(r[4]), name: String(r[5] || '').trim(), model: String(r[6] || '').trim(), by: String(r[8] || '').trim() }))
-        .filter((r) => r.t != null && r.code).map((r) => { const p = PM.get(r.code); if (p) { r.name = r.name && r.name !== 'KODE TIDAK ADA' ? r.name : p.name; r.model = r.model || p.model; } r.material = (p && p.material) || NOMAT; return r; });
+        .filter((r) => r.t != null && r.code).map((r) => { const p = PM.get(r.code); if (p) { r.name = r.name && r.name !== 'KODE TIDAK ADA' ? r.name : p.name; r.model = r.model || p.model; } r.material = (p && p.material) || NOMAT; r.pw = (p && p.pw) || 0; r.gw = (p && p.gw) || 0; return r; });
       S.ng = n.map((r) => ({ t: date(r[0]), shift: String(r[1] || '').trim(), code: String(r[2] || '').trim(), mesin: String(r[3] || '').trim(), jenis: String(r[4] || '').trim() || '(kosong)', qty: num(r[5]), name: String(r[6] || '').trim(), model: String(r[7] || '').trim() }))
         .filter((r) => r.t != null && r.qty > 0).map((r) => { const p = PM.get(r.code); if (p) { r.name = r.name && r.name !== 'KODE TIDAK ADA' ? r.name : p.name; r.model = r.model || p.model; } r.material = (p && p.material) || NOMAT; return r; });
       if (st[0] && st[0][0]) { const s = String(st[0][0]); const v = num(s); S.target = /%/.test(s) ? v / 100 : (v > 1 ? v / 100 : v) || 0.02; }
@@ -367,7 +369,10 @@ table.over .bad{color:var(--bad);font-weight:600}
   }
   function measure(svg, texts, cls) { const g = svg.append('g'); const w = d3.max(texts, (s) => g.append('text').attr('class', cls || 'lbl').text(s).node().getComputedTextLength()) || 0; g.remove(); return w; }
   function newSvg(el, h, aria) { el.replaceChildren(); return d3.select(el).append('svg').attr('viewBox', `0 0 ${el.clientWidth || 500} ${h}`).attr('role', 'img').attr('aria-label', aria); }
-  const sums = (v) => ({ process: d3.sum(v, (r) => r.process), check: d3.sum(v, (r) => r.check), ng: d3.sum(v, (r) => r.ng) });
+  const sums = (v) => ({ process: d3.sum(v, (r) => r.process), check: d3.sum(v, (r) => r.check), ng: d3.sum(v, (r) => r.ng),
+    kg: d3.sum(v, (r) => r.process * (r.gw || 0)) / 1000, kgNet: d3.sum(v, (r) => r.process * (r.pw || 0)) / 1000, kgNg: d3.sum(v, (r) => r.ng * (r.pw || 0)) / 1000,
+    noW: d3.sum(v, (r) => (r.gw ? 0 : r.process)) });
+  const fmtKg = (v) => (v >= 100 ? fmtInt(Math.round(v)) : (Math.round(v * 10) / 10).toString().replace('.', ',')) + ' kg';
   const ratio = (o) => (o.check ? o.ng / o.check : 0);
 
   // ---------- render ----------
@@ -382,6 +387,8 @@ table.over .bad{color:var(--bad);font-weight:600}
     $('t-process').textContent = fmtInt(tot.process); $('t-check').textContent = fmtInt(tot.check); $('t-ng').textContent = fmtInt(tot.ng);
     const rr = ratio(tot); $('t-ratio').textContent = tot.check ? fmtPct(rr) : '—';
     $('t-ratio').className = 'v ' + (tot.check ? (rr > S.target ? 'bad' : 'ok') : '');
+    $('t-mat').textContent = fmtKg(tot.kg);
+    $('t-mat-s').textContent = 'runner ' + fmtKg(tot.kg - tot.kgNet) + ' · jadi NG ' + fmtKg(tot.kgNg) + (tot.noW ? ' · ' + fmtInt(tot.noW) + ' pcs tanpa data berat' : '');
     $('t-ratio-s').textContent = 'target ≤ ' + fmtPct(S.target) + (tot.check ? (rr > S.target ? ' · DI ATAS TARGET' : ' · OK') : '');
     const scope = [S.f.part ? (h[0] ? h[0].name : S.f.part) : (S.f.model || 'semua model'), S.f.bulan ? fmtMonth(Date.UTC(+S.f.bulan.slice(0, 4), +S.f.bulan.slice(5) - 1, 1)) : 'semua periode'].join(', ');
     const lede = $('lede'); lede.replaceChildren();
@@ -469,9 +476,9 @@ table.over .bad{color:var(--bad);font-weight:600}
     if (S.by === 'material') {
       const hm = S.harian.filter((r) => inF(r, 'material'));
       const rows = d3.rollups(hm, sums, (r) => r.material).map(([m, o]) => ({ m, ...o, r: ratio(o) })).filter((r) => r.check > 0).sort((a, b) => (a.m === NOMAT) - (b.m === NOMAT) || b.r - a.r).slice(0, 12);
-      return hbars(el, rows, { aria: 'NG ratio per material', label: (r) => r.m, value: (r) => r.r, ref: S.target, text: (r) => fmtPct(r.r) + ' (' + fmtInt(r.ng) + ' NG)',
+      return hbars(el, rows, { aria: 'NG ratio per material', label: (r) => r.m, value: (r) => r.r, ref: S.target, text: (r) => fmtPct(r.r) + ' (' + fmtInt(r.ng) + ' NG · ' + fmtKg(r.kg) + ')',
         color: (r) => (r.r > S.target ? 'var(--bad)' : r.m === NOMAT ? 'var(--neutral)' : 'var(--accent)'), active: (r) => !S.f.material || r.m === S.f.material, click: (r) => toggle('material', r.m),
-        tip: (r) => [[null, r.m], ['NG ratio', fmtPct(r.r)], ['NG', fmtInt(r.ng) + ' pcs'], ['OK', fmtInt(r.check) + ' pcs'], ['Jumlah part', String(new Set(hm.filter((x) => x.material === r.m).map((x) => x.code)).size)]] });
+        tip: (r) => [[null, r.m], ['NG ratio', fmtPct(r.r)], ['NG', fmtInt(r.ng) + ' pcs'], ['OK', fmtInt(r.check) + ' pcs'], ['Material terpakai', fmtKg(r.kg)], ['Runner', fmtKg(r.kg - r.kgNet)], ['Terbuang jadi NG', fmtKg(r.kgNg)], ['Jumlah part', String(new Set(hm.filter((x) => x.material === r.m).map((x) => x.code)).size)]] });
     }
     const h = S.harian.filter((r) => inF(r, 'model') && (!S.f.part || r.code === S.f.part));
     const rows = d3.rollups(h, sums, (r) => r.model).filter(([m]) => m).map(([m, o]) => ({ m, ...o, r: ratio(o) })).sort((a, b) => MODELS.indexOf(a.m) - MODELS.indexOf(b.m));
