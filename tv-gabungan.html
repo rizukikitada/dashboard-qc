@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TV Monitoring QC, Produksi & Gudang | PT Kitada Manufacturing Indonesia</title>
+<title>TV Monitoring QC, Produksi, Gudang & Kehadiran | PT Kitada Manufacturing Indonesia</title>
 <style>
 :root{--bg:#0f1115;--card:#171a21;--line:#2a2f3a;--fg:#f1f3f6;--muted:#9aa3b2;--accent:#22c55e}
 *{box-sizing:border-box}
@@ -15,7 +15,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 .brand b{font-size:18px}
 .now{flex:1;display:flex;align-items:center;gap:14px;justify-content:center;min-width:0}
 .tag{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
-.tag.ipqc{background:#1d4ed8}.tag.cust{background:#b45309}.tag.prod{background:#15803d}.tag.gudang{background:#7e22ce}
+.tag.ipqc{background:#1d4ed8}.tag.cust{background:#b45309}.tag.prod{background:#15803d}.tag.gudang{background:#7e22ce}.tag.hadir{background:#f6c344;color:#1a1300}
 #title{font-size:24px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dots{display:flex;gap:8px}
 .dots button{width:12px;height:12px;border-radius:50%;border:0;background:#3a404c;cursor:pointer;padding:0}
@@ -38,7 +38,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 <body>
 <div class="top">
   <img src="https://rizukikitada.github.io/dashboard-qc/logo.png" alt="Logo PT Kitada Manufacturing Indonesia">
-  <div class="brand"><small>PT KITADA MANUFACTURING INDONESIA</small><b>Monitoring QC, Produksi &amp; Gudang</b></div>
+  <div class="brand"><small>PT KITADA MANUFACTURING INDONESIA</small><b>Monitoring QC, Produksi, Gudang &amp; Kehadiran</b></div>
   <div class="now"><span class="tag" id="tag"></span><span id="title"></span><div class="dots" id="dots"></div></div>
   <div class="ctl">
     <button type="button" id="prev" aria-label="Slide sebelumnya">◀</button>
@@ -52,14 +52,16 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 <script>
 (function () {
   // Setiap tampilan memuat halaman aslinya, jadi data tetap dari sumber masing-masing.
-  // Parameter URL: ?detik=20 (lama tampilan QC) &detikprod=40 (slot produksi: separuh Mesin Lama, separuh Mesin Baru) &detikgudang=20 (gudang material)
+  // Parameter URL: ?detik=20 (lama tampilan QC) &detikprod=40 (slot produksi: separuh Mesin Lama, separuh Mesin Baru) &detikgudang=20 (gudang material) &detikhadir=25 (kehadiran karyawan)
   const QC = 'https://rizukikitada.github.io/dashboard-qc/';
   const PROD = 'https://rizukikitada.github.io/layout-pabrik-kmi/dashboard.html';
   const GUDANG = 'https://script.google.com/macros/s/AKfycbwurbcMGGrbOAYa05NFbi-Z-6r5fOFiHVncZXTvFMvvYgGlkY2QpdKOR-lB9j63gOI-_Q/exec?tv';
+  const HADIR = 'https://rizukikitada.github.io/dashboard-qc/kehadiran/';
   const q = new URLSearchParams(location.search);
   const DETIK = Math.max(5, Number(q.get('detik')) || 20);
   const DETIK_PROD = Math.max(5, Number(q.get('detikprod')) || 40);
   const DETIK_GUDANG = Math.max(5, Number(q.get('detikgudang')) || 20);
+  const DETIK_HADIR = Math.max(5, Number(q.get('detikhadir')) || 25);
   const qc = (page, show) => QC + page + '?tv=1&kiosk=1&show=' + encodeURIComponent(show);
 
   const SLIDES = [
@@ -69,6 +71,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
     { tag: 'GUDANG', cls: 'gudang', title: 'Gudang material – Stok & scan terbaru', src: GUDANG, detik: DETIK_GUDANG },
     { tag: 'NG CUSTOMER', cls: 'cust', title: 'NG Customer – Tren mingguan & status kasus', src: qc('ng-customer.html', 'tren-mingguan,status-kasus,status-mingguan'), detik: DETIK },
     { tag: 'NG CUSTOMER', cls: 'cust', title: 'NG Customer – Jenis NG, model & part', src: qc('ng-customer.html', 'pareto-jenis,ng-per-model,top-part'), detik: DETIK },
+    { tag: 'KEHADIRAN', cls: 'hadir', title: 'Kehadiran karyawan – Ringkasan bulan ini', src: HADIR + '?kiosk=1#ringkasan', detik: DETIK_HADIR },
   ];
 
   // Dashboard produksi tidak punya mode kiosk: panel "Lampu mesin (TV)" dibesarkan memenuhi bingkai.
