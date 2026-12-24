@@ -48,6 +48,7 @@ h1{font-size:26px}
 .kpi b{display:block;font:700 22px/1 "Inter Tight",sans-serif}
 .kpi span{font-size:12px;color:#9aa5ae}
 .kpi.bad b{color:#ff4b40}
+.kpi b small{font-size:.5em;font-weight:600;color:#9aa5ae;margin:0 .15em 0 .05em}
 .trend{display:flex;align-items:end;gap:2px;height:80px;border-bottom:1px solid var(--ink)}
 .trend div{flex:1;background:var(--H);border-radius:2px 2px 0 0;min-height:2px}
 .trend div.off{background:transparent}
@@ -223,7 +224,7 @@ table.rk{width:100%;border-collapse:collapse}
 @media(min-width:1400px){.ring .kpis{grid-template-columns:repeat(9,minmax(0,1fr))}}
 @media (min-width:1200px) and (min-aspect-ratio:4/3){
   .view{min-height:0;height:100%;padding:1.2vh 1.2vw;gap:1.2vh 1vw}
-  .ring{grid-template-rows:auto minmax(0,1fr) auto}
+  .ring{grid-template-rows:auto minmax(30vh,1fr) minmax(0,auto)}
   .ring .hero{padding:1.6vh 1.6vw}
   .ring .hero .big{font-size:clamp(70px,12vh,200px)}
   .ring .hero p{font-size:clamp(14px,2vh,30px)}
@@ -238,8 +239,8 @@ table.rk{width:100%;border-collapse:collapse}
   .gbox #grpBars{display:grid;align-content:space-evenly}
   .gbox .row{font-size:clamp(15px,2.3vh,34px);grid-template-columns:8em minmax(0,1fr) 3.6em}
   .gbox .bar2{height:2.6vh}
-  .watchbox{display:block}
-  .watch{grid-template-columns:repeat(3,minmax(0,1fr));gap:.8vh .8vw;overflow:visible}
+  .watchbox{display:block;min-height:0;overflow:hidden}
+  .watch{grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:.8vh .8vw;overflow:visible}
   .watch .who{font-size:clamp(14px,1.9vh,28px);padding:.6vh .7vw}
   .watch .who .av,.watch .who .av>img,.watch .who .av>.ph{width:5.2vh;height:5.2vh;font-size:1.6vh}
   .hm{--nw:clamp(140px,10.5vw,260px)}
@@ -374,7 +375,7 @@ html.kiosk .ctl,html.kiosk .acts,html.kiosk .prog{display:none!important}
 
 <script>
 {
-const PERIODS = [{id:'2026-12',label:'Des 2026 (24/11–23/12)'}];
+const PERIODS = [{id:'2026-11',label:'Nov 2026 (24/10–23/11)'},{id:'2026-12',label:'Des 2026 (24/11–23/12)'}];
 const ST = {H:'Hadir',T:'Terlambat',A:'Alpa',I:'Izin',SKD:'Sakit (SKD)',IP:'IP',X:'Tanpa keterangan',OFF:'Off day'};
 const SHORT = {H:'',T:'T',A:'A',I:'I',SKD:'S',IP:'P',X:'?',OFF:'OFF'};
 const ABSEN=['A','I','SKD','IP','X'];
@@ -435,7 +436,7 @@ function renderHero(){
   $('pctTxt').textContent = `rata-rata kehadiran ${ps.length} orang${grp==='Semua'?'':' · '+grp}`;
   const k=[['Tidak masuk',sum('absen'),sum('absen')>0],['Alpa',sum('A'),sum('A')>0],['Izin + IP',sum('I')+sum('IP')],['Sakit SKD',sum('SKD')],['Tanpa keterangan',sum('X'),sum('X')>0],['Off day',sum('OFF')],
     ['Kali telat',sum('T'),sum('T')>0],['Total telat',jam(sum('tl'))],['Jam lembur',Math.round(sum('lb')).toLocaleString('id-ID')]];
-  $('kpis').innerHTML=k.map(([n,v,b])=>`<div class="kpi${b?' bad':''}"><b>${esc(v)}</b><span>${n}</span></div>`).join('');
+  $('kpis').innerHTML=k.map(([n,v,b])=>`<div class="kpi${b?' bad':''}"><b>${esc(v).replace(/ ?\b([jm])\b/g,'<small>$1</small>')}</b><span>${n}</span></div>`).join('');
 }
 function renderTrend(){
   const ps=DATA.people.filter(inGrp);
@@ -454,6 +455,7 @@ function renderWatch(){
   const list=DATA.people.filter(inGrp).map(p=>({p,s:stats(p)}))
     .filter(({s})=>s.A>0||s.X>0||s.T>=3||(s.pct!=null&&s.pct<90))
     .sort((a,b)=>b.s.A-a.s.A||b.s.X-a.s.X||(a.s.pct??100)-(b.s.pct??100));
+  $('watch').style.setProperty('--cols',Math.min(6,Math.max(3,Math.ceil(list.length/4)))); // TV: maks 4 baris
   $('watch').innerHTML=list.length?list.map(({p,s})=>{
     const why=[s.A?`${s.A}× alpa`:'',s.X?`${s.X} hari tanpa keterangan`:'',s.T>=3?`${s.T}× telat`:'',s.pct!=null&&s.pct<90?`hadir ${koma(s.pct)}%`:''].filter(Boolean).join(' · ');
     return `<button class="who" data-n="${esc(p.nama)}"><span class="av">${av(p)}</span><span class="nm">${esc(title(p.nama))}</span><span class="why">${esc(why)}</span></button>`}).join('')
@@ -642,8 +644,9 @@ async function load(id){
 load(PERIODS[PERIODS.length-1].id);
 
 // ---- auto slide ----
-const SLIDE_MS=25000;
-let slideOn=true; try{ slideOn=localStorage.getItem('kitada-slide')!=='off'; }catch(e){}
+const KIOSK=/[?&]kiosk=1/.test(location.search);
+const SLIDE_MS=Math.max(5,+new URLSearchParams(location.search).get('detik')||25)*1000;
+let slideOn=true; try{ slideOn=KIOSK||localStorage.getItem('kitada-slide')!=='off'; }catch(e){}
 function slideList(){ return PERIODS.slice(-4).map(p=>[p.id,'ringkasan']); }
 let lastAct=Date.now(); ['pointerdown','keydown','wheel'].forEach(e=>addEventListener(e,()=>{lastAct=Date.now()},{passive:true}));
 const BACK_MS=120000; // kalender dibiarkan 2 menit -> kembali ke Ringkasan
@@ -653,6 +656,9 @@ async function nextSlide(){
   if(p!==curPer) await load(p);
   location.hash=v;
 }
+// dipanggil tv-gabungan tiap slide Kehadiran tampil: mulai dari bulan terlama, urut sampai bulan berjalan
+window.tvShow=async()=>{ const L=slideList(); slideT=0; if(curPer!==L[0][0]) await load(L[0][0]); location.hash='ringkasan'; slideT=0; };
+window.tvDur=()=>slideList().length*SLIDE_MS/1000;
 function paintSlideBtn(){ const b=$('btnSlide'); b.setAttribute('aria-pressed',slideOn); b.textContent=slideOn?'⏸ Jeda slide':'▶ Putar slide'; }
 $('btnSlide').addEventListener('click',()=>{ slideOn=!slideOn; slideT=0; try{localStorage.setItem('kitada-slide',slideOn?'on':'off')}catch(e){} paintSlideBtn(); });
 paintSlideBtn();
