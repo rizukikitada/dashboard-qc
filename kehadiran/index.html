@@ -354,6 +354,39 @@ table.rk{width:100%;border-collapse:collapse}
 .isum{font-size:13px;color:var(--mute)}
 .ilogin{display:flex;gap:6px}.ilogin input{width:11em}
 #vInp [hidden]{display:none!important}
+/* ukuran besar supaya mudah dibaca HRD */
+#vInp{--fs:clamp(15px,.95vw,21px)}
+#vInp .itbl{font-size:var(--fs)}
+#vInp .itbl th{font-size:calc(var(--fs)*.8);padding:10px 8px}
+#vInp .itbl td{padding:7px 8px}
+#vInp .itbl td.nm{min-width:clamp(240px,17vw,380px);gap:12px}
+#vInp .itbl td.nm b{font-size:calc(var(--fs)*1.05)}
+#vInp .itbl td.nm small{font-size:calc(var(--fs)*.72)}
+#vInp .itbl td.nm .av,#vInp .itbl td.nm .av>img,#vInp .itbl td.nm .av>.ph{width:calc(var(--fs)*2.4);height:calc(var(--fs)*2.4);font-size:calc(var(--fs)*.75)}
+#vInp .itbl input,#vInp .itbl select{font-size:var(--fs);min-height:calc(var(--fs)*2.3);padding:0 8px}
+#vInp .itbl input[type=time]{width:7.4em}
+#vInp .itbl input.cat{width:14em}
+#vInp .itbl input[type=checkbox]{width:calc(var(--fs)*1.25);height:calc(var(--fs)*1.25);min-height:0}
+#vInp .itbl tr.done td.nm b::after,#vInp .itbl tr.dirty td.nm b::after{font-size:calc(var(--fs)*.72)}
+#vInp .ihead label,#vInp .dhead label{font-size:calc(var(--fs)*.78)}
+#vInp .ihead input,#vInp .ihead select,#vInp .dhead input,#vInp .dhead select,#vInp .ihead button,#vInp .isub button{font-size:var(--fs);min-height:calc(var(--fs)*2.3)}
+#vInp .isum,#vInp .ionly{font-size:calc(var(--fs)*.9)!important}
+#vInp .ionly input{width:calc(var(--fs)*1.2);height:calc(var(--fs)*1.2)}
+#vInp .rule{font-size:calc(var(--fs)*.85)!important;line-height:1.4}
+#vInp .dst{font-size:calc(var(--fs)*.8)}
+#vInp #dBody button{font-size:calc(var(--fs)*.9);min-height:calc(var(--fs)*2.1)}
+.isub{display:flex;gap:0;margin-bottom:10px;border:1px solid var(--line);border-radius:8px;overflow:hidden;width:max-content}
+.isub button{border:0;border-radius:0;min-height:36px;padding:0 16px;background:transparent;color:var(--mute);font-weight:600}
+.isub button[aria-pressed=true]{background:#f6c344;color:#111}
+#vInp.mode-data .ihead,#vInp.mode-data #iRule,#vInp.mode-data .itbl-wrap{display:none!important}
+#vInp:not(.mode-data) #iData{display:none!important}
+.dhead{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}
+.dhead label{display:grid;gap:2px;font-size:12px;color:var(--mute)}
+.dhead input,.dhead select{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;min-height:34px;padding:0 6px}
+.dwrap{overflow:auto;max-height:calc(100vh - 260px);border:1px solid var(--line);border-radius:8px;margin-top:8px}
+.dst{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#2fc6a033;color:#2fc6a0}
+.dst.I,.dst.IP{background:#5aa0ff33;color:#8ab8ff}.dst.SKD{background:#b07cff33;color:#c9a6ff}.dst.A{background:#ff4b3e33;color:#ff7a70}.dst.OFF{background:#ffffff1a;color:var(--mute)}
+#dBody button{min-height:30px;padding:0 10px}
 .hrd{border-color:#f6c344!important;color:#f6c344!important}
 .hrd[aria-pressed=true]{background:#f6c344!important;color:#111!important}
 .gate{display:grid;place-items:center;gap:12px;padding:8vh 0;text-align:center}
@@ -474,6 +507,7 @@ html.kiosk .ctl,html.kiosk .acts,html.kiosk .prog,html.kiosk .pager{display:none
 
 <main class="view inp" id="vInp" hidden>
   <section class="box">
+    <div class="isub" role="group" aria-label="Bagian area HRD"><button type="button" data-m="harian" aria-pressed="true">✏️ Input harian</button><button type="button" data-m="data" aria-pressed="false">📄 Data tersimpan</button></div>
     <div class="ihead">
       <h3>Input absen harian</h3>
       <label>Tanggal <input type="date" id="iTgl"></label>
@@ -487,6 +521,16 @@ html.kiosk .ctl,html.kiosk .acts,html.kiosk .prog,html.kiosk .pager{display:none
     <div class="gate" id="iGate" hidden><h4>🔒 Khusus HRD &amp; Admin</h4><p>Masukkan PIN untuk mengisi atau mengubah data absen.</p><span id="iGateSlot"></span></div>
     <p class="rule" id="iRule"></p>
     <div class="itbl-wrap"><table class="itbl"><thead><tr><th>Nama</th><th>Status</th><th>Masuk</th><th>Pulang</th><th>Shift</th><th title="Istirahat tambahan 1 jam (kolom Istirahat ke-2 di KMI)">Ist. +1 j</th><th title="Potongan istirahat dari lembur. Otomatis: 0,5 jam bila pulang 19:00–20:29 atau 07:30–08:29">Potong lembur</th><th>Telat</th><th>Jam kerja</th><th>Lembur</th><th>Catatan</th></tr></thead><tbody id="iBody"></tbody></table></div>
+    <div id="iData">
+      <div class="dhead">
+        <h3 style="margin:0 auto 0 0">Data absen tersimpan</h3>
+        <label>Periode <select id="dPer"></select></label>
+        <label>Status <select id="dSt"><option value="">Semua</option><option value="H">Masuk</option><option value="T">Terlambat</option><option value="L">Lembur</option><option value="I">Izin</option><option value="SKD">Sakit (SKD)</option><option value="A">Alpa</option><option value="OFF">Off day</option><option value="IP">Cuti (IP)</option></select></label>
+        <label>Cari <input type="search" id="dCari" placeholder="Nama…"></label>
+        <span class="isum" id="dSum"></span>
+      </div>
+      <div class="dwrap"><table class="itbl"><thead><tr><th>Tanggal</th><th>Nama</th><th>Status</th><th>Masuk</th><th>Pulang</th><th>Telat</th><th>Jam kerja</th><th>Lembur</th><th>Catatan</th><th></th></tr></thead><tbody id="dBody"></tbody></table></div>
+    </div>
   </section>
 </main>
 
@@ -906,6 +950,7 @@ function applyHRIN(list){
     if(added&&curPer===lastBefore&&last!==lastBefore&&curView()==='ringkasan') load(last); else if(DATA) renderAll();
   });
   if(curView()==='input'&&!document.querySelector('#iBody tr.dirty')) renderInput();
+  if(curView()==='input'&&$('vInp').classList.contains('mode-data')) renderData();
 }
 const absenFrom=()=>{const lo=new Date(); lo.setMonth(lo.getMonth()-5); return ymd(lo);};
 function startAbsen(){
@@ -939,7 +984,8 @@ async function startSheet(){
 function renderAuth(){
   const locked=!!SHEET&&!AUTH, form=`<form class="ilogin"><input type="password" id="iPin" inputmode="numeric" autocomplete="off" placeholder="PIN HRD / Admin" aria-label="PIN HRD atau Admin" maxlength="12"><button class="pri">Masuk</button></form>`;
   $('iGate').hidden=!locked; $('iGateSlot').innerHTML=locked?form:'';
-  document.querySelectorAll('#vInp .ihead > :not(h3), #vInp .rule, #vInp .itbl-wrap').forEach(e=>e.hidden=locked);
+  document.querySelectorAll('#vInp .ihead > :not(h3), #vInp .rule, #vInp .itbl-wrap, #vInp .isub, #iData').forEach(e=>e.hidden=locked);
+  if(locked) $('vInp').classList.remove('mode-data');
   $('iAuth').innerHTML=SHEET&&AUTH?`<span class="isum">Masuk sebagai <b>${esc(AUTH.role)}${AUTH.nama&&AUTH.nama!==AUTH.role?' · '+esc(AUTH.nama):''}</b></span> <button type="button" id="iOut">Keluar</button>`:'';
   if(!$('hrdBtn').hidden&&curView()!=='input') $('hrdBtn').textContent=AUTH?'🔓 Area HRD':'🔒 Area HRD';
   if(locked) setTimeout(()=>$('iPin')?.focus(),0);
@@ -1152,6 +1198,52 @@ $('iSave').addEventListener('click',async()=>{
   }
   updSum();
   toast(fail?`Tersimpan ${ok}, gagal: ${fail?.message||fail}.`+(SHEET?'':' Menyimpan butuh akses Contributor atau Editor.'):`${ok} absen tersimpan untuk ${t}.`);
+});
+
+// ---- daftar data tersimpan (Area HRD) ----
+function pOf(nama){
+  for(const id of Object.keys(LOADED).sort().reverse()){ const p=LOADED[id].people.find(x=>x.nama===nama); if(p) return p; }
+  const o=KAR[key(nama)]; return {nama,grup:o&&GROUPS.includes(o.bagian)?o.bagian:'Operator',dept:o&&o.jabatan||''};
+}
+function setMode(m){
+  $('vInp').classList.toggle('mode-data',m==='data');
+  document.querySelectorAll('#vInp .isub button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
+  if(m==='data') renderData();
+}
+document.querySelector('#vInp .isub').addEventListener('click',e=>{ const b=e.target.closest('button[data-m]'); if(b) setMode(b.dataset.m); });
+function renderData(){
+  const ids=[...new Set(Object.keys(HRIN).filter(t=>Object.keys(HRIN[t]).length).map(t=>periodOf(t).id))].sort().reverse();
+  const cur=$('dPer').value||periodOf($('iTgl').value||TODAY).id;
+  $('dPer').innerHTML=ids.map(id=>{const P=PERIODS.find(x=>x.id===id); return `<option value="${id}">${esc(P?P.label:id)}</option>`;}).join('')||'<option value="">—</option>';
+  $('dPer').value=ids.includes(cur)?cur:(ids[0]||'');
+  const per=$('dPer').value, q=$('dCari').value.trim().toLowerCase(), fs=$('dSt').value;
+  const L={H:'Masuk',I:'Izin',SKD:'Sakit',A:'Alpa',OFF:'Off day',IP:'Cuti'}, HARI_S=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+  const rows=[];
+  for(const t in HRIN){ if(periodOf(t).id!==per) continue;
+    for(const nama in HRIN[t]){ const r=HRIN[t][nama], p=pOf(nama); if(!inGrp(p)) continue;
+      if(q&&!nama.toLowerCase().includes(q)) continue;
+      const c=hitung(r,tipeOf(p));
+      if(fs==='T'?!c.tl:fs==='L'?!c.lb:fs&&r.st!==fs) continue;
+      rows.push({t,nama,p,r,c}); } }
+  rows.sort((a,b)=>b.t.localeCompare(a.t)||GROUPS.indexOf(a.p.grup)-GROUPS.indexOf(b.p.grup)||a.nama.localeCompare(b.nama));
+  const tgl=t=>{const d=parse(t);return `${HARI_S[d.getDay()]}, ${d.getDate()} ${BULAN[d.getMonth()]}`;};
+  $('dBody').innerHTML=rows.map(({t,nama,p,r,c})=>`<tr><td>${tgl(t)}</td>
+    <td class="nm"><span class="av">${av(p)}</span><span><b>${esc(title(nama))}</b><small>${esc(p.grup)}</small></span></td>
+    <td><span class="dst ${r.st}">${L[r.st]||r.st}</span></td><td>${esc(r.masuk||'')}</td><td>${esc(r.pulang||'')}</td>
+    <td class="calc">${c.tl?`<b style="color:#ff6b5f">${hhmm(c.tl)}</b>`:''}</td><td class="calc">${c.jk?koma(c.jk.toFixed(2)):''}</td>
+    <td class="calc">${c.lb?`<b style="color:#f6c344">${koma(c.lb)} j</b>`:''}</td><td>${esc(r.n||'')}</td>
+    <td><button type="button" data-t="${t}" data-n="${esc(nama)}">✏️ Edit</button></td></tr>`).join('')||'<tr><td colspan="10">Belum ada data tersimpan untuk pilihan ini.</td></tr>';
+  const tl=rows.filter(x=>x.c.tl).length, lb=rows.reduce((s,x)=>s+(x.c.lb||0),0);
+  $('dSum').innerHTML=rows.length?`<b class="ok">${rows.length}</b> data · telat ${tl} · lembur ${koma(lb)} jam`:'';
+}
+['dPer','dSt'].forEach(id=>$(id).addEventListener('change',renderData));
+$('dCari').addEventListener('input',renderData);
+$('dBody').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-t]'); if(!b) return;
+  if(document.querySelector('#iBody tr.dirty')&&!confirm('Ada perubahan yang belum disimpan di Input harian. Tetap buka data ini?')) return;
+  $('iTgl').value=b.dataset.t; $('iCari').value=b.dataset.n.toLowerCase(); $('iOnly').checked=false;
+  setMode('harian'); await renderInput();
+  const f=$('iBody').querySelector('tr [data-f="st"]'); if(f){ f.focus(); f.closest('tr').scrollIntoView({block:'center'}); }
 });
 
 // ---- salin ringkasan absen untuk chat (format WhatsApp) ----
