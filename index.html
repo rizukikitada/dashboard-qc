@@ -79,7 +79,7 @@ table.over .bad{color:var(--bad);font-weight:600}
 .tabs button{font:inherit;font-size:15px;font-weight:600;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:8px 14px;cursor:pointer}
 .tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
 .form{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start}
-@media (max-width:900px){.form{grid-template-columns:1fr}}
+.fcard{min-width:0}@media (max-width:900px){.form{grid-template-columns:minmax(0,1fr)}}
 .fcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
 .fcard h2{font-size:17px;margin:0}
 .step{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;align-items:center;justify-content:center;font-size:13px;margin-right:8px}
@@ -191,6 +191,22 @@ table.over .bad{color:var(--bad);font-weight:600}
 .tabs{overflow-x:auto;scrollbar-width:none}.tabs button,.tabs a{white-space:nowrap;flex:none}
 .tabs a:hover{color:var(--fg)}.tabs a[aria-current]{color:var(--fg);border-bottom-color:var(--accent)}
 @media (max-width:700px){.tabs{gap:0}.tabs button,.tabs a{font-size:12px;padding:8px 4px;letter-spacing:-.01em}}
+#cetak{display:none}
+@media print{
+  @page{size:A4 landscape;margin:12mm}
+  html,body{background:#fff!important}
+  .wrap{display:none!important}
+  #cetak{display:block;color:#000;font:12px var(--sans)}
+  #cetak .kop{display:flex;align-items:center;gap:12px;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px}
+  #cetak .kop img{width:52px;height:52px}#cetak .kop h1{font:700 18px var(--sans);margin:2px 0 0}
+  #cetak .dok{margin-left:auto;text-align:right;line-height:1.6}
+  #cetak table{width:100%;border-collapse:collapse}#cetak th,#cetak td{border:1px solid #000;padding:5px 7px;text-align:left}
+  #cetak th{font-weight:700}#cetak .n{text-align:right;font-variant-numeric:tabular-nums}#cetak tr{break-inside:avoid}
+  #cetak tfoot{display:table-row-group}#cetak tfoot td{font-weight:700}
+  #cetak .ttd{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;break-inside:avoid}
+  #cetak .ttd div{width:150px;border:1px solid #000;text-align:center;padding:4px;height:86px}
+}
+#cetak h2{font:700 14px var(--sans);margin:14px 0 6px}
 </style>
 </head>
 <body>
@@ -252,6 +268,17 @@ table.over .bad{color:var(--bad);font-weight:600}
         <p class="status" id="i-status" role="status" aria-live="polite"></p>
         <h2 style="font-size:15px;margin-top:6px">Input terakhir</h2>
         <div class="tablewrap" id="i-recent"></div>
+      </section>
+      <section class="fcard" aria-labelledby="h-cetak" style="grid-column:1/-1">
+        <h2 id="h-cetak">Cetak laporan harian IPQC</h2>
+        <p class="note" style="display:block">Semua part pada tanggal yang dipilih dicetak di satu laporan dengan satu nomor dokumen, lengkap dengan detail NG.</p>
+        <div class="frow">
+          <label class="fld">Tanggal laporan<select id="p-tgl"></select></label>
+          <label class="fld">No. dokumen<input type="text" id="p-no" maxlength="40" autocomplete="off"></label>
+          <div class="fld">&nbsp;<button type="button" class="btn" id="p-cetak" style="height:42px">🖨️ Cetak / simpan PDF</button></div>
+        </div>
+        <p class="status" id="p-info"></p>
+        <div class="warn" id="p-warn" hidden></div>
       </section>
     </div>
   </div>
@@ -333,6 +360,7 @@ table.over .bad{color:var(--bad);font-weight:600}
   </div>
 </div>
 
+<div id="cetak"></div>
 <script>
 (function () {
   const SHEET = '146gS0n_Yj9DZmjGtKnIi0ZqcJhNh6X5EcaKh9opIFEc';
@@ -743,7 +771,7 @@ table.over .bad{color:var(--bad);font-weight:600}
       const ms = $('i-mesin'); for (let i = 1; i <= 11; i++) ms.appendChild(new Option('Mesin ' + i, String(i)));
       try { $('i-pin').value = localStorage.getItem('qc-pin') || ''; } catch (e) {}
     }
-    drawRecent(); validate();
+    drawRecent(); if (S.harian) initCetak(true); validate();
   }
   function showMat() { const p = S.parts.find((x) => x.code === $('i-part').value); $('i-mat').textContent = p ? (p.material || 'belum diisi') : '—'; }
   function fillParts(cur) {
@@ -852,6 +880,41 @@ table.over .bad{color:var(--bad);font-weight:600}
       [fmtInt(r.check), fmtInt(r.ng), r.check ? fmtPct(r.ng / r.check) : '—'].forEach((s) => { const c = tr.insertCell(); c.className = 'num'; c.textContent = s; }); tr.insertCell().textContent = r.by || '—'; });
     el.replaceChildren(t);
   }
+
+  // ---------- cetak: 1 tanggal = 1 laporan = 1 nomor dokumen ----------
+  const iso = (t) => new Date(t).toISOString().slice(0, 10), tglId = (t) => new Date(t).toLocaleDateString('id-ID', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  function initCetak(isi) {
+    const sel = $('p-tgl'), old = sel.value;
+    if (isi) { const ds = [...new Set(S.harian.map((r) => iso(r.t)))].sort().reverse(); sel.replaceChildren(...ds.map((d) => new Option(tglId(new Date(d)), d))); if (ds.includes(old)) sel.value = old; }
+    if (!isi || sel.value !== old) $('p-no').value = sel.value ? 'IPQC-' + sel.value.replace(/-/g, '') : '';
+    const v = S.harian.filter((r) => iso(r.t) === sel.value), a = sums(v);
+    $('p-info').textContent = v.length ? v.length + ' baris · Total Process ' + fmtInt(a.process) + ' · OK ' + fmtInt(a.check) + ' · NG ' + fmtInt(a.ng) + ' · NG ratio ' + fmtPct(ratio(a)) : 'Belum ada data.';
+    const dq = d3.sum((S.ng || []).filter((r) => iso(r.t) === sel.value), (r) => r.qty), kurang = v.length > 0 && dq !== a.ng;
+    $('p-warn').hidden = !kurang; $('p-warn').textContent = kurang ? 'Detail NG yang tercatat ' + fmtInt(dq) + ' pcs, tidak sama dengan total NG ' + fmtInt(a.ng) + ' pcs. Cek sheet Input NG Detail.' : '';
+    $('p-cetak').disabled = !v.length;
+  }
+  $('p-tgl').onchange = () => initCetak(false);
+  $('p-cetak').onclick = () => {
+    const pilih = (r) => iso(r.t) === $('p-tgl').value, v = (S.harian || []).filter(pilih), dn = (S.ng || []).filter(pilih), a = sums(v), no = $('p-no').value.trim();
+    if (!v.length) return;
+    if (!no) { $('p-info').textContent = 'Isi nomor dokumen dulu.'; return; }
+    const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+    const tabel = (heads, nFrom, rows, foot) => { const t = mk('table'), h = t.createTHead().insertRow(), tb = t.createTBody(); heads.forEach((x, i) => h.append(mk('th', i >= nFrom ? 'n' : '', x)));
+      const isi = (tr, cells) => cells.forEach((x, i) => tr.append(mk('td', i >= nFrom ? 'n' : '', x))); rows.forEach((c) => isi(tb.insertRow(), c)); isi(t.createTFoot().insertRow(), foot); return t; };
+    const kop = mk('div', 'kop'), img = mk('img'), jd = mk('div'), dok = mk('div', 'dok'); img.src = 'logo.png'; img.alt = '';
+    jd.append(mk('div', '', 'PT KITADA MANUFACTURING INDONESIA'), mk('h1', '', 'Laporan Harian In Proses QC (IPQC)'));
+    dok.append(mk('div', '', 'No. Dokumen: ' + no), mk('div', '', 'Tanggal: ' + tglId(v[0].t)), mk('div', '', 'Target NG: ≤ ' + fmtPct(S.target))); kop.append(img, jd, dok);
+    const pr = (r) => (r.check ? fmtPct(r.ng / r.check) : '—'), out = [kop,
+      tabel(['No', 'Part Code', 'Part Name', 'Model', 'Total Process', 'OK', 'NG', 'NG %'], 4, v.map((r, i) => [i + 1, r.code, r.name, r.model, fmtInt(r.process), fmtInt(r.check), fmtInt(r.ng), pr(r)]), ['', 'TOTAL', '', '', fmtInt(a.process), fmtInt(a.check), fmtInt(a.ng), pr(a)])];
+    if (dn.length) out.push(mk('h2', '', 'Detail NG'), tabel(['No', 'Part Code', 'Part Name', 'Shift', 'No Mesin', 'Jenis NG', 'Qty (pcs)'], 6, dn.map((r, i) => [i + 1, r.code, r.name, r.shift || '—', r.mesin || '—', r.jenis, fmtInt(r.qty)]), ['', 'TOTAL', '', '', '', '', fmtInt(d3.sum(dn, (r) => r.qty))]));
+    const dq = d3.sum(dn, (r) => r.qty); if (dq !== a.ng) out.push(mk('p', '', 'Catatan: detail NG yang tercatat ' + fmtInt(dq) + ' pcs, sedangkan total NG ' + fmtInt(a.ng) + ' pcs.'));
+    const by = [...new Set(v.map((r) => r.by).filter(Boolean))].join(', '), ttd = mk('div', 'ttd'); ['Dibuat', 'Diperiksa', 'Disetujui'].forEach((x) => ttd.append(mk('div', '', x)));
+    out.push(mk('p', '', 'NG % = NG ÷ OK.' + (by ? ' Diinput oleh: ' + by + '.' : '')), ttd); $('cetak').replaceChildren(...out);
+    let pg = $('pg-css'); if (!pg) { pg = document.createElement('style'); pg.id = 'pg-css'; document.head.append(pg); }
+    pg.textContent = '@page{@bottom-left{font:10px sans-serif;content:' + JSON.stringify('No. Dokumen: ' + no.replace(/[\\<>]/g, '')) + '}@bottom-right{font:10px sans-serif;content:"Halaman " counter(page) " / " counter(pages)}}';
+    const judul = document.title; document.title = no; const go = () => { window.print(); document.title = judul; };
+    if (img.complete) go(); else img.onload = img.onerror = go;
+  };
 
   render(); load(); setInterval(() => { if (!saving) load(); }, 5 * 60 * 1000);
   if (location.hash === '#input') showTab('input');

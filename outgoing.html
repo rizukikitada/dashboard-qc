@@ -475,6 +475,8 @@ table.over .bad{color:var(--bad);font-weight:600}
     row(t.createTFoot().insertRow(), ['', 'TOTAL', '', ''], a);
     const by = [...new Set(v.map((r) => r.by).filter(Boolean))].join(', '), ttd = mk1('div', 'ttd'); ['Dibuat', 'Diperiksa', 'Disetujui'].forEach((x) => ttd.append(mk1('div', '', x)));
     $('cetak').replaceChildren(kop, t, mk1('p', '', by ? 'Diinput oleh: ' + by : ''), ttd);
+    let pg = $('pg-css'); if (!pg) { pg = document.createElement('style'); pg.id = 'pg-css'; document.head.append(pg); }
+    pg.textContent = '@page{@bottom-left{font:10px sans-serif;content:' + JSON.stringify('No. Dokumen: ' + no.replace(/[\\<>]/g, '')) + '}@bottom-right{font:10px sans-serif;content:"Halaman " counter(page) " / " counter(pages)}}';
     const judul = document.title; document.title = no; const go = () => { window.print(); document.title = judul; };
     if (img.complete) go(); else img.onload = img.onerror = go;
   };
