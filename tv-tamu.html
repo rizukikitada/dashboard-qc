@@ -73,8 +73,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
   // Hanya bisa bila halaman ini di-host di rizukikitada.github.io (origin sama); kalau tidak, halaman tampil apa adanya.
   const TV_CSS = 'html,body{overflow:hidden!important}' +
     '#vTv{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;margin:0!important;border-radius:0!important;z-index:2147483000}' +
-    '#tvFs,#tvLog,#tvSl{display:none!important}' +
-    '#tvGrid .t:not([data-s=run]) .ft>span:first-child{visibility:hidden!important}'; // nama petugas
+    '#tvFs,#tvLog,#tvSl{display:none!important}';
   function fitTv(f) {
     try {
       const d = f.contentDocument;
