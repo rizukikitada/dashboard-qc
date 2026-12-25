@@ -15,7 +15,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 .brand b{font-size:18px}
 .now{flex:1;display:flex;align-items:center;gap:14px;justify-content:center;min-width:0}
 .tag{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
-.tag.ipqc{background:#1d4ed8}.tag.cust{background:#b45309}
+.tag.ipqc{background:#1d4ed8}.tag.cust{background:#b45309}.tag.outg{background:#0f766e}
 #title{font-size:24px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dots{display:flex;gap:8px}
 .dots button{width:12px;height:12px;border-radius:50%;border:0;background:#3a404c;cursor:pointer;padding:0}
@@ -45,6 +45,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
   const SLIDES = [
     { tag: 'IPQC', cls: 'ipqc', title: 'In Proses QC – Ringkasan & tren harian', src: 'index.html', show: 'tiles,card-trend,card-model,card-over' },
     { tag: 'IPQC', cls: 'ipqc', title: 'In Proses QC – Part & jenis NG terbanyak', src: 'index.html', show: 'card-part,card-foto,card-jenis' },
+    { tag: 'OUTGOING', cls: 'outg', title: 'Outgoing QC – Ringkasan & NG per part', src: 'outgoing.html', show: 'tiles,o-trend,o-part,o-check' },
     { tag: 'NG CUSTOMER', cls: 'cust', title: 'NG Customer – Tren mingguan & status kasus', src: 'ng-customer.html', show: 'tren-mingguan,status-kasus,status-mingguan' },
     { tag: 'NG CUSTOMER', cls: 'cust', title: 'NG Customer – Jenis NG, model & part', src: 'ng-customer.html', show: 'pareto-jenis,ng-per-model,top-part' },
   ];

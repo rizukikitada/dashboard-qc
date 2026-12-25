@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Outgoing QC | PT Kitada Manufacturing Indonesia</title>
+<link rel="icon" href="logo.png">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<style>
+:root{
+  --fg:#1a1a1a;--muted:#5f5f5f;--bg:#f6f6f4;--panel:#fff;--line:#e2e2de;--grid:#ececea;--axis:#c8c8c4;
+  --ok:#1e8e4e;--bad:#d23b3b;--warn:#d99a00;--neutral:#b4b4b0;--accent:#2f80ed;--trend:#f2994a;
+  --m-5J45:#22a35a;--m-5H45:#2f7fe0;--m-4L45:#8b5cf6;
+  --pop:#fff;--shadow:0 4px 16px rgba(0,0,0,.12);
+  --sans:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--serif:Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme: dark){:root{
+  --fg:#ececec;--muted:#a8a8a8;--bg:#161616;--panel:#222;--line:#363636;--grid:#333;--axis:#4a4a4a;
+  --ok:#3fbf73;--bad:#ef5b5b;--warn:#e8b030;--neutral:#5c5c5c;--accent:#4c95f5;--trend:#f5a55c;
+  --pop:#2b2b2b;--shadow:0 4px 16px rgba(0,0,0,.5);
+}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px}
+.wrap{display:flex;flex-direction:column;gap:14px;padding:14px;min-height:100vh}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:54px;height:54px;border-radius:50%;background:#fff;padding:2px;flex:none}
+.company{margin:0;font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--muted)}
+h1{margin:0;font-family:var(--serif);font-weight:400;font-size:26px}
+.lede{margin:4px 0 0;color:var(--muted)}
+.lede b{color:var(--fg)}
+.updated{font-size:12px;color:var(--muted);margin:2px 0 0}
+.bar{position:sticky;top:0;z-index:6;background:var(--bg);display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}
+.bar label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+select{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:150px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;background:var(--panel);color:var(--fg);border:0;border-right:1px solid var(--line);padding:6px 12px;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.btn{font:inherit;font-size:13px;background:none;border:1px solid var(--line);border-radius:8px;padding:6px 12px;color:var(--fg);cursor:pointer;text-decoration:none;display:inline-block}
+.btn.sheet{border-color:var(--ok);color:var(--ok)}
+.btn[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.tile .k{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.tile .v{font-family:var(--serif);font-size:30px;margin-top:4px;font-variant-numeric:tabular-nums}
+.tile .s{font-size:12px;color:var(--muted);margin-top:2px}
+.tile .v.ok{color:var(--ok)}.tile .v.bad{color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0;display:flex;flex-direction:column}
+.card.wide{grid-column:1/-1}
+.card h2{font-size:16px;font-weight:600;margin:0}
+.sub{color:var(--muted);font-size:12px;margin:2px 0 8px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-bottom:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.legend i.line{height:0;width:16px;border-top:2px dashed var(--bad);border-radius:0}
+.chart{position:relative;min-height:280px;flex:1}
+.chart svg{display:block;width:100%;overflow:visible}
+.chart text{font-family:var(--sans)}
+.chart .lbl,.chart .tick text{fill:var(--muted);font-size:12px}
+.chart .val{fill:var(--fg);font-size:12px;font-variant-numeric:tabular-nums}
+.chart .tick line{stroke:var(--grid)}.chart .domain{stroke:var(--axis)}
+.chart rect.click{cursor:pointer}
+.msg{color:var(--muted);font-size:13px;padding:20px 0}
+.msg.err{color:var(--bad)}
+.tip{position:absolute;pointer-events:none;background:var(--pop);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:8px;padding:6px 10px;font-size:12px;white-space:nowrap;z-index:5}
+.tip .k{color:var(--muted)}
+table.over{width:100%;border-collapse:collapse;font-size:13px}
+table.over th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;border-bottom:1px solid var(--line);padding:6px 4px}
+table.over td{padding:6px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+table.over td.num{text-align:right}
+table.over .bad{color:var(--bad);font-weight:600}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.tablewrap{overflow:auto;flex:1}
+.note{font-size:12px;color:var(--muted);margin:0}
+/* Tabs + form input */
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line)}
+.tabs button{font:inherit;font-size:15px;font-weight:600;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:8px 14px;cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.form{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:900px){.form{grid-template-columns:1fr}}
+.fcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.fcard h2{font-size:17px;margin:0}
+.step{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;align-items:center;justify-content:center;font-size:13px;margin-right:8px}
+.frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fld{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted);font-weight:600}
+.fld input,.fld select{font:inherit;font-size:16px;font-weight:400;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-width:0;width:100%}
+.fld input:focus,.fld select:focus{outline:2px solid var(--accent);outline-offset:0}
+.auto{background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:9px 10px;font-size:16px;color:var(--fg);font-variant-numeric:tabular-nums;min-height:42px}
+.auto.ok{color:var(--ok);font-weight:600}.auto.bad{color:var(--bad);font-weight:600}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) 110px 40px;gap:8px;align-items:end}
+.drow .del{font:inherit;font-size:18px;height:42px;border:1px solid var(--line);background:none;color:var(--muted);border-radius:8px;cursor:pointer}
+.remain{font-size:14px;padding:8px 10px;border-radius:8px;background:var(--bg)}
+.remain.ok{color:var(--ok)}.remain.bad{color:var(--bad)}
+.submit{font:inherit;font-size:17px;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:12px 18px;cursor:pointer}
+.submit:disabled{opacity:.45;cursor:not-allowed}
+.status{font-size:14px;margin:0}.status.ok{color:var(--ok)}.status.bad{color:var(--bad)}
+.warn{background:var(--bg);border-left:4px solid var(--warn);padding:10px 12px;border-radius:6px;font-size:13px;color:var(--fg)}
+.recent{width:100%;border-collapse:collapse;font-size:13px}
+.recent th{text-align:left;color:var(--muted);font-size:12px;border-bottom:1px solid var(--line);padding:6px 4px}
+.recent td{border-bottom:1px solid var(--line);padding:6px 4px;font-variant-numeric:tabular-nums}
+.recent td.num{text-align:right}
+.matinfo{align-self:end;font-size:13px;padding:6px 10px;border:1px dashed var(--line);border-radius:8px;color:var(--muted)}.matinfo b{color:var(--fg)}
+.card .head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.seg.mini button{padding:3px 10px;font-size:12px}
+.tv .tabs{display:none}
+.tv #sheet-link{display:none}
+.tv #view-dash{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+/* Mode TV */
+.wrap.tv{height:100vh;min-height:0;overflow:auto;padding:8px 16px;gap:6px}
+.tv .tiles{grid-template-columns:repeat(5,1fr);gap:10px}
+.tv .tile{padding:8px 14px}.tv .tile .v{font-size:34px}
+.tv .grid{flex:1;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(230px,1fr));gap:8px}
+.tv .card{min-height:0;padding:10px 14px}.tv .card.wide{grid-column:auto}
+.tv .card h2{font-size:20px}.tv .sub,.tv .note,.tv .lede{display:none}
+.tv .chart{min-height:0}.tv .chart svg{position:absolute;inset:0;height:100%}
+.tv .chart .lbl,.tv .chart .tick text,.tv .chart .val,.tv .legend,.tv table.over{font-size:15px}
+.tv .bar{position:static;padding:2px 0}
+.tv h1{font-size:26px}
+.tv .logo{width:44px;height:44px}.tv .updated{margin:0}
+.tv .bar label{flex-direction:row;align-items:center;gap:6px}
+@media (max-height:820px){.tv .tile{padding:4px 12px}.tv .tile .v{font-size:26px;margin-top:0}.tv .tile .s{display:none}.tv .card h2{font-size:17px}.tv .legend{margin-bottom:2px}}
+
+/* Tampilan HP: filter tidak menempel, grafik per slide (geser kiri-kanan) */
+.slidenav{display:none}
+@media (max-width:700px){
+  .wrap{padding:10px;gap:10px}
+  header{gap:10px}.logo{width:40px;height:40px}h1{font-size:21px}.lede{font-size:13px}
+  .bar{position:static;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 0 8px}
+  .bar label{min-width:0}.bar select{min-width:0;width:100%;padding:6px 8px}
+  .bar .full,.bar .matinfo{grid-column:1/-1}
+  .seg{display:flex;width:100%}.seg button{flex:1;padding:7px 2px;font-size:12px}
+  #tv{display:none}
+  .bar .btn{text-align:center}
+  .tiles{grid-template-columns:1fr 1fr;gap:8px}
+  .tile{padding:8px 10px}.tile .v{font-size:22px}.tile .k{font-size:11px}
+  .tiles .tile:last-child{grid-column:1/-1}
+  .slidenav{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:6;background:var(--bg);padding:6px 0}
+  .slidenav button{font:inherit;font-size:20px;line-height:1;width:40px;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);cursor:pointer;flex:none}
+  .slidenav button:disabled{opacity:.35}
+  .slidenav .now{flex:1;min-width:0;text-align:center;font-size:13px;font-weight:600}
+  .slidenav .dots{display:flex;justify-content:center;gap:6px;margin-top:4px}
+  .slidenav .dots i{width:7px;height:7px;border-radius:50%;background:var(--line);display:inline-block}
+  .slidenav .dots i.on{background:var(--fg)}
+  .grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .grid::-webkit-scrollbar{display:none}
+  .grid>.card{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
+  .chart{min-height:300px}
+  .note{display:none}
+}
+
+/* Kartu foto part */
+.fotobox{flex:1;min-height:260px;position:relative;overflow:hidden}
+.fgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.fitem{background:var(--bg);border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;padding:0;font:inherit;color:var(--fg);text-align:left}
+.fitem:hover{border-color:var(--fg)}
+.fitem .pic{background:#fff;height:120px;display:flex;align-items:center;justify-content:center}
+.fitem img{max-width:100%;max-height:100%;object-fit:contain;padding:4px}
+.fitem .cap{padding:5px 8px;font-size:12px;line-height:1.3}
+.fitem .cap b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.fitem .cap span{color:var(--muted)}
+.nofoto{color:#888;font-size:12px;padding:10px;text-align:center}
+.fone{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;height:100%;align-items:start}
+.fone .pic{background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;min-height:240px;height:100%}
+.fone img{max-width:100%;max-height:340px;object-fit:contain;padding:6px}
+.fone dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:13px}
+.fone dt{color:var(--muted)}.fone dd{margin:0;font-variant-numeric:tabular-nums}
+.fone .bad{color:var(--bad);font-weight:600}.fone .ok{color:var(--ok);font-weight:600}
+@media (min-width:1420px){.card.foto{grid-column:span 2}}
+@media (max-width:700px){.fone{grid-template-columns:1fr}.fgal{grid-template-columns:1fr 1fr}}
+.tv .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tv .card.foto{grid-column:span 2}
+.tv .fotobox{min-height:0}
+.tv .fgal{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));height:100%}
+.tv .fitem .pic{height:auto;flex:1;min-height:0}
+.tv .fone .pic{min-height:0}.tv .fone img{max-height:100%}
+
+/* mode kiosk (tv.html) */
+.kiosk body{overflow:hidden}
+.kiosk header, .kiosk .tabs, .kiosk .bar, .kiosk .note, .kiosk #slidenav{display:none!important}
+.kiosk .k-hide{display:none!important}
+.kiosk .grid{grid-template-columns:repeat(var(--kn,3),minmax(0,1fr))!important;grid-template-rows:minmax(0,1fr)!important}
+.kiosk .grid > section{grid-column:auto!important}
+.tv #c-model{display:flex;flex-direction:column;gap:10px}
+.tv #c-model .mhalf{flex:1;min-height:0;display:flex;flex-direction:column}
+.tv #c-model .mhalf h3{margin:0 0 4px;font-size:15px;font-weight:600;color:var(--muted)}
+.tv #c-model .mhalf .chart{flex:1;min-height:0}
+.tv #model-by{display:none}
+.tabs a{font-size:15px;font-weight:600;border-bottom:3px solid transparent;color:var(--muted);padding:8px 14px;text-decoration:none}
+.tabs a:hover{color:var(--fg)}.tabs a[aria-current]{color:var(--fg);border-bottom-color:var(--accent)}
+@media (max-width:700px){.tabs{gap:0}.tabs button,.tabs a{font-size:13px;padding:8px 7px;white-space:nowrap}}
+
+.tv .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:901px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cek{border-left:4px solid var(--warn);background:var(--panel);border-radius:6px;padding:10px 12px;font-size:13px}
+.kiosk .cek{display:none}
+@media (max-width:700px){.grid{display:grid;grid-template-columns:minmax(0,1fr);overflow:visible}}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <header>
+    <img class="logo" src="logo.png" alt="Logo PT Kitada Manufacturing Indonesia">
+    <div>
+      <p class="company">PT KITADA MANUFACTURING INDONESIA</p>
+      <h1>Dashboard Outgoing QC</h1>
+      <p class="lede" id="lede">Memuat data…</p>
+      <p class="updated" id="updated">Memuat data dari Google Sheets…</p>
+    </div>
+  </header>
+  <nav class="tabs">
+    <a href="index.html">📊 Dashboard</a>
+    <a href="outgoing.html" aria-current="page">📦 Outgoing</a>
+    <a href="index.html#input">✏️ Input Data Harian</a>
+  </nav>
+  <div class="bar">
+    <label>Periode<select id="f-bulan"></select></label>
+    <label>Model<select id="f-model"></select></label>
+    <label>Part<select id="f-part"></select></label>
+    <button type="button" class="btn" id="reset">Reset</button>
+    <a class="btn sheet" target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/146gS0n_Yj9DZmjGtKnIi0ZqcJhNh6X5EcaKh9opIFEc/edit#gid=700100200">Buka Google Sheets (input Outgoing) ↗</a>
+  </div>
+  <div class="tiles">
+    <div class="tile"><div class="k">TOTAL CHECK</div><div class="v" id="t-check">—</div><div class="s">pcs dicek</div></div>
+    <div class="tile"><div class="k">TOTAL OK</div><div class="v" id="t-ok">—</div><div class="s">pcs OK</div></div>
+    <div class="tile"><div class="k">NG REPAIR</div><div class="v" id="t-rep">—</div><div class="s">pcs diperbaiki</div></div>
+    <div class="tile"><div class="k">NG SCRAP</div><div class="v" id="t-scr">—</div><div class="s">pcs dibuang</div></div>
+    <div class="tile"><div class="k">NG RATIO</div><div class="v" id="t-ratio">—</div><div class="s" id="t-ratio-s">&nbsp;</div></div>
+  </div>
+  <div class="grid">
+    <section class="card" id="o-trend"><h2>NG Ratio Outgoing per hari</h2><p class="sub">Total NG ÷ Total Check. Merah = di atas target. Garis putus = target.</p><div class="chart" id="c-trend"></div></section>
+    <section class="card" id="o-part"><h2>NG Ratio per part</h2><p class="sub">Merah = di atas target. Klik batang untuk memilih part.</p><div class="chart" id="c-part"></div></section>
+    <section class="card" id="o-check"><h2>Total Check per hari</h2><p class="sub">Dibagi per model.</p><div class="legend" id="lg"></div><div class="chart" id="c-check"></div></section>
+    <section class="card" id="o-table"><h2>Rekap per part</h2><p class="sub">Urut dari NG terbanyak.</p><div class="tablewrap" id="c-table"></div></section>
+  </div>
+  <div class="cek" id="cek" hidden></div>
+</div>
+<script>
+(function () {
+  const SHEET = '146gS0n_Yj9DZmjGtKnIi0ZqcJhNh6X5EcaKh9opIFEc', GID = '700100200', GSET = '1242265012';
+  const url = (g, r) => 'https://docs.google.com/spreadsheets/d/' + SHEET + '/gviz/tq?tqx=out:csv&headers=0&gid=' + g + '&range=' + r + '&_=' + Date.now();
+  const MODELS = ['5J45 2ND', '5H45', '4L45W'];
+  const color = (m) => (m.startsWith('5J45') ? 'var(--m-5J45)' : m.startsWith('5H45') ? 'var(--m-5H45)' : m.startsWith('4L45') ? 'var(--m-4L45)' : 'var(--neutral)');
+  const $ = (id) => document.getElementById(id), fmt = d3.format(','), day = d3.utcFormat('%d %b'), month = d3.utcFormat('%B %Y');
+  const pct = (v) => (v * 100).toFixed(2).replace('.', ',') + '%';
+  const num = (v) => { const t = String(v ?? '').replace(/[^\d,.\-]/g, ''); if (/^-?\d{1,3}([.,]\d{3})+$/.test(t)) return +t.replace(/[.,]/g, ''); return +t.replace(',', '.') || 0; };
+  const date = (v) => { const s = String(v ?? '').trim(); let m; if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return Date.UTC(+m[1], m[2] - 1, +m[3]); if ((m = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/))) return Date.UTC(+m[3], m[2] - 1, +m[1]); return null; };
+  const mk = (t) => new Date(t).toISOString().slice(0, 7);
+  const S = { rows: null, target: 0.02, bulan: null, model: '', part: '' };
+  async function csv(g, r) { const x = await fetch(url(g, r), { cache: 'no-store' }); if (!x.ok) throw new Error('HTTP ' + x.status); const t = await x.text(); if (/^\s*</.test(t)) throw new Error('Google Sheets tidak bisa dibaca'); return d3.csvParseRows(t); }
+  async function load() {
+    try {
+      const [a, b] = await Promise.all([csv(GID, 'A2:H'), csv(GSET, 'B2:B2')]);
+      S.rows = a.map((r) => ({ t: date(r[0]), code: String(r[1] || '').trim(), name: String(r[2] || '').trim(), model: String(r[3] || '').trim(), check: num(r[4]), ok: num(r[5]), rep: num(r[6]), scr: num(r[7]) })).filter((r) => r.t != null && (r.code || r.name) && (r.check || r.ok || r.rep || r.scr));
+      S.rows.forEach((r) => { r.code = r.code || r.name; r.name = r.name || r.code; });
+      if (b[0] && b[0][0]) { const v = num(b[0][0]); S.target = (/%/.test(b[0][0]) || v > 1 ? v / 100 : v) || 0.02; }
+      if (S.bulan === null) S.bulan = S.rows.length ? mk(d3.max(S.rows, (r) => r.t)) : '';
+      $('updated').textContent = 'Data Google Sheets · update terakhir ' + d3.timeFormat('%d %b %Y %H:%M')(new Date()) + ' · refresh otomatis tiap 5 menit';
+    } catch (e) { console.error(e); $('updated').textContent = 'Gagal memuat data: ' + e.message; }
+    render();
+  }
+  const sum = (v) => { const o = { check: d3.sum(v, (r) => r.check), ok: d3.sum(v, (r) => r.ok), rep: d3.sum(v, (r) => r.rep), scr: d3.sum(v, (r) => r.scr) }; o.ng = o.rep + o.scr; o.r = o.check ? o.ng / o.check : 0; return o; };
+  const fill = (el, opts, cur, all) => { el.replaceChildren(new Option(all, ''), ...opts.map(([v, l]) => new Option(l, v))); el.value = opts.some(([v]) => v === cur) ? cur : ''; return el.value; };
+  const isTV = () => $('wrap').classList.contains('tv'), H = (el, d) => (isTV() && el.clientHeight > 40 ? el.clientHeight : d);
+  const msg = (el, t) => { const p = document.createElement('p'); p.className = 'msg'; p.textContent = t; el.replaceChildren(p); };
+  function svgOf(el, h, aria) { el.replaceChildren(); const W = el.clientWidth || 500; const tp = document.createElement('div'); tp.className = 'tip'; tp.hidden = true;
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${h}`).attr('role', 'img').attr('aria-label', aria); el.appendChild(tp);
+    return { svg, W, show(ev, lines) { tp.replaceChildren(...lines.map((l) => { const d = document.createElement('div'); d.textContent = l; return d; })); tp.hidden = false; const b = el.getBoundingClientRect(); let x = ev.clientX - b.left + 12; if (x + tp.offsetWidth > b.width) x = Math.max(0, x - tp.offsetWidth - 24); tp.style.left = x + 'px'; tp.style.top = ev.clientY - b.top + 12 + 'px'; }, hide() { tp.hidden = true; } }; }
+  function dayAxes(c, h, days, y, f, M) {
+    const x = d3.scaleBand(days, [M.l, c.W - M.r]).padding(0.25), every = Math.ceil(days.length / Math.max(1, Math.floor((c.W - M.l) / 58)));
+    c.svg.append('g').attr('transform', `translate(${M.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(f).tickSize(-(c.W - M.l - M.r))).call((g) => g.select('.domain').remove());
+    c.svg.append('g').attr('transform', `translate(0,${h - M.b})`).call(d3.axisBottom(x).tickValues(days.filter((_, i) => i % every === 0)).tickFormat((t) => day(new Date(t))).tickSize(0).tickPadding(8));
+    return x;
+  }
+  function drawTrend(el, v) {
+    const d = d3.rollups(v, sum, (r) => r.t).map(([t, o]) => ({ t, ...o })).sort((a, b) => a.t - b.t), h = H(el, 300), M = { t: 20, r: 6, b: 28, l: 52 };
+    const c = svgOf(el, h, 'NG ratio outgoing per hari'), y = d3.scaleLinear([0, Math.max(S.target * 1.25, d3.max(d, (r) => r.r) * 1.12)], [h - M.b, M.t]).nice();
+    const x = dayAxes(c, h, d.map((r) => r.t), y, (q) => (q * 100).toFixed(1).replace('.', ',') + '%', M);
+    c.svg.append('g').selectAll('rect').data(d).join('rect').attr('rx', 2).attr('x', (r) => x(r.t)).attr('width', x.bandwidth()).attr('y', (r) => y(r.r)).attr('height', (r) => y(0) - y(r.r)).style('fill', (r) => (r.r > S.target ? 'var(--bad)' : 'var(--accent)'))
+      .on('mousemove', (ev, r) => c.show(ev, [day(new Date(r.t)), 'NG ratio: ' + pct(r.r), 'Total check: ' + fmt(r.check), 'Repair: ' + fmt(r.rep), 'Scrap: ' + fmt(r.scr)])).on('mouseleave', c.hide);
+    c.svg.append('line').attr('x1', M.l).attr('x2', c.W - M.r).attr('y1', y(S.target)).attr('y2', y(S.target)).style('stroke', 'var(--bad)').style('stroke-dasharray', '5 4');
+    if (x.bandwidth() > 24) c.svg.append('g').selectAll('text').data(d).join('text').attr('class', 'val').attr('text-anchor', 'middle').attr('x', (r) => x(r.t) + x.bandwidth() / 2).attr('y', (r) => y(r.r) - 5).text((r) => (r.r * 100).toFixed(1).replace('.', ','));
+  }
+  function drawPart(el, p) {
+    const d = [...p].sort((a, b) => b.r - a.r).slice(0, 12), h = H(el, Math.max(200, d.length * 44)), c = svgOf(el, h, 'NG ratio per part');
+    const y = d3.scaleBand(d.map((r) => r.code), [4, h - 4]), bh = Math.min(48, y.bandwidth() * 0.62), l = Math.min(c.W * 0.36, 170), x = d3.scaleLinear([0, d3.max(d, (r) => r.r) || 1], [l, c.W - 130]);
+    const mid = (r) => y(r.code) + y.bandwidth() / 2;
+    c.svg.append('g').selectAll('text').data(d).join('text').attr('class', 'lbl').attr('text-anchor', 'end').attr('x', l - 8).attr('y', mid).attr('dy', '.35em').text((r) => r.name);
+    c.svg.append('g').selectAll('rect').data(d).join('rect').attr('class', 'click').attr('rx', 2).attr('x', l).attr('y', (r) => mid(r) - bh / 2).attr('height', bh).attr('width', (r) => Math.max(1, x(r.r) - l)).style('fill', (r) => (r.r > S.target ? 'var(--bad)' : color(r.model)))
+      .on('click', (ev, r) => { S.part = S.part === r.code ? '' : r.code; render(); }).on('mousemove', (ev, r) => c.show(ev, [r.name + ' (' + r.code + ')', 'Total check: ' + fmt(r.check), 'Repair: ' + fmt(r.rep), 'Scrap: ' + fmt(r.scr)])).on('mouseleave', c.hide);
+    c.svg.append('g').selectAll('text').data(d).join('text').attr('class', 'val').attr('x', (r) => x(r.r) + 6).attr('y', mid).attr('dy', '.35em').text((r) => pct(r.r) + ' (' + fmt(r.ng) + ' NG)');
+  }
+  function drawCheck(el, v) {
+    const ms = [...new Set(v.map((r) => r.model))].sort((a, b) => MODELS.indexOf(a) - MODELS.indexOf(b));
+    $('lg').replaceChildren(...ms.map((m) => { const s = document.createElement('span'), i = document.createElement('i'); i.style.background = color(m); s.append(i, m || 'Tanpa model'); return s; }));
+    const d = d3.rollups(v, (q) => { const o = { tot: d3.sum(q, (r) => r.check) }; ms.forEach((m) => { o[m] = d3.sum(q.filter((r) => r.model === m), (r) => r.check); }); return o; }, (r) => r.t).map(([t, o]) => ({ t, ...o })).sort((a, b) => a.t - b.t);
+    const h = H(el, 280), M = { t: 20, r: 6, b: 28, l: 52 }, c = svgOf(el, h, 'Total check per hari'), y = d3.scaleLinear([0, d3.max(d, (r) => r.tot) * 1.1 || 1], [h - M.b, M.t]).nice(), x = dayAxes(c, h, d.map((r) => r.t), y, fmt, M);
+    c.svg.append('g').selectAll('g').data(d3.stack().keys(ms)(d)).join('g').style('fill', (s) => color(s.key)).selectAll('rect').data((s) => s).join('rect').attr('x', (q) => x(q.data.t)).attr('width', x.bandwidth()).attr('y', (q) => y(q[1])).attr('height', (q) => y(q[0]) - y(q[1]))
+      .on('mousemove', (ev, q) => c.show(ev, [day(new Date(q.data.t)), ...ms.map((m) => m + ': ' + fmt(q.data[m])), 'Total: ' + fmt(q.data.tot)])).on('mouseleave', c.hide);
+    if (x.bandwidth() > 28) c.svg.append('g').selectAll('text').data(d).join('text').attr('class', 'val').attr('text-anchor', 'middle').attr('x', (r) => x(r.t) + x.bandwidth() / 2).attr('y', (r) => y(r.tot) - 5).text((r) => fmt(r.tot));
+  }
+  function drawTable(el, p) {
+    const t = document.createElement('table'); t.className = 'over'; const hd = t.createTHead().insertRow();
+    ['Part', 'Check', 'OK', 'Repair', 'Scrap', 'NG Ratio'].forEach((s, i) => { const th = document.createElement('th'); th.textContent = s; if (i) th.style.textAlign = 'right'; hd.appendChild(th); });
+    const tb = t.createTBody();
+    [...p].sort((a, b) => b.ng - a.ng).forEach((r) => { const tr = tb.insertRow(), c0 = tr.insertCell(), dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = color(r.model); c0.append(dot, r.name);
+      [fmt(r.check), fmt(r.ok), fmt(r.rep), fmt(r.scr), pct(r.r)].forEach((s, i) => { const c = tr.insertCell(); c.className = 'num' + (i === 4 && r.r > S.target ? ' bad' : ''); c.textContent = s; }); });
+    el.replaceChildren(t);
+  }
+  function render() {
+    const els = ['c-trend', 'c-part', 'c-check', 'c-table'].map($);
+    if (!S.rows) return els.forEach((e) => msg(e, 'Data belum bisa dimuat dari Google Sheets.'));
+    const inM = S.rows.filter((r) => !S.model || r.model === S.model);
+    fill($('f-bulan'), [...new Set(S.rows.map((r) => mk(r.t)))].sort().reverse().map((k) => [k, month(new Date(k + '-01'))]), S.bulan, 'Semua periode');
+    S.model = fill($('f-model'), [...new Set(S.rows.map((r) => r.model).filter(Boolean))].map((m) => [m, m]), S.model, 'Semua model');
+    S.part = fill($('f-part'), d3.rollups(inM, (v) => v[0].name, (r) => r.code).map(([c, n]) => [c, n + ' (' + c + ')']), S.part, 'Semua part');
+    const base = inM.filter((r) => !S.bulan || mk(r.t) === S.bulan), v = base.filter((r) => !S.part || r.code === S.part), a = sum(v), over = a.r > S.target;
+    $('t-check').textContent = fmt(a.check); $('t-ok').textContent = fmt(a.ok); $('t-rep').textContent = fmt(a.rep); $('t-scr').textContent = fmt(a.scr);
+    $('t-ratio').textContent = v.length ? pct(a.r) : '—'; $('t-ratio').className = 'v ' + (over ? 'bad' : 'ok'); $('t-ratio-s').textContent = 'target ≤ ' + pct(S.target) + (over ? ' · DI ATAS TARGET' : ' · OK');
+    $('lede').textContent = 'NG ratio Outgoing ' + pct(a.r) + ' (' + fmt(a.ng) + ' NG dari ' + fmt(a.check) + ' pcs dicek), ' + (over ? 'di atas' : 'di bawah') + ' target ' + pct(S.target) + '.';
+    const bad = v.filter((r) => r.ok + r.rep + r.scr !== r.check); $('cek').hidden = !bad.length;
+    $('cek').textContent = bad.length + ' baris perlu dicek (OK + NG tidak sama dengan Total Check): ' + bad.map((r) => day(new Date(r.t)) + ' ' + r.name).join(', ') + '.';
+    if (!v.length) return els.forEach((e) => msg(e, 'Belum ada data untuk filter ini.'));
+    const parts = d3.rollups(v, (q) => ({ ...sum(q), name: q[0].name, model: q[0].model }), (r) => r.code).map(([code, o]) => ({ code, ...o }));
+    drawTrend(els[0], v); drawPart(els[1], parts); drawCheck(els[2], v); drawTable(els[3], parts);
+  }
+  $('f-bulan').onchange = (e) => { S.bulan = e.target.value; render(); };
+  $('f-model').onchange = (e) => { S.model = e.target.value; S.part = ''; render(); };
+  $('f-part').onchange = (e) => { S.part = e.target.value; render(); };
+  $('reset').onclick = () => { S.model = S.part = ''; S.bulan = S.rows && S.rows.length ? mk(d3.max(S.rows, (r) => r.t)) : ''; render(); };
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+  const q = new URLSearchParams(location.search);
+  if (q.get('tv') === '1') $('wrap').classList.add('tv');
+  if (q.get('kiosk') === '1') {
+    document.documentElement.classList.add('kiosk'); const show = (q.get('show') || '').split(','); let n = 0;
+    document.querySelectorAll('.grid > section').forEach((c) => { const on = show.includes(c.id); c.classList.toggle('k-hide', !on); if (on) n++; });
+    document.querySelector('.grid').style.setProperty('--kn', Math.max(1, n)); document.querySelector('.tiles').classList.toggle('k-hide', !show.includes('tiles'));
+  }
+  load(); setInterval(load, 5 * 60 * 1000);
+})();
+</script>
+</body>
+</html>

@@ -15,7 +15,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 .brand b{font-size:18px}
 .now{flex:1;display:flex;align-items:center;gap:14px;justify-content:center;min-width:0}
 .tag{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
-.tag.ipqc{background:#1d4ed8}.tag.cust{background:#b45309}.tag.prod{background:#15803d}.tag.gudang{background:#7e22ce}.tag.hadir{background:#f6c344;color:#1a1300}
+.tag.ipqc{background:#1d4ed8}.tag.outg{background:#0f766e}.tag.cust{background:#b45309}.tag.prod{background:#15803d}.tag.gudang{background:#7e22ce}.tag.hadir{background:#f6c344;color:#1a1300}
 #title{font-size:24px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dots{display:flex;gap:8px}
 .dots button{width:12px;height:12px;border-radius:50%;border:0;background:#3a404c;cursor:pointer;padding:0}
@@ -69,6 +69,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
     { tag: 'IPQC', cls: 'ipqc', title: 'In Proses QC – Part & jenis NG terbanyak', src: qc('index.html', 'card-part,card-foto,card-jenis'), detik: DETIK },
     { tag: 'PRODUKSI', cls: 'prod', title: 'Monitor produksi injeksi – Mesin lama & baru bergantian', src: PROD + '?view=tv&slide=auto&detik=' + Math.max(5, Math.round(DETIK_PROD / 2)), detik: DETIK_PROD, tvPanel: true },
     { tag: 'GUDANG', cls: 'gudang', title: 'Gudang material – Stok & scan terbaru', src: GUDANG, detik: DETIK_GUDANG },
+    { tag: 'OUTGOING', cls: 'outg', title: 'Outgoing QC – Ringkasan & NG per part', src: qc('outgoing.html', 'tiles,o-trend,o-part,o-check'), detik: DETIK },
     { tag: 'NG CUSTOMER', cls: 'cust', title: 'NG Customer – Tren mingguan & status kasus', src: qc('ng-customer.html', 'tren-mingguan,status-kasus,status-mingguan'), detik: DETIK },
     { tag: 'NG CUSTOMER', cls: 'cust', title: 'NG Customer – Jenis NG, model & part', src: qc('ng-customer.html', 'pareto-jenis,ng-per-model,top-part'), detik: DETIK },
     { tag: 'KEHADIRAN', cls: 'hadir', title: 'Kehadiran karyawan – Ringkasan, catatan & ranking', src: HADIR + '?kiosk=1&detik=' + DETIK_HADIR + '#ringkasan', detik: DETIK_HADIR, hadir: true },

@@ -187,6 +187,9 @@ table.over .bad{color:var(--bad);font-weight:600}
 .tv #c-model .mhalf h3{margin:0 0 4px;font-size:15px;font-weight:600;color:var(--muted)}
 .tv #c-model .mhalf .chart{flex:1;min-height:0}
 .tv #model-by{display:none}
+.tabs a{font-size:15px;font-weight:600;border-bottom:3px solid transparent;color:var(--muted);padding:8px 14px;text-decoration:none}
+.tabs a:hover{color:var(--fg)}.tabs a[aria-current]{color:var(--fg);border-bottom-color:var(--accent)}
+@media (max-width:700px){.tabs{gap:0}.tabs button,.tabs a{font-size:13px;padding:8px 7px;white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -203,6 +206,7 @@ table.over .bad{color:var(--bad);font-weight:600}
 
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="tab-dash" aria-selected="true">📊 Dashboard</button>
+    <a href="outgoing.html">📦 Outgoing</a>
     <button type="button" role="tab" id="tab-input" aria-selected="false">✏️ Input Data Harian</button>
   </div>
 
@@ -848,6 +852,7 @@ table.over .bad{color:var(--bad);font-weight:600}
   }
 
   render(); load(); setInterval(() => { if (!saving) load(); }, 5 * 60 * 1000);
+  if (location.hash === '#input') showTab('input');
   if (/[?&]tv=1/.test(location.search)) $('tv').click();
   // ---------- mode kiosk untuk halaman TV bergilir (tv.html) ----------
   (function () {
