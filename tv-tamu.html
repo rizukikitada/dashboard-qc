@@ -35,11 +35,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 .hero .teks h1{margin:1vh 0 1.6vh;font-size:min(11vh,6.2vw);line-height:1.02;font-weight:800}
 .hero .teks b{display:block;font-size:min(3.4vh,1.9vw)}
 .hero .teks span{display:block;margin-top:.8vh;font-size:min(2.6vh,1.5vw);color:#c9d6ea}
-.hero .mobil{position:absolute;left:4vw;right:4vw;bottom:3.5vh;display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vw}
-.hero figure{margin:0;display:flex;align-items:center;gap:1.2vw;background:#fff;color:#14213d;border-radius:1.4vh;padding:1vh 1.4vw;box-shadow:0 1vh 3vh #0007}
-.hero figure img{height:15vh;width:55%;object-fit:contain;mix-blend-mode:multiply}
-.hero figcaption b{display:block;font-size:min(3vh,1.7vw)}
-.hero figcaption span{font-size:min(2.1vh,1.2vw);color:#4a5775}
+.hero .part{position:absolute;left:4vw;right:4vw;bottom:3.5vh;display:grid;grid-template-columns:repeat(5,1fr);gap:1.2vw}
+.hero figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:.8vh;background:#fff;color:#14213d;border-radius:1.4vh;padding:1.4vh 1vw 1vh;box-shadow:0 1vh 3vh #0007}
+.hero figure img{height:11.5vh;width:100%;object-fit:contain}
+.hero figcaption{font-weight:700;font-size:min(2.4vh,1.5vw)}
 @media (max-aspect-ratio:8/5){.hero .bg{object-fit:contain;object-position:50% 62%}.hero .teks{top:5vh}}
 .ctl{display:flex;gap:8px}
 .ctl button{height:40px;min-width:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:700 16px system-ui,"Segoe UI",sans-serif;cursor:pointer;white-space:nowrap}
@@ -69,10 +68,12 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 <div class="hero" id="hero">
   <img class="bg" src="compro/selamat-datang.webp" alt="Ilustrasi jok mobil baris 1 sampai baris 3">
   <div class="teks"><small>WELCOME</small><h1>Selamat<br>Datang</h1><b>PT Kitada Manufacturing Indonesia</b><span>Automotive Plastic Injection Parts</span></div>
-  <div class="mobil">
-    <figure><img src="compro/mobil-destinator.webp" alt=""><figcaption><b>Destinator</b><span>5J45 · 3 baris jok</span></figcaption></figure>
-    <figure><img src="compro/mobil-xpander.webp" alt=""><figcaption><b>Xpander</b><span>4L45 · 3 baris jok</span></figcaption></figure>
-    <figure><img src="compro/mobil-xforce.webp" alt=""><figcaption><b>Xforce</b><span>5H45 · 2 baris jok</span></figcaption></figure>
+  <div class="part">
+    <figure><img src="compro/part-belt-guide.webp" alt=""><figcaption>Belt Guide</figcaption></figure>
+    <figure><img src="compro/part-back-table.webp" alt=""><figcaption>Back Table</figcaption></figure>
+    <figure><img src="compro/part-cover-anchor.webp" alt=""><figcaption>Cover Anchor</figcaption></figure>
+    <figure><img src="compro/part-hinge-cover.webp" alt=""><figcaption>Hinge Cover</figcaption></figure>
+    <figure><img src="compro/part-ar-cover.webp" alt=""><figcaption>AR Cover</figcaption></figure>
   </div>
 </div>
 <script>
