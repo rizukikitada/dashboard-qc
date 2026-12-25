@@ -188,8 +188,9 @@ table.over .bad{color:var(--bad);font-weight:600}
 .tv #c-model .mhalf .chart{flex:1;min-height:0}
 .tv #model-by{display:none}
 .tabs a{font-size:15px;font-weight:600;border-bottom:3px solid transparent;color:var(--muted);padding:8px 14px;text-decoration:none}
+.tabs{overflow-x:auto;scrollbar-width:none}.tabs button,.tabs a{white-space:nowrap;flex:none}
 .tabs a:hover{color:var(--fg)}.tabs a[aria-current]{color:var(--fg);border-bottom-color:var(--accent)}
-@media (max-width:700px){.tabs{gap:0}.tabs button,.tabs a{font-size:13px;padding:8px 7px;white-space:nowrap}}
+@media (max-width:700px){.tabs{gap:0}.tabs button,.tabs a{font-size:12px;padding:8px 4px;letter-spacing:-.01em}}
 </style>
 </head>
 <body>
@@ -207,7 +208,8 @@ table.over .bad{color:var(--bad);font-weight:600}
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="tab-dash" aria-selected="true">📊 Dashboard</button>
     <a href="outgoing.html">📦 Outgoing</a>
-    <button type="button" role="tab" id="tab-input" aria-selected="false">✏️ Input Data Harian</button>
+    <button type="button" role="tab" id="tab-input" aria-selected="false">✏️ Input IPQC</button>
+    <a href="outgoing.html#input">📝 Input OQC</a>
   </div>
 
   <div id="view-input" hidden>

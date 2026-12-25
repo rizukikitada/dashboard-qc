@@ -188,11 +188,29 @@ table.over .bad{color:var(--bad);font-weight:600}
 .tv #c-model .mhalf .chart{flex:1;min-height:0}
 .tv #model-by{display:none}
 .tabs a{font-size:15px;font-weight:600;border-bottom:3px solid transparent;color:var(--muted);padding:8px 14px;text-decoration:none}
+.tabs{overflow-x:auto;scrollbar-width:none}.tabs button,.tabs a{white-space:nowrap;flex:none}
 .tabs a:hover{color:var(--fg)}.tabs a[aria-current]{color:var(--fg);border-bottom-color:var(--accent)}
-@media (max-width:700px){.tabs{gap:0}.tabs button,.tabs a{font-size:13px;padding:8px 7px;white-space:nowrap}}
+@media (max-width:700px){.tabs{gap:0}.tabs button,.tabs a{font-size:12px;padding:8px 4px;letter-spacing:-.01em}}
 
 .tv .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (min-width:901px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#view-dash{display:flex;flex-direction:column;gap:14px}#view-dash[hidden]{display:none}
+.oqc{max-width:900px}
+#cetak{display:none}
+@media print{
+  @page{size:A4 landscape;margin:12mm}
+  html,body{background:#fff!important}
+  .wrap{display:none!important}
+  #cetak{display:block;color:#000;font:12px var(--sans)}
+  #cetak .kop{display:flex;align-items:center;gap:12px;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px}
+  #cetak .kop img{width:52px;height:52px}#cetak .kop h1{font:700 18px var(--sans);margin:2px 0 0}
+  #cetak .dok{margin-left:auto;text-align:right;line-height:1.6}
+  #cetak table{width:100%;border-collapse:collapse}#cetak th,#cetak td{border:1px solid #000;padding:5px 7px;text-align:left}
+  #cetak th{font-weight:700}#cetak .n{text-align:right;font-variant-numeric:tabular-nums}#cetak tr{break-inside:avoid}
+  #cetak tfoot{display:table-row-group}#cetak tfoot td{font-weight:700}
+  #cetak .ttd{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;break-inside:avoid}
+  #cetak .ttd div{width:150px;border:1px solid #000;text-align:center;padding:4px;height:86px}
+}
 .cek{border-left:4px solid var(--warn);background:var(--panel);border-radius:6px;padding:10px 12px;font-size:13px}
 .kiosk .cek{display:none}
 @media (max-width:700px){.grid{display:grid;grid-template-columns:minmax(0,1fr);overflow:visible}}
@@ -211,9 +229,48 @@ table.over .bad{color:var(--bad);font-weight:600}
   </header>
   <nav class="tabs">
     <a href="index.html">📊 Dashboard</a>
-    <a href="outgoing.html" aria-current="page">📦 Outgoing</a>
-    <a href="index.html#input">✏️ Input Data Harian</a>
+    <a href="#dash" id="tab-dash" aria-current="page">📦 Outgoing</a>
+    <a href="index.html#input">✏️ Input IPQC</a>
+    <a href="#input" id="tab-input">📝 Input OQC</a>
   </nav>
+  <div id="view-input" class="oqc" hidden>
+    <section class="fcard" aria-labelledby="h-oqc">
+      <h2 id="h-oqc">Input OQC (Outgoing)</h2>
+      <div class="frow">
+        <label class="fld">Tanggal<input type="date" id="i-tgl"></label>
+        <label class="fld">Model<select id="i-model"></select></label>
+        <label class="fld" style="grid-column:span 2">Part number &amp; part name<select id="i-part"></select></label>
+      </div>
+      <div class="frow">
+        <label class="fld">Qty OK (pcs)<input type="number" id="i-ok" min="0" step="1" inputmode="numeric" placeholder="0"></label>
+        <label class="fld">NG Repair (pcs)<input type="number" id="i-rep" min="0" step="1" inputmode="numeric" placeholder="0"></label>
+        <label class="fld">NG Scrap (pcs)<input type="number" id="i-scr" min="0" step="1" inputmode="numeric" placeholder="0"></label>
+      </div>
+      <div class="frow">
+        <div class="fld">Total Check (otomatis)<div class="auto" id="i-check">—</div></div>
+        <div class="fld">NG ratio (otomatis)<div class="auto" id="i-ratio">—</div></div>
+      </div>
+      <div class="warn" id="i-dup" hidden></div>
+      <div class="frow">
+        <label class="fld">PIN pribadi Anda<input type="password" id="i-pin" autocomplete="off" placeholder="PIN dari admin utama"></label>
+        <div class="fld">&nbsp;<button type="button" class="submit" id="i-save" disabled>Simpan data OQC</button></div>
+      </div>
+      <p class="status" id="i-status" role="status" aria-live="polite"></p>
+      <h2 style="font-size:15px;margin-top:6px">Input OQC terakhir</h2>
+      <div class="tablewrap" id="i-recent"></div>
+    </section>
+    <section class="fcard" aria-labelledby="h-cetak" style="margin-top:14px">
+      <h2 id="h-cetak">Cetak laporan harian</h2>
+      <p class="note" style="display:block">Semua part pada tanggal yang dipilih dicetak di satu laporan dengan satu nomor dokumen.</p>
+      <div class="frow">
+        <label class="fld">Tanggal laporan<select id="p-tgl"></select></label>
+        <label class="fld">No. dokumen<input type="text" id="p-no" maxlength="40" autocomplete="off"></label>
+        <div class="fld">&nbsp;<button type="button" class="btn" id="p-cetak" style="height:42px">🖨️ Cetak / simpan PDF</button></div>
+      </div>
+      <p class="status" id="p-info"></p>
+    </section>
+  </div>
+  <div id="view-dash">
   <div class="bar">
     <label>Periode<select id="f-bulan"></select></label>
     <label>Model<select id="f-model"></select></label>
@@ -235,10 +292,12 @@ table.over .bad{color:var(--bad);font-weight:600}
     <section class="card" id="o-table"><h2>Rekap per part</h2><p class="sub">Urut dari NG terbanyak.</p><div class="tablewrap" id="c-table"></div></section>
   </div>
   <div class="cek" id="cek" hidden></div>
+  </div>
 </div>
+<div id="cetak"></div>
 <script>
 (function () {
-  const SHEET = '146gS0n_Yj9DZmjGtKnIi0ZqcJhNh6X5EcaKh9opIFEc', GID = '700100200', GSET = '1242265012';
+  const SHEET = '146gS0n_Yj9DZmjGtKnIi0ZqcJhNh6X5EcaKh9opIFEc', GID = '700100200', GSET = '1242265012', GPART = '1464389896';
   const url = (g, r) => 'https://docs.google.com/spreadsheets/d/' + SHEET + '/gviz/tq?tqx=out:csv&headers=0&gid=' + g + '&range=' + r + '&_=' + Date.now();
   const MODELS = ['5J45 2ND', '5H45', '4L45W'];
   const color = (m) => (m.startsWith('5J45') ? 'var(--m-5J45)' : m.startsWith('5H45') ? 'var(--m-5H45)' : m.startsWith('4L45') ? 'var(--m-4L45)' : 'var(--neutral)');
@@ -251,14 +310,17 @@ table.over .bad{color:var(--bad);font-weight:600}
   async function csv(g, r) { const x = await fetch(url(g, r), { cache: 'no-store' }); if (!x.ok) throw new Error('HTTP ' + x.status); const t = await x.text(); if (/^\s*</.test(t)) throw new Error('Google Sheets tidak bisa dibaca'); return d3.csvParseRows(t); }
   async function load() {
     try {
-      const [a, b] = await Promise.all([csv(GID, 'A2:H'), csv(GSET, 'B2:B2')]);
-      S.rows = a.map((r) => ({ t: date(r[0]), code: String(r[1] || '').trim(), name: String(r[2] || '').trim(), model: String(r[3] || '').trim(), check: num(r[4]), ok: num(r[5]), rep: num(r[6]), scr: num(r[7]) })).filter((r) => r.t != null && (r.code || r.name) && (r.check || r.ok || r.rep || r.scr));
+      const [a, b, api, mp] = await Promise.all([csv(GID, 'A2:M'), csv(GSET, 'B2:B2'), csv(GSET, 'B3:B3'), csv(GPART, 'A2:C')]);
+      const au = String((api[0] || [])[0] || '').trim(); S.api = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(au) ? au : '';
+      S.master = mp.map((r) => ({ code: String(r[0] || '').trim(), name: String(r[1] || '').trim(), model: String(r[2] || '').trim() })).filter((r) => r.code);
+      S.rows = a.map((r) => ({ t: date(r[0]), code: String(r[1] || '').trim(), name: String(r[2] || '').trim(), model: String(r[3] || '').trim(), check: num(r[4]), ok: num(r[5]), rep: num(r[6]), scr: num(r[7]), by: String(r[11] || '').trim() })).filter((r) => r.t != null && (r.code || r.name) && (r.check || r.ok || r.rep || r.scr));
       S.rows.forEach((r) => { r.code = r.code || r.name; r.name = r.name || r.code; });
       if (b[0] && b[0][0]) { const v = num(b[0][0]); S.target = (/%/.test(b[0][0]) || v > 1 ? v / 100 : v) || 0.02; }
       if (S.bulan === null) S.bulan = S.rows.length ? mk(d3.max(S.rows, (r) => r.t)) : '';
       $('updated').textContent = 'Data Google Sheets · update terakhir ' + d3.timeFormat('%d %b %Y %H:%M')(new Date()) + ' · refresh otomatis tiap 5 menit';
     } catch (e) { console.error(e); $('updated').textContent = 'Gagal memuat data: ' + e.message; }
-    render();
+    render(); initForm();
+    if (S.api && !S.oqcOn) { try { const j = await (await fetch(S.api)).json(); S.oqcOn = j.oqc === true; } catch (e) { S.oqcOn = null; } validate(); }
   }
   const sum = (v) => { const o = { check: d3.sum(v, (r) => r.check), ok: d3.sum(v, (r) => r.ok), rep: d3.sum(v, (r) => r.rep), scr: d3.sum(v, (r) => r.scr) }; o.ng = o.rep + o.scr; o.r = o.check ? o.ng / o.check : 0; return o; };
   const fill = (el, opts, cur, all) => { el.replaceChildren(new Option(all, ''), ...opts.map(([v, l]) => new Option(l, v))); el.value = opts.some(([v]) => v === cur) ? cur : ''; return el.value; };
@@ -329,6 +391,99 @@ table.over .bad{color:var(--bad);font-weight:600}
   $('f-model').onchange = (e) => { S.model = e.target.value; S.part = ''; render(); };
   $('f-part').onchange = (e) => { S.part = e.target.value; render(); };
   $('reset').onclick = () => { S.model = S.part = ''; S.bulan = S.rows && S.rows.length ? mk(d3.max(S.rows, (r) => r.t)) : ''; render(); };
+  // ---------- form input OQC ----------
+  let saving = false, lastMsg = '', ready = false;
+  const val = (id) => { const n = Math.floor(Number($(id).value)); return n > 0 ? n : 0; };
+  const partList = () => {
+    const used = new Map(); (S.rows || []).forEach((r) => used.set(r.code, { code: r.code, name: r.name, model: r.model, oqc: true }));
+    return [...used.values(), ...(S.master || []).filter((p) => !used.has(p.code))];
+  };
+  function fillParts() {
+    const cur = $('i-part').value, m = $('i-model').value, list = partList().filter((p) => !m || p.model === m), sel = $('i-part');
+    sel.replaceChildren(new Option('(pilih part)', ''));
+    [['Part OQC', list.filter((p) => p.oqc)], ['Part lain (Master Part)', list.filter((p) => !p.oqc)]].forEach(([l, ps]) => {
+      if (!ps.length) return; const g = document.createElement('optgroup'); g.label = l;
+      ps.sort((a, b) => d3.ascending(a.name, b.name)).forEach((p) => g.appendChild(new Option(p.name + ' (' + p.code + ')', p.code))); sel.appendChild(g);
+    });
+    sel.value = list.some((p) => p.code === cur) ? cur : '';
+  }
+  function initForm() {
+    if (!S.rows) { $('i-status').textContent = 'Data belum bisa dimuat dari Google Sheets.'; return; }
+    const m = $('i-model').value, ms = [...new Set(partList().map((p) => p.model).filter(Boolean))].sort((a, b) => MODELS.indexOf(a) - MODELS.indexOf(b));
+    fill($('i-model'), ms.map((x) => [x, x]), m, 'Semua model'); fillParts();
+    if (!ready) { ready = true; $('i-tgl').value = d3.timeFormat('%Y-%m-%d')(new Date()); try { $('i-pin').value = localStorage.getItem('qc-pin') || ''; } catch (e) {} }
+    const t = document.createElement('table'); t.className = 'recent'; const hd = t.createTHead().insertRow();
+    ['Tanggal', 'Part', 'Check', 'OK', 'Repair', 'Scrap', 'NG %'].forEach((x, i) => { const th = document.createElement('th'); th.textContent = x; if (i > 1) th.style.textAlign = 'right'; hd.appendChild(th); });
+    const tb = t.createTBody();
+    S.rows.slice(-8).reverse().forEach((r) => { const tr = tb.insertRow(); tr.insertCell().textContent = d3.utcFormat('%d/%m/%Y')(r.t); tr.insertCell().textContent = r.name; [...[r.check, r.ok, r.rep, r.scr].map(fmt), r.check ? pct((r.rep + r.scr) / r.check) : '—'].forEach((x) => { const c = tr.insertCell(); c.className = 'num'; c.textContent = x; }); });
+    $('i-recent').replaceChildren(t); initCetak(); validate();
+  }
+  function validate() {
+    const ok = val('i-ok'), ng = val('i-rep') + val('i-scr'), tot = ok + ng, r = tot ? ng / tot : 0;
+    $('i-check').textContent = tot ? fmt(tot) + ' pcs' : '—';
+    $('i-ratio').textContent = tot ? pct(r) + (r > S.target ? '  ▲ di atas target' : '  ✔ OK') : '—'; $('i-ratio').className = 'auto' + (tot ? (r > S.target ? ' bad' : ' ok') : '');
+    const t = date($('i-tgl').value), dup = (S.rows || []).filter((x) => x.t === t && x.code === $('i-part').value);
+    $('i-dup').hidden = !dup.length; $('i-dup').textContent = dup.length ? 'Part ini sudah diinput pada tanggal yang sama (Total Check ' + fmt(d3.sum(dup, (x) => x.check)) + ' pcs). Kalau disimpan lagi, datanya akan bertambah.' : '';
+    const why = !S.api ? 'form belum tersambung ke Google Sheets.' : S.oqcOn === false ? 'penyimpanan OQC belum diaktifkan di Apps Script.' : S.oqcOn == null ? 'mengecek sambungan ke Google… (muat ulang halaman kalau lama)' : t == null ? 'isi tanggal.' : !$('i-part').value ? 'pilih part.' : !tot ? 'isi Qty OK atau NG.' : !$('i-pin').value.trim() ? 'isi PIN pribadi Anda.' : '';
+    $('i-save').disabled = !!why || saving;
+    if (!saving && !lastMsg) { $('i-status').className = 'status'; $('i-status').textContent = why ? 'Belum bisa disimpan: ' + why : 'Siap disimpan.'; }
+    return !why;
+  }
+  ['i-tgl', 'i-part', 'i-ok', 'i-rep', 'i-scr', 'i-pin'].forEach((id) => $(id).addEventListener('input', () => { lastMsg = ''; validate(); }));
+  $('i-model').onchange = () => { fillParts(); validate(); };
+  $('i-save').onclick = async () => {
+    if (saving || !validate()) return;
+    const p = partList().find((x) => x.code === $('i-part').value), pin = $('i-pin').value.trim();
+    // nama field sengaja beda dari form IPQC supaya tidak pernah masuk ke sheet IPQC
+    const body = { form: 'oqc', pin, tanggal: $('i-tgl').value, code: p.code, oqcOk: val('i-ok'), repair: val('i-rep'), scrap: val('i-scr') };
+    saving = true; $('i-save').disabled = true; $('i-status').className = 'status'; $('i-status').textContent = 'Menyimpan…';
+    try {
+      const r = await fetch(S.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }), j = await r.json();
+      if (!j.ok) throw new Error(j.error || 'Gagal menyimpan');
+      try { localStorage.setItem('qc-pin', pin); } catch (e) {}
+      lastMsg = '✔ Tersimpan oleh ' + j.nama + ': ' + p.name + ', OK ' + fmt(body.oqcOk) + ', Repair ' + fmt(body.repair) + ', Scrap ' + fmt(body.scrap) + '.';
+      $('i-status').className = 'status ok'; $('i-status').textContent = lastMsg;
+      ['i-ok', 'i-rep', 'i-scr', 'i-part'].forEach((id) => { $(id).value = ''; }); saving = false; await load();
+    } catch (e) {
+      saving = false; const m = String(e.message || e); lastMsg = '✖ ' + (m === 'Failed to fetch' ? 'Tidak bisa terhubung ke Google. Cek tabel di bawah sebelum mencoba lagi.' : m);
+      $('i-status').className = 'status bad'; $('i-status').textContent = lastMsg; validate();
+    }
+  };
+  // ---------- cetak: 1 tanggal = 1 laporan = 1 nomor dokumen ----------
+  const iso = (t) => new Date(t).toISOString().slice(0, 10), tglId = (t) => new Date(t).toLocaleDateString('id-ID', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  function initCetak(keep = true) {
+    const sel = $('p-tgl'), old = sel.value, ds = [...new Set(S.rows.map((r) => iso(r.t)))].sort().reverse();
+    if (keep) { sel.replaceChildren(...ds.map((d) => new Option(tglId(new Date(d)), d))); if (ds.includes(old)) sel.value = old; }
+    if (!keep || sel.value !== old) $('p-no').value = sel.value ? 'OQC-' + sel.value.replace(/-/g, '') : '';
+    const v = S.rows.filter((r) => iso(r.t) === sel.value), a = sum(v);
+    $('p-info').textContent = v.length ? v.length + ' baris · Total Check ' + fmt(a.check) + ' · NG ' + fmt(a.ng) + ' · NG ratio ' + pct(a.r) : 'Belum ada data.';
+    $('p-cetak').disabled = !v.length;
+  }
+  $('p-tgl').onchange = () => initCetak(false);
+  $('p-cetak').onclick = () => {
+    const v = S.rows.filter((r) => iso(r.t) === $('p-tgl').value), a = sum(v), no = $('p-no').value.trim();
+    if (!v.length) return;
+    if (!no) { $('p-info').textContent = 'Isi nomor dokumen dulu.'; return; }
+    const mk1 = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+    const kop = mk1('div', 'kop'), img = mk1('img'), jd = mk1('div'), dok = mk1('div', 'dok'); img.src = 'logo.png'; img.alt = '';
+    jd.append(mk1('div', '', 'PT KITADA MANUFACTURING INDONESIA'), mk1('h1', '', 'Laporan Harian Outgoing QC (OQC)'));
+    dok.append(mk1('div', '', 'No. Dokumen: ' + no), mk1('div', '', 'Tanggal: ' + tglId(v[0].t)), mk1('div', '', 'Target NG: ≤ ' + pct(S.target))); kop.append(img, jd, dok);
+    const t = mk1('table'), hr = t.createTHead().insertRow();
+    ['No', 'Part Code', 'Part Name', 'Model', 'Total Check', 'OK', 'NG Repair', 'NG Scrap', 'Total NG', 'NG %'].forEach((x, i) => hr.append(mk1('th', i > 3 ? 'n' : '', x)));
+    const row = (tr, pre, o) => { pre.forEach((x) => tr.append(mk1('td', '', x))); [o.check, o.ok, o.rep, o.scr, o.rep + o.scr].forEach((x) => tr.append(mk1('td', 'n', fmt(x)))); tr.append(mk1('td', 'n', o.check ? pct((o.rep + o.scr) / o.check) : '—')); };
+    const tb = t.createTBody(); v.forEach((r, i) => row(tb.insertRow(), [i + 1, r.code, r.name, r.model], r));
+    row(t.createTFoot().insertRow(), ['', 'TOTAL', '', ''], a);
+    const by = [...new Set(v.map((r) => r.by).filter(Boolean))].join(', '), ttd = mk1('div', 'ttd'); ['Dibuat', 'Diperiksa', 'Disetujui'].forEach((x) => ttd.append(mk1('div', '', x)));
+    $('cetak').replaceChildren(kop, t, mk1('p', '', by ? 'Diinput oleh: ' + by : ''), ttd);
+    const judul = document.title; document.title = no; const go = () => { window.print(); document.title = judul; };
+    if (img.complete) go(); else img.onload = img.onerror = go;
+  };
+  function showTab() {
+    const inp = location.hash === '#input'; $('view-input').hidden = !inp; $('view-dash').hidden = inp;
+    $(inp ? 'tab-input' : 'tab-dash').setAttribute('aria-current', 'page'); $(inp ? 'tab-dash' : 'tab-input').removeAttribute('aria-current');
+    if (!inp) render();
+  }
+  window.addEventListener('hashchange', showTab); showTab();
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 150); });
   const q = new URLSearchParams(location.search);
   if (q.get('tv') === '1') $('wrap').classList.add('tv');
@@ -337,7 +492,7 @@ table.over .bad{color:var(--bad);font-weight:600}
     document.querySelectorAll('.grid > section').forEach((c) => { const on = show.includes(c.id); c.classList.toggle('k-hide', !on); if (on) n++; });
     document.querySelector('.grid').style.setProperty('--kn', Math.max(1, n)); document.querySelector('.tiles').classList.toggle('k-hide', !show.includes('tiles'));
   }
-  load(); setInterval(load, 5 * 60 * 1000);
+  load(); setInterval(() => { if (!saving) load(); }, 5 * 60 * 1000);
 })();
 </script>
 </body>
