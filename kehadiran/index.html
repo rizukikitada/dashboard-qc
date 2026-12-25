@@ -378,8 +378,30 @@ table.rk{width:100%;border-collapse:collapse}
 .isub{display:flex;gap:0;margin-bottom:10px;border:1px solid var(--line);border-radius:8px;overflow:hidden;width:max-content}
 .isub button{border:0;border-radius:0;min-height:36px;padding:0 16px;background:transparent;color:var(--mute);font-weight:600}
 .isub button[aria-pressed=true]{background:#f6c344;color:#111}
-#vInp.mode-data .ihead,#vInp.mode-data #iRule,#vInp.mode-data .itbl-wrap,#vInp.mode-data #iFil,#vInp.mode-data #iIngat{display:none!important}
+#vInp.mode-lain .ihead,#vInp.mode-lain #iRule,#vInp.mode-lain .itbl-wrap,#vInp.mode-lain #iFil,#vInp.mode-lain #iIngat{display:none!important}
 #vInp:not(.mode-data) #iData{display:none!important}
+#vInp:not(.mode-kar) #iKar{display:none!important}
+.hkb{display:inline-block;padding:2px 9px;border-radius:999px;font-size:calc(var(--fs)*.78);font-weight:700;white-space:nowrap}
+.hkb.red{background:#ff4b3e2e;color:#ff7a70}.hkb.yel{background:#f6c3442e;color:#f6c344}.hkb.grn{background:#2fc6a02e;color:#2fc6a0}.hkb.gry{background:#ffffff14;color:var(--mute)}
+#hkBody td{vertical-align:middle}#hkBody small{display:block;color:var(--mute);font-size:calc(var(--fs)*.75)}
+#hkBody tr.keluar{opacity:.5}
+.hkdlg{width:min(860px,96vw);max-height:94vh;border:1px solid var(--line);border-radius:14px;background:var(--panel,#1b1d21);color:var(--ink);padding:0}
+.hkdlg::backdrop{background:#000a}
+.hkdlg form{display:grid;gap:14px;padding:20px 22px;font-size:16px}
+.hkdlg h3{margin:0;font-size:20px}
+.hkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 14px}
+.hkgrid label,.hkfoto label{display:grid;gap:3px;font-size:13px;color:var(--mute)}
+.hkdlg input,.hkdlg select,.hkdlg textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 10px}
+.hkdlg textarea{min-height:60px;padding:8px 10px}
+.hkdlg fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 14px 14px;margin:0}
+.hkdlg legend{padding:0 6px;font-weight:700;color:#f6c344}
+.hkfoto{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.hkfoto .pv{width:130px;height:130px;border-radius:12px;overflow:hidden;background:#ffffff10;display:grid;place-items:center;font-size:36px;color:var(--mute);flex:none}
+.hkfoto .pv img,.hkfoto video{width:100%;height:100%;object-fit:cover}
+.hkfoto .btns{display:flex;flex-wrap:wrap;gap:8px}
+.hkcepat{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.hkcepat button{min-height:30px;padding:0 10px;font-size:13px}
+.hkact{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.hkerr{color:#ff7a70;min-height:1em}
 .dhead{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}
 .dhead label{display:grid;gap:2px;font-size:12px;color:var(--mute)}
 .dhead input,.dhead select{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;min-height:34px;padding:0 6px}
@@ -431,7 +453,7 @@ table.rk{width:100%;border-collapse:collapse}
 .kblk td.l{text-align:left}
 .kblk tr.kmin td{background:#f1d4d4}
 .kblk tr.ktot td{font-weight:700;background:#e8e8e8}
-.kblk .kttd{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:14px;text-align:center;font-size:11px}
+.kblk .kttd{display:grid;grid-template-columns:repeat(3,170px);justify-content:end;gap:16px;margin-top:14px;text-align:center;font-size:11px}
 .kblk .kttd div{height:70px;display:flex;flex-direction:column;justify-content:space-between}
 @media print{
   @page{size:A4 portrait;margin:10mm}
@@ -526,7 +548,7 @@ html.kiosk .ctl,html.kiosk .acts,html.kiosk .prog,html.kiosk .pager{display:none
 
 <main class="view inp" id="vInp" hidden>
   <section class="box">
-    <div class="isub" role="group" aria-label="Bagian area HRD"><button type="button" data-m="harian" aria-pressed="true">✏️ Input harian</button><button type="button" data-m="data" aria-pressed="false">📄 Data tersimpan</button></div>
+    <div class="isub" role="group" aria-label="Bagian area HRD"><button type="button" data-m="harian" aria-pressed="true">✏️ Input harian</button><button type="button" data-m="data" aria-pressed="false">📄 Data tersimpan</button><button type="button" data-m="kar" aria-pressed="false">👥 Data karyawan</button></div>
     <div class="ihead">
       <h3>Input absen harian</h3>
       <label>Tanggal <span class="iday"><button type="button" data-d="-1" title="Hari sebelumnya">◀</button><input type="date" id="iTgl"><button type="button" data-d="1" title="Hari berikutnya">▶</button><button type="button" data-d="k">Kemarin</button><button type="button" data-d="h">Hari ini</button></span></label>
@@ -551,6 +573,54 @@ html.kiosk .ctl,html.kiosk .acts,html.kiosk .prog,html.kiosk .pager{display:none
       </div>
       <div class="dwrap"><table class="itbl"><thead><tr><th>Tanggal</th><th>Nama</th><th>Status</th><th>Masuk</th><th>Pulang</th><th>Telat</th><th>Jam kerja</th><th>Lembur</th><th>Catatan</th><th></th></tr></thead><tbody id="dBody"></tbody></table></div>
     </div>
+    <div id="iKar">
+      <div class="dhead">
+        <h3 style="margin:0 auto 0 0">Data karyawan</h3>
+        <label>Cari <input type="search" id="hkCari" placeholder="Nama / jabatan…"></label>
+        <button type="button" class="pri" id="hkTambah">➕ Tambah karyawan</button>
+      </div>
+      <div class="iingat" id="hkIngat" hidden></div>
+      <div class="ifil" id="hkFil" role="group" aria-label="Tampilkan karyawan"></div>
+      <div class="dwrap"><table class="itbl"><thead><tr><th>Nama</th><th>Tgl masuk</th><th>Kontrak</th><th>Tgl lahir</th><th>No. HP</th><th>Kontak darurat</th><th></th></tr></thead><tbody id="hkBody"></tbody></table></div>
+    </div>
+    <dialog class="hkdlg" id="hkDlg"><form method="dialog" id="hkForm">
+      <h3 id="hkJudul">Data karyawan</h3>
+      <div class="hkfoto">
+        <div class="pv" id="hkPv">👤</div>
+        <div style="display:grid;gap:8px">
+          <div class="btns">
+            <button type="button" id="hkKam">📷 Foto pakai kamera</button>
+            <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:0 12px;min-height:40px;color:var(--ink);font-size:15px">🖼 Pilih foto<input type="file" id="hkFile" accept="image/*" capture="user" hidden></label>
+            <button type="button" id="hkJepret" hidden>📸 Jepret</button>
+            <button type="button" id="hkFotoDel">Hapus foto</button>
+          </div>
+          <small style="color:var(--mute)">Di HP, "Pilih foto" bisa langsung buka kamera. Foto otomatis dipotong kotak dan dikecilkan.</small>
+        </div>
+      </div>
+      <fieldset><legend>Identitas</legend><div class="hkgrid">
+        <label>Nama lengkap *<input id="hk_nama" required maxlength="80"></label>
+        <label>Nama panggilan<input id="hk_panggilan" maxlength="40"></label>
+        <label>Bagian<select id="hk_bagian"></select></label>
+        <label>Jabatan<input id="hk_jabatan" maxlength="80"></label>
+        <label>Status<select id="hk_aktif"><option value="1">Aktif</option><option value="0">Keluar</option></select></label>
+        <label>Tanggal lahir<input type="date" id="hk_lahir"></label>
+        <label>No. HP<input type="tel" id="hk_hp" maxlength="30"></label>
+      </div></fieldset>
+      <fieldset><legend>Kerja &amp; kontrak</legend><div class="hkgrid">
+        <label>Tanggal masuk<input type="date" id="hk_masuk"></label>
+        <label>Kontrak mulai<input type="date" id="hk_kmulai"></label>
+        <label>Kontrak berakhir<input type="date" id="hk_kakhir"><span class="hkcepat"><button type="button" data-bln="3">+3 bln</button><button type="button" data-bln="6">+6 bln</button><button type="button" data-bln="12">+1 thn</button></span></label>
+      </div></fieldset>
+      <fieldset><legend>Kontak darurat</legend><div class="hkgrid">
+        <label>Nama<input id="hk_dnama" maxlength="80"></label>
+        <label>Hubungan<input id="hk_dhub" maxlength="40" list="hkHub" placeholder="Istri / Ibu / Ayah…"></label>
+        <label>No. HP darurat<input type="tel" id="hk_dhp" maxlength="30"></label>
+      </div><datalist id="hkHub"><option>Istri</option><option>Suami</option><option>Ayah</option><option>Ibu</option><option>Kakak</option><option>Adik</option><option>Saudara</option></datalist></fieldset>
+      <label style="display:grid;gap:3px;font-size:13px;color:var(--mute)">Catatan<textarea id="hk_catatan" maxlength="300"></textarea></label>
+      <small id="hkInfo" style="color:var(--mute)"></small>
+      <div class="hkerr" id="hkErr"></div>
+      <div class="hkact"><button type="button" id="hkDel" style="color:#ff7a70">🗑 Hapus dari daftar</button><span style="display:flex;gap:10px"><button type="button" id="hkBatal">Batal</button><button type="submit" class="pri" id="hkSimpan">Simpan</button></span></div>
+    </form></dialog>
   </section>
 </main>
 
@@ -644,7 +714,7 @@ const koma = n=>String(n).replace('.',',');
 
 const key = n=>String(n).trim().toUpperCase().replace(/[^A-Z0-9]+/g,'_').replace(/^_+|_+$/g,'');
 let KAR={}, db=null, assets=null, kLive=false, kState='wait', editK=null, pendingFoto=null, delArm=false;
-const fotoOf = p=>{const o=KAR[key(p.nama)]; return o&&o.fotoId?'/_blob/'+o.fotoId:PHOTOS[p.nama]};
+const fotoOf = p=>{const o=KAR[key(p.nama)]; return o&&o.foto?o.foto:o&&o.fotoId?'/_blob/'+o.fotoId:PHOTOS[p.nama]};
 function applyKar(){
   if(!DATA) return;
   for(const p of DATA.people){
@@ -998,15 +1068,15 @@ async function startSheet(){
   SHEET=url; $('hrdBtn').hidden=false;
   try{ sessionStorage.removeItem(AUTH_KEY); }catch(e){}
   const go=()=>sheetLoad().catch(e=>toast('Data absen dari Google Sheet tidak bisa dibaca: '+(e?.message||e)));
-  await go();
+  await go(); karLoad();
   setInterval(()=>{ if(!document.querySelector('#iBody tr.dirty')) go(); },120000);
 }
 function renderAuth(){
   const locked=!!SHEET&&!AUTH, form=`<form class="ilogin"><input type="password" id="iPin" inputmode="numeric" autocomplete="off" placeholder="PIN HRD / Admin" aria-label="PIN HRD atau Admin" maxlength="12"><button class="pri">Masuk</button></form>`;
   $('iGate').hidden=!locked; $('iGateSlot').innerHTML=locked?form:'';
-  document.querySelectorAll('#vInp .ihead > :not(h3), #vInp .rule, #vInp .itbl-wrap, #vInp .isub, #iData, #iFil').forEach(e=>e.hidden=locked);
+  document.querySelectorAll('#vInp .ihead > :not(h3), #vInp .rule, #vInp .itbl-wrap, #vInp .isub, #iData, #iFil, #iKar').forEach(e=>e.hidden=locked);
   if(locked) $('iIngat').hidden=true;
-  if(locked) $('vInp').classList.remove('mode-data');
+  if(locked){ $('vInp').classList.remove('mode-data','mode-kar','mode-lain'); HK=null; }
   $('iAuth').innerHTML=SHEET&&AUTH?`<span class="isum">Masuk sebagai <b>${esc(AUTH.role)}${AUTH.nama&&AUTH.nama!==AUTH.role?' · '+esc(AUTH.nama):''}</b></span> <button type="button" id="iOut">Keluar</button>`:'';
   if(!$('hrdBtn').hidden&&curView()!=='input') $('hrdBtn').textContent=AUTH?'🔓 Area HRD':'🔒 Area HRD';
   if(locked) setTimeout(()=>$('iPin')?.focus(),0);
@@ -1028,9 +1098,9 @@ const canEdit=()=>SHEET?!!AUTH:!!db;
 const PCACHE={}, LOADED={}; let RANK=null, rankBusy=null;
 async function makeVirtual(P){
   const base=PERIODS.filter(x=>!x.virtual).pop(), b=base?await getPer(base.id):{people:[]};
-  const people=b.people.map(p=>({nama:p.nama,grup:p._g??p.grup,dept:p._d??p.dept,mulai:p.mulai,days:{},virt:true}));
+  const people=b.people.filter(p=>KAR[key(p.nama)]?.aktif!==false).map(p=>({nama:p.nama,grup:p._g??p.grup,dept:p._d??p.dept,mulai:p.mulai,days:{},virt:true}));
   const names=new Set(people.map(p=>p.nama));
-  for(const k in KAR){ const o=KAR[k], n=String(o.nama||'').trim().toUpperCase(); if(o.baru&&n&&!names.has(n)){ names.add(n); people.push({nama:n,grup:GROUPS.includes(o.bagian)?o.bagian:'Operator',dept:o.jabatan||'',mulai:null,days:{},virt:true}); } }
+  for(const k in KAR){ const o=KAR[k], n=String(o.nama||'').trim().toUpperCase(); if(o.baru&&o.aktif!==false&&n&&!names.has(n)){ names.add(n); people.push({nama:n,grup:GROUPS.includes(o.bagian)?o.bagian:'Operator',dept:o.jabatan||'',mulai:null,days:{},virt:true}); } }
   return {mulai:P.mulai,selesai:P.selesai,label:P.dlabel,virtual:true,people};
 }
 const getPer=id=>PCACHE[id]||(PCACHE[id]=(()=>{const P=PERIODS.find(x=>x.id===id); return P&&P.virtual?makeVirtual(P):fetch(`data/${id}.json`).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});})()
@@ -1268,15 +1338,146 @@ $('iSave').addEventListener('click',async()=>{
   toast(fail?`Tersimpan ${ok}, gagal: ${fail?.message||fail}.`+(SHEET?'':' Menyimpan butuh akses Contributor atau Editor.'):`${ok} absen tersimpan untuk ${t}.`);
 });
 
+// ---- data karyawan (Google Sheet tab Karyawan) ----
+var HK=null, hkEdit=null, hkFoto, hkStream=null, hkF='semua';
+async function karLoad(){
+  try{
+    const j=await fetch(SHEET+'?kar=1',{cache:'no-store'}).then(r=>r.json());
+    if(j&&j.ok&&Array.isArray(j.kar)) karMerge(j.kar);
+  }catch(e){}
+}
+function karMerge(list){
+  const base=new Set(); for(const id in LOADED) if(!LOADED[id].virtual) for(const p of LOADED[id].people) base.add(key(p.nama));
+  for(const o of list){ const k=key(o.nama); KAR[k]={...(KAR[k]||{}),nama:o.nama,panggilan:o.panggilan||'',bagian:o.bagian||'',jabatan:o.jabatan||'',foto:o.foto||'',aktif:o.aktif!==false,baru:!base.has(k)}; }
+  for(const P of PERIODS) if(P.virtual) delete PCACHE[P.id];
+  applyKar(); if(DATA) try{ renderAll(); }catch(e){}
+}
+const tglP=t=>{ if(!t) return ''; const d=parse(t); return `${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}`; };
+const hariKe=t=>Math.round((parse(t)-parse(TODAY))/864e5);
+function lama(t){ const a=parse(t), b=parse(TODAY); let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth(); if(b.getDate()<a.getDate()) m--; if(m<0) return '';
+  const y=Math.floor(m/12); m%=12; return [y?y+' thn':'',m?m+' bln':'',(!y&&!m)?'< 1 bln':''].filter(Boolean).join(' '); }
+async function hkRoster(){
+  const P=PERIODS.filter(x=>!x.virtual).pop(); const d=P?await getPer(P.id):{people:[]};
+  const m=new Map();
+  for(const p of d.people) m.set(key(p.nama),{nama:p.nama,grup:p._g??p.grup,dept:p._d??p.dept,mulai:p.mulai});
+  for(const o of HK||[]){ const k=key(o.nama), x=m.get(k)||{nama:o.nama}; x.o=o; if(o.bagian) x.grup=o.bagian; if(o.jabatan) x.dept=o.jabatan; m.set(k,x); }
+  return [...m.values()].map(x=>({...x,grup:GROUPS.includes(x.grup)?x.grup:'Operator',o:x.o||null}));
+}
+async function bukaKar(){
+  if(!canEdit()) return;
+  $('hkBody').innerHTML='<tr><td colspan="7">Memuat data karyawan…</td></tr>';
+  try{
+    const j=await sheetPost({action:'kar_list',pin:AUTH.pin});
+    if(!j||!j.ok){ if(j&&j.err==='pin'){ AUTH=null; renderAuth(); } throw new Error(PIN_ERR[j&&j.err]||'ditolak'); }
+    HK=j.kar; karMerge(HK);
+  }catch(e){ $('hkBody').innerHTML=`<tr><td colspan="7">Gagal memuat: ${esc(e?.message||e)}. Kalau baru dipasang, minta Admin memperbarui script Google Sheet.</td></tr>`; return; }
+  renderKarHR();
+}
+const HKF=[['semua','Semua'],['k30','⏰ Kontrak habis ≤ 30 hari'],['habis','⛔ Kontrak sudah habis'],['ultah','🎂 Ulang tahun bulan ini'],['nofoto','📷 Belum ada foto'],['kurang','✍️ Data belum lengkap'],['keluar','Sudah keluar']];
+function hkCocok(x,f){
+  const o=x.o||{}, aktif=o.aktif!==false;
+  if(f==='keluar') return !aktif;
+  if(!aktif) return false;
+  if(f==='semua') return true;
+  if(f==='k30') return !!o.kakhir&&hariKe(o.kakhir)>=0&&hariKe(o.kakhir)<=30;
+  if(f==='habis') return !!o.kakhir&&hariKe(o.kakhir)<0;
+  if(f==='ultah') return !!o.lahir&&parse(o.lahir).getMonth()===parse(TODAY).getMonth();
+  if(f==='nofoto') return !fotoOf(x);
+  if(f==='kurang') return !o.masuk||!o.kakhir||!o.lahir||!o.dhp;
+  return true;
+}
+async function renderKarHR(){
+  const all=await hkRoster(), q=$('hkCari').value.trim().toLowerCase();
+  const cari=all.filter(x=>!q||x.nama.toLowerCase().includes(q)||(x.dept||'').toLowerCase().includes(q)||(x.o?.panggilan||'').toLowerCase().includes(q)).filter(inGrp);
+  $('hkFil').innerHTML=HKF.map(([k,l])=>{ const n=cari.filter(x=>hkCocok(x,k)).length; return `<button type="button" data-hkf="${k}" aria-pressed="${k===hkF}" class="${n||k===hkF?'':'zero'}">${l}<i>${n}</i></button>`; }).join('');
+  const k30=all.filter(x=>hkCocok(x,'k30')), hb=all.filter(x=>hkCocok(x,'habis'));
+  $('hkIngat').hidden=!(k30.length||hb.length);
+  $('hkIngat').innerHTML=(hb.length?`<b style="color:#ff7a70">⛔ ${hb.length} kontrak sudah habis</b> `:'')+(k30.length?`<b>⏰ ${k30.length} kontrak habis dalam 30 hari:</b> `+k30.slice(0,6).map(x=>`${esc(title(x.nama))} (${hariKe(x.o.kakhir)} hari)`).join(', '):'');
+  const L=cari.filter(x=>hkCocok(x,hkF)).sort((a,b)=>hkF.startsWith('k')||hkF==='habis'?(a.o?.kakhir||'9').localeCompare(b.o?.kakhir||'9'):GROUPS.indexOf(a.grup)-GROUPS.indexOf(b.grup)||a.nama.localeCompare(b.nama));
+  $('hkBody').innerHTML=L.map(x=>{ const o=x.o||{}, p={nama:x.nama,grup:x.grup};
+    let kon='<span class="hkb gry">belum diisi</span>';
+    if(o.kakhir){ const h=hariKe(o.kakhir); kon=`${o.kmulai?tglP(o.kmulai)+' – ':''}${tglP(o.kakhir)}<br><span class="hkb ${h<0?'red':h<=30?'red':h<=60?'yel':'grn'}">${h<0?`habis ${-h} hari lalu`:h===0?'habis hari ini':`sisa ${h} hari`}</span>`; }
+    const ul=o.lahir&&parse(o.lahir).getMonth()===parse(TODAY).getMonth();
+    const umur=o.lahir?Math.floor(lama(o.lahir).split(' ')[0]):'';
+    return `<tr class="${o.aktif===false?'keluar':''}"><td class="nm"><span class="av">${av(p)}</span><span><b>${esc(title(x.nama))}${o.panggilan?` <small style="display:inline">(${esc(o.panggilan)})</small>`:''}</b><small>${esc(x.grup)}${x.dept?' · '+esc(x.dept):''}${o.aktif===false?' · KELUAR':''}</small></span></td>
+      <td>${o.masuk?`${tglP(o.masuk)}<small>${lama(o.masuk)}</small>`:'<span class="hkb gry">—</span>'}</td>
+      <td>${kon}</td>
+      <td>${o.lahir?`${ul?'🎂 ':''}${tglP(o.lahir)}<small>${umur?umur+' tahun':''}</small>`:'<span class="hkb gry">—</span>'}</td>
+      <td>${esc(o.hp||'')}</td>
+      <td>${o.dnama||o.dhp?`${esc(o.dnama||'')}${o.dhub?` <small style="display:inline">(${esc(o.dhub)})</small>`:''}<small>${esc(o.dhp||'')}</small>`:'<span class="hkb gry">—</span>'}</td>
+      <td><button type="button" data-hk="${esc(x.nama)}">✏️ Edit</button></td></tr>`; }).join('')||'<tr><td colspan="7">Tidak ada karyawan untuk pilihan ini.</td></tr>';
+}
+$('hkFil').addEventListener('click',e=>{ const b=e.target.closest('button[data-hkf]'); if(b){ hkF=b.dataset.hkf; renderKarHR(); } });
+$('hkCari').addEventListener('input',()=>renderKarHR());
+$('hk_bagian').innerHTML=GROUPS.map(g=>`<option>${g}</option>`).join('');
+const HKFLD=['nama','panggilan','bagian','jabatan','lahir','hp','masuk','kmulai','kakhir','dnama','dhub','dhp','catatan'];
+function hkPv(){ const f=hkFoto!==undefined?hkFoto:(hkEdit&&fotoOf({nama:hkEdit})); $('hkPv').innerHTML=f?`<img src="${f}" alt="">`:'👤'; }
+async function hkBuka(nama){
+  hkEdit=nama||null; hkFoto=undefined; hkStop();
+  const all=await hkRoster(), x=nama?all.find(y=>y.nama===nama):null, o=x?.o||{};
+  const v={nama:x?.nama||'',panggilan:o.panggilan||'',bagian:x?.grup||'Operator',jabatan:x?.dept||'',lahir:o.lahir||'',hp:o.hp||'',masuk:o.masuk||(x?.mulai&&/^\d{4}-\d\d-\d\d$/.test(x.mulai)?x.mulai:''),kmulai:o.kmulai||'',kakhir:o.kakhir||'',dnama:o.dnama||'',dhub:o.dhub||'',dhp:o.dhp||'',catatan:o.catatan||''};
+  HKFLD.forEach(f=>$('hk_'+f).value=v[f]);
+  $('hk_aktif').value=o.aktif===false?'0':'1';
+  $('hkJudul').textContent=nama?'Edit data karyawan':'Tambah karyawan baru';
+  $('hkInfo').textContent=o.diubah?`Terakhir diubah ${o.diubah} oleh ${o.oleh||'-'}`:'';
+  $('hkDel').hidden=!x?.o; $('hkErr').textContent=''; hkPv();
+  $('hkDlg').showModal(); $('hk_nama').focus();
+}
+$('hkTambah').addEventListener('click',()=>hkBuka(null));
+$('hkBody').addEventListener('click',e=>{ const b=e.target.closest('button[data-hk]'); if(b) hkBuka(b.dataset.hk); });
+$('hkBatal').addEventListener('click',()=>{ hkStop(); $('hkDlg').close(); });
+$('hkDlg').addEventListener('close',hkStop);
+document.querySelector('#hkDlg .hkcepat').addEventListener('click',e=>{ const b=e.target.closest('button[data-bln]'); if(!b) return;
+  const st=$('hk_kmulai').value||$('hk_masuk').value||TODAY; if(!$('hk_kmulai').value) $('hk_kmulai').value=st;
+  const d=parse(st); d.setMonth(d.getMonth()+(+b.dataset.bln)); d.setDate(d.getDate()-1);
+  $('hk_kakhir').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; });
+function hkKecil(src){ return new Promise((ok,no)=>{ const im=new Image(); im.onload=()=>{ const s=Math.min(im.width,im.height), c=document.createElement('canvas'); c.width=c.height=260;
+  c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2*0.6,s,s,0,0,260,260);
+  let q=.85, u=c.toDataURL('image/jpeg',q); while(u.length>45000&&q>.3){ q-=.1; u=c.toDataURL('image/jpeg',q); } ok(u); }; im.onerror=()=>no(new Error('foto tidak bisa dibaca')); im.src=src; }); }
+$('hkFile').addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; hkStop();
+  const url=URL.createObjectURL(f); try{ hkFoto=await hkKecil(url); hkPv(); }catch(err){ $('hkErr').textContent=err.message; } URL.revokeObjectURL(url); });
+function hkStop(){ if(hkStream){ hkStream.getTracks().forEach(t=>t.stop()); hkStream=null; } $('hkJepret').hidden=true; $('hkKam').hidden=false; }
+$('hkKam').addEventListener('click',async()=>{
+  try{ hkStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:720}},audio:false}); }
+  catch(e){ $('hkErr').textContent='Kamera tidak bisa dibuka (izinkan akses kamera di browser), atau pakai tombol "Pilih foto".'; return; }
+  $('hkPv').innerHTML='<video autoplay playsinline muted></video>'; const v=$('hkPv').querySelector('video'); v.srcObject=hkStream;
+  $('hkJepret').hidden=false; $('hkKam').hidden=true; $('hkErr').textContent='';
+});
+$('hkJepret').addEventListener('click',async()=>{ const v=$('hkPv').querySelector('video'); if(!v||!v.videoWidth) return;
+  const c=document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight; const g=c.getContext('2d'); g.translate(c.width,0); g.scale(-1,1); g.drawImage(v,0,0);
+  hkStop(); hkFoto=await hkKecil(c.toDataURL('image/jpeg',.92)); hkPv(); });
+$('hkFotoDel').addEventListener('click',()=>{ hkStop(); hkFoto=''; hkPv(); });
+async function hkKirim(body,pesan){
+  $('hkSimpan').disabled=$('hkDel').disabled=true; $('hkErr').textContent='';
+  try{
+    const j=await sheetPost({...body,pin:AUTH.pin});
+    if(!j||!j.ok){ if(j&&j.err==='pin'){ AUTH=null; renderAuth(); $('hkDlg').close(); }
+      throw new Error({dobel:'Nama ini sudah ada di daftar.',foto:'Foto terlalu besar atau formatnya tidak didukung.'}[j&&j.err]||PIN_ERR[j&&j.err]||'ditolak'); }
+    $('hkDlg').close(); toast(pesan); await bukaKar();
+  }catch(e){ $('hkErr').textContent='Gagal: '+(e?.message||e); }
+  finally{ $('hkSimpan').disabled=$('hkDel').disabled=false; }
+}
+$('hkForm').addEventListener('submit',e=>{ e.preventDefault(); if(!canEdit()) return;
+  const k={}; HKFLD.forEach(f=>k[f]=$('hk_'+f).value.trim()); k.nama=k.nama.toUpperCase(); k.aktif=$('hk_aktif').value==='1';
+  if(!k.nama){ $('hkErr').textContent='Nama wajib diisi.'; return; }
+  if(k.kmulai&&k.kakhir&&k.kakhir<k.kmulai){ $('hkErr').textContent='Kontrak berakhir tidak boleh sebelum kontrak mulai.'; return; }
+  if(hkFoto!==undefined) k.foto=hkFoto;
+  else if(!(HK||[]).some(o=>o.nama===hkEdit)){ const f=hkEdit&&fotoOf({nama:hkEdit}); if(f&&/^data:image\//.test(f)&&f.length<49000) k.foto=f; }
+  hkKirim({action:'kar_save',asal:hkEdit||k.nama,kar:k},`Data ${title(k.nama)} tersimpan.`); });
+$('hkDel').addEventListener('click',()=>{ if(!hkEdit||!confirm(`Hapus data ${title(hkEdit)} dari daftar karyawan di Google Sheet?\n\nKalau karyawan sudah keluar, lebih baik ubah Status ke "Keluar" supaya riwayatnya tetap ada.`)) return;
+  hkKirim({action:'kar_save',asal:hkEdit,hapus:true,kar:{nama:hkEdit}},`Data ${title(hkEdit)} dihapus.`); });
+
 // ---- daftar data tersimpan (Area HRD) ----
 function pOf(nama){
   for(const id of Object.keys(LOADED).sort().reverse()){ const p=LOADED[id].people.find(x=>x.nama===nama); if(p) return p; }
   const o=KAR[key(nama)]; return {nama,grup:o&&GROUPS.includes(o.bagian)?o.bagian:'Operator',dept:o&&o.jabatan||''};
 }
 function setMode(m){
-  $('vInp').classList.toggle('mode-data',m==='data');
+  $('vInp').classList.toggle('mode-data',m==='data'); $('vInp').classList.toggle('mode-kar',m==='kar'); $('vInp').classList.toggle('mode-lain',m!=='harian');
   document.querySelectorAll('#vInp .isub button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
   if(m==='data') renderData();
+  if(m==='kar') bukaKar();
+  if(m==='harian'&&canEdit()&&!document.querySelector('#iBody tr.dirty')) renderInput();
 }
 document.querySelector('#vInp .isub').addEventListener('click',e=>{ const b=e.target.closest('button[data-m]'); if(b) setMode(b.dataset.m); });
 function renderData(){
