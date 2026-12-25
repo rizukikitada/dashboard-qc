@@ -1149,22 +1149,22 @@ $('iSave').addEventListener('click',async()=>{
 // ---- salin ringkasan absen untuk chat (format WhatsApp) ----
 function teksChat(t,ps){
   const d=parse(t), L={H:'Masuk',I:'Izin',SKD:'Sakit (SKD)',A:'Alpa',OFF:'Off day',IP:'Cuti'};
-  const cnt={H:0,I:0,SKD:0,A:0,OFF:0,IP:0,'':0}, absen=[], telat=[], kosong=[];
+  const cnt={H:0,I:0,SKD:0,A:0,OFF:0,IP:0,'':0}, hadir={}, absen=[], kosong=[]; let nTelat=0;
   for(const p of ps){
-    const r=recFromDay(p,t), st=r.st||'';
+    const r=recFromDay(p,t), st=r.st||'', nm=title(p.nama);
     cnt[st in cnt?st:'']++;
-    const nm=title(p.nama)+(p.grup?` (${p.grup})`:'');
-    if(!st){ kosong.push(nm); continue; }
-    if(st!=='H'){ if(st!=='OFF') absen.push(`• ${nm} – ${L[st]}${r.n?' – '+r.n:''}`); continue; }
-    const c=hitung(r,tipeOf(p));
-    if(c.tl) telat.push(`• ${nm} – ${r.masuk} (telat ${hhmm(c.tl)})`);
+    if(!st){ kosong.push(`• ${nm} (${p.grup})`); continue; }
+    if(st!=='H'){ absen.push(`• ${nm} (${p.grup}) – ${L[st]}${r.n?' – '+r.n:''}`); continue; }
+    const c=hitung(r,tipeOf(p)); if(c.tl) nTelat++;
+    (hadir[p.grup]||(hadir[p.grup]=[])).push({m:toMin(r.masuk)??9999,s:`• ${nm} – ${r.masuk||'--:--'}${c.tl?` ⚠️ telat ${hhmm(c.tl)}`:''}${r.n?' – '+r.n:''}`});
   }
   const g=grp==='Semua'?'':grp, HARI_P=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
   const out=[`*LAPORAN ABSEN PAGI – PT KITADA MANUFACTURING INDONESIA*`,`${HARI_P[d.getDay()]}, ${d.getDate()} ${BULAN_P[d.getMonth()]} ${d.getFullYear()}${g?' · '+g:''}`,``,
-    `Hadir: *${cnt.H}* dari ${ps.length} orang`,`Izin: ${cnt.I} · Sakit: ${cnt.SKD} · Alpa: ${cnt.A} · Cuti: ${cnt.IP} · Off: ${cnt.OFF}${cnt['']?` · Belum absen: ${cnt['']}`:''}`];
+    `Hadir: *${cnt.H}* dari ${ps.length} orang${nTelat?` (telat ${nTelat})`:''}`,`Izin: ${cnt.I} · Sakit: ${cnt.SKD} · Alpa: ${cnt.A} · Cuti: ${cnt.IP} · Off: ${cnt.OFF}${cnt['']?` · Belum absen: ${cnt['']}`:''}`];
+  for(const G of GROUPS){ const h=hadir[G]; if(!h) continue;
+    out.push('',`*${G} (${h.length})*`,...h.map(x=>x.s)); }
   if(absen.length) out.push('',`*Tidak masuk (${absen.length})*`,...absen);
-  if(telat.length) out.push('',`*Terlambat (${telat.length})*`,...telat);
-  if(kosong.length&&kosong.length<=15) out.push('',`*Belum absen (${kosong.length})*`,...kosong.map(n=>'• '+n));
+  if(kosong.length) out.push('',`*Belum absen (${kosong.length})*`,...kosong);
   out.push('',`_Dikirim dari Dashboard Kehadiran KMI_`);
   return out.join('\n');
 }
