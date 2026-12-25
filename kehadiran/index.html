@@ -389,6 +389,10 @@ table.rk{width:100%;border-collapse:collapse}
 #dBody button{min-height:30px;padding:0 10px}
 #vInp .itbl input.bad{border:2px solid #ff4b3e!important;background:#ff4b3e22!important;animation:blinkBtn 1s infinite}
 .dwarn{color:#ff7a70;font-weight:700}
+@keyframes blinkKuning{0%,100%{border-color:#f6c344;background:#f6c34433;box-shadow:0 0 0 3px #f6c34455}50%{border-color:#f6c34455;background:transparent;box-shadow:none}}
+#vInp .itbl input.waitp{border:2px solid #f6c344!important;animation:blinkKuning 1.2s infinite}
+@media (prefers-reduced-motion:reduce){#vInp .itbl input.waitp{animation:none;background:#f6c34433}}
+.dwait{color:#f6c344;font-weight:700}
 #dBody td.act{white-space:nowrap}#dBody td.act button+button{margin-left:6px}
 #dBody button.del{color:#ff7a70;border-color:#ff4b3e66}#dBody button.del:hover{background:#ff4b3e22}
 .hrd{border-color:#f6c344!important;color:#f6c344!important}
@@ -1148,6 +1152,7 @@ function calcRow(i){
   const tr=$('iBody').querySelector(`tr[data-i="${i}"]`); if(!tr) return;
   const r=readRow(i), row=iRows[i], c=r.st?hitung(r,tipeOf(row.p)):{};
   const on=r.st==='H'; if(canEdit()) tr.querySelectorAll('[data-f="masuk"],[data-f="pulang"],[data-f="shift"],[data-f="ist"],[data-f="potong"]').forEach(e=>{ if(r.st) e.disabled=!on; else e.disabled=false; });
+  tr.querySelector('[data-f="pulang"]').classList.toggle('waitp',on&&!!r.masuk&&!r.pulang);
   tr.querySelector('[data-c="tl"]').innerHTML=on&&c.tl?`<b style="color:#ff6b5f">${hhmm(c.tl)}</b>`:on&&r.masuk?'0:00':'';
   tr.querySelector('[data-c="jk"]').innerHTML=on&&c.jk?`<b>${koma(c.jk.toFixed(2))}</b> → ${koma(Math.round(c.jk*2)/2)}`:'';
   tr.querySelector('[data-c="lb"]').innerHTML=on&&r.pulang?(c.lb?`<b style="color:#f6c344">${koma(c.lb)} j</b>`:'0')+(c.pot?` <small>(−${koma(c.pot)})</small>`:''):'';
@@ -1241,7 +1246,7 @@ function renderData(){
   const tgl=t=>{const d=parse(t);return `${HARI_S[d.getDay()]}, ${d.getDate()} ${BULAN[d.getMonth()]}`;};
   $('dBody').innerHTML=rows.map(({t,nama,p,r,c})=>`<tr><td>${tgl(t)}</td>
     <td class="nm"><span class="av">${av(p)}</span><span><b>${esc(title(nama))}</b><small>${esc(p.grup)}</small></span></td>
-    <td><span class="dst ${r.st}">${L[r.st]||r.st}</span></td><td>${r.masuk?esc(r.masuk):(r.st==='H'?'<span class="dwarn">⚠ kosong</span>':'')}</td><td>${esc(r.pulang||'')}</td>
+    <td><span class="dst ${r.st}">${L[r.st]||r.st}</span></td><td>${r.masuk?esc(r.masuk):(r.st==='H'?'<span class="dwarn">⚠ kosong</span>':'')}</td><td>${r.pulang?esc(r.pulang):(r.st==='H'&&r.masuk?'<span class="dwait">⏳ belum</span>':'')}</td>
     <td class="calc">${c.tl?`<b style="color:#ff6b5f">${hhmm(c.tl)}</b>`:''}</td><td class="calc">${c.jk?koma(c.jk.toFixed(2)):''}</td>
     <td class="calc">${c.lb?`<b style="color:#f6c344">${koma(c.lb)} j</b>`:''}</td><td>${esc(r.n||'')}</td>
     <td class="act"><button type="button" data-t="${t}" data-n="${esc(nama)}">✏️ Edit</button><button type="button" class="del" data-del="1" data-t="${t}" data-n="${esc(nama)}">🗑 Hapus</button></td></tr>`).join('')||'<tr><td colspan="10">Belum ada data tersimpan untuk pilihan ini.</td></tr>';
