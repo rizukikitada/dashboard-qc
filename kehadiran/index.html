@@ -387,6 +387,8 @@ table.rk{width:100%;border-collapse:collapse}
 .dst{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#2fc6a033;color:#2fc6a0}
 .dst.I,.dst.IP{background:#5aa0ff33;color:#8ab8ff}.dst.SKD{background:#b07cff33;color:#c9a6ff}.dst.A{background:#ff4b3e33;color:#ff7a70}.dst.OFF{background:#ffffff1a;color:var(--mute)}
 #dBody button{min-height:30px;padding:0 10px}
+#dBody td.act{white-space:nowrap}#dBody td.act button+button{margin-left:6px}
+#dBody button.del{color:#ff7a70;border-color:#ff4b3e66}#dBody button.del:hover{background:#ff4b3e22}
 .hrd{border-color:#f6c344!important;color:#f6c344!important}
 .hrd[aria-pressed=true]{background:#f6c344!important;color:#111!important}
 .gate{display:grid;place-items:center;gap:12px;padding:8vh 0;text-align:center}
@@ -1232,14 +1234,30 @@ function renderData(){
     <td><span class="dst ${r.st}">${L[r.st]||r.st}</span></td><td>${esc(r.masuk||'')}</td><td>${esc(r.pulang||'')}</td>
     <td class="calc">${c.tl?`<b style="color:#ff6b5f">${hhmm(c.tl)}</b>`:''}</td><td class="calc">${c.jk?koma(c.jk.toFixed(2)):''}</td>
     <td class="calc">${c.lb?`<b style="color:#f6c344">${koma(c.lb)} j</b>`:''}</td><td>${esc(r.n||'')}</td>
-    <td><button type="button" data-t="${t}" data-n="${esc(nama)}">✏️ Edit</button></td></tr>`).join('')||'<tr><td colspan="10">Belum ada data tersimpan untuk pilihan ini.</td></tr>';
+    <td class="act"><button type="button" data-t="${t}" data-n="${esc(nama)}">✏️ Edit</button><button type="button" class="del" data-del="1" data-t="${t}" data-n="${esc(nama)}">🗑 Hapus</button></td></tr>`).join('')||'<tr><td colspan="10">Belum ada data tersimpan untuk pilihan ini.</td></tr>';
   const tl=rows.filter(x=>x.c.tl).length, lb=rows.reduce((s,x)=>s+(x.c.lb||0),0);
   $('dSum').innerHTML=rows.length?`<b class="ok">${rows.length}</b> data · telat ${tl} · lembur ${koma(lb)} jam`:'';
+}
+async function hapusData(b){
+  const t=b.dataset.t, nama=b.dataset.n, d=parse(t);
+  if(!canEdit()) return;
+  if(!confirm(`Hapus data absen ${title(nama)} tanggal ${d.getDate()} ${BULAN_P[d.getMonth()]} ${d.getFullYear()}?\n\nData ini juga terhapus dari Google Sheet dan tidak bisa dikembalikan.`)) return;
+  b.disabled=true;
+  try{
+    if(SHEET){
+      const j=await sheetPost({action:'save',pin:AUTH.pin,rows:[{tanggal:t,nama,hapus:true}]});
+      if(!j||!j.ok){ if(j&&j.err==='pin'){ AUTH=null; renderAuth(); } throw new Error(PIN_ERR[j&&j.err]||'ditolak'); }
+    } else await db.doc('absen/'+absenId(t,nama)).delete();
+    if(HRIN[t]) delete HRIN[t][nama];
+    renderData(); toast(`Data ${title(nama)} tanggal ${d.getDate()} ${BULAN[d.getMonth()]} dihapus.`);
+    if(SHEET) sheetLoad().catch(()=>{});
+  }catch(err){ b.disabled=false; toast('Gagal menghapus: '+(err?.message||err)); }
 }
 ['dPer','dSt'].forEach(id=>$(id).addEventListener('change',renderData));
 $('dCari').addEventListener('input',renderData);
 $('dBody').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-t]'); if(!b) return;
+  if(b.dataset.del) return hapusData(b);
   if(document.querySelector('#iBody tr.dirty')&&!confirm('Ada perubahan yang belum disimpan di Input harian. Tetap buka data ini?')) return;
   $('iTgl').value=b.dataset.t; $('iCari').value=b.dataset.n.toLowerCase(); $('iOnly').checked=false;
   setMode('harian'); await renderInput();
