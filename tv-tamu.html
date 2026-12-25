@@ -55,7 +55,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 <script>
 (function () {
   // Setiap tampilan memuat halaman aslinya, jadi data tetap dari sumber masing-masing.
-  // Halaman khusus tamu. Parameter URL: ?detikutil=25 (utilisasi mesin) &utilhari=7 (0 = hari ini, -1 = kemarin, 7, 30) &detikcompro=5 (tiap slide company profile) &volume=35 (musik, 0-100) &detik=25 (lama tampilan QC) &detikprod=40 (slot produksi)
+  // Halaman khusus tamu. Parameter URL: ?detikutil=25 (utilisasi mesin) &utilhari=7 (0 = hari ini, -1 = kemarin, 7, 30) &utilstop=ya (waktu stop ikut dihitung) &detikcompro=5 (tiap slide company profile) &volume=35 (musik, 0-100) &detik=25 (lama tampilan QC) &detikprod=40 (slot produksi)
   const QC = 'https://rizukikitada.github.io/dashboard-qc/';
   const PROD = 'https://rizukikitada.github.io/layout-pabrik-kmi/dashboard.html';
   const q = new URLSearchParams(location.search);
@@ -66,6 +66,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
   const DETIK_UTIL = Math.max(5, Number(q.get('detikutil')) || 25);
   const UTIL = { '0': 'hari ini', '-1': 'kemarin', '7': '7 hari terakhir', '30': '30 hari terakhir' };
   const UTIL_HARI = UTIL[q.get('utilhari')] ? q.get('utilhari') : '7';
+  const UTIL_STOP = q.get('utilstop') === 'ya' ? 'ya' : 'tidak'; // 'tidak' = Running / waktu tersedia, waktu stop tidak dihitung
   const DETIK_COMPRO = Math.max(3, Number(q.get('detikcompro')) || 5);
   const compro = (no, judul) => ({ tag: 'COMPANY PROFILE', cls: 'compro', title: judul, img: 'compro/' + String(no).padStart(2, '0') + '.webp', detik: DETIK_COMPRO });
 
@@ -74,7 +75,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
     { tag: 'IPQC', cls: 'ipqc', title: 'In Proses QC – Ringkasan & tren harian', src: qc('index.html', 'tiles,card-trend,card-model,card-over'), detik: DETIK },
     { tag: 'IPQC', cls: 'ipqc', title: 'In Proses QC – Part & jenis NG terbanyak', src: qc('index.html', 'card-part,card-foto,card-jenis'), detik: DETIK },
     { tag: 'PRODUKSI', cls: 'prod', title: 'Monitor produksi injeksi – Mesin lama & baru bergantian', src: PROD + '?view=tv&slide=auto&detik=' + Math.max(5, Math.round(DETIK_PROD / 2)), detik: DETIK_PROD, tvPanel: true },
-    { tag: 'UTILISASI', cls: 'prod', title: 'Utilisasi mesin – ' + UTIL[UTIL_HARI], src: PROD + '?view=tv', detik: DETIK_UTIL, util: true },
+    { tag: 'UTILISASI', cls: 'prod', title: 'Utilisasi mesin' + (UTIL_STOP === 'tidak' ? ' (tanpa waktu stop)' : '') + ' – ' + UTIL[UTIL_HARI], src: PROD + '?view=tv', detik: DETIK_UTIL, util: true },
     { tag: 'OUTGOING', cls: 'outg', title: 'Outgoing QC – Ringkasan & NG per part', src: qc('outgoing.html', 'tiles,o-trend,o-part,o-check'), detik: DETIK },
     compro(15, 'Thank You'),
   ];
@@ -115,6 +116,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
     try {
       const d = f.contentDocument, s = d.createElement('style'), h = d.getElementById('uDays');
       s.textContent = UTIL_CSS; d.head.appendChild(s);
+      // pilihan ini hanya untuk bingkai ini, jangan tersimpan ke dashboard produksi di browser yang sama
+      const st = f.contentWindow.Storage.prototype, asli = st.setItem;
+      st.setItem = function (k, v) { if (k !== 'utilStop') asli.call(this, k, v); };
+      d.getElementById('uStop').value = UTIL_STOP;
       h.value = UTIL_HARI; d.getElementById('sh-util').click(); h.dispatchEvent(new Event('change'));
     } catch (e) { /* beda origin: biarkan */ }
   }
