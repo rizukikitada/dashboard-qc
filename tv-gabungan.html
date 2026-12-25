@@ -160,10 +160,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
     else if (e.key === 'm' || e.key === 'M') setMusik(audio.paused);
     else if (e.key === 'f' || e.key === 'F') { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); else document.exitFullscreen(); }
   }
-  // Musik latar (compro/musik.mp3, boleh ditimpa file lain). Opsional: mati sampai tombol Musik diklik.
+  // Musik latar (compro/musik-internal.mp3, boleh ditimpa file lain). Opsional: mati sampai tombol Musik diklik.
   const audio = new Audio(), mBtn = document.getElementById('musik');
   const vol = q.has('volume') ? Number(q.get('volume')) : 35;
-  audio.preload = 'none'; audio.src = 'compro/musik.mp3'; audio.loop = true;
+  audio.preload = 'none'; audio.src = 'compro/musik-internal.mp3'; audio.loop = true;
   audio.volume = Math.min(100, Math.max(0, isNaN(vol) ? 35 : vol)) / 100;
   function drawMusik() {
     mBtn.textContent = audio.paused ? '🔇 Musik' : '🔊 Musik';

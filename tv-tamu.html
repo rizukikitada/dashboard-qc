@@ -55,22 +55,26 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 <script>
 (function () {
   // Setiap tampilan memuat halaman aslinya, jadi data tetap dari sumber masing-masing.
-  // Halaman khusus tamu. Parameter URL: ?detikcompro=10 (tiap slide company profile) &volume=35 (musik, 0-100) &detik=20 (lama tampilan QC) &detikprod=40 (slot produksi)
+  // Halaman khusus tamu. Parameter URL: ?detikutil=25 (utilisasi mesin) &utilhari=7 (0 = hari ini, -1 = kemarin, 7, 30) &detikcompro=5 (tiap slide company profile) &volume=35 (musik, 0-100) &detik=25 (lama tampilan QC) &detikprod=40 (slot produksi)
   const QC = 'https://rizukikitada.github.io/dashboard-qc/';
   const PROD = 'https://rizukikitada.github.io/layout-pabrik-kmi/dashboard.html';
   const q = new URLSearchParams(location.search);
-  const DETIK = Math.max(5, Number(q.get('detik')) || 20);
+  const DETIK = Math.max(5, Number(q.get('detik')) || 25);
   const DETIK_PROD = Math.max(5, Number(q.get('detikprod')) || 40);
   const qc = (page, show) => QC + page + '?tv=1&kiosk=1&show=' + encodeURIComponent(show);
 
-  const DETIK_COMPRO = Math.max(3, Number(q.get('detikcompro')) || 10);
+  const DETIK_UTIL = Math.max(5, Number(q.get('detikutil')) || 25);
+  const UTIL = { '0': 'hari ini', '-1': 'kemarin', '7': '7 hari terakhir', '30': '30 hari terakhir' };
+  const UTIL_HARI = UTIL[q.get('utilhari')] ? q.get('utilhari') : '7';
+  const DETIK_COMPRO = Math.max(3, Number(q.get('detikcompro')) || 5);
   const compro = (no, judul) => ({ tag: 'COMPANY PROFILE', cls: 'compro', title: judul, img: 'compro/' + String(no).padStart(2, '0') + '.webp', detik: DETIK_COMPRO });
 
   const SLIDES = [
-    ...['PT Kitada Manufacturing Indonesia', 'Vision, Mission & Policy', 'Company Overview', 'Organization Chart', 'Main Product – 4L45', 'Main Product – 5H45', 'Main Product – 5J45', 'Factory Layout', 'Factory View', 'Production Facility', 'Production Facility – Machine List', 'Equipment Facility', 'Equipment Facility – List', 'Measuring Facility'].map((j, i) => compro(i + 1, j)),
+    ...['PT Kitada Manufacturing Indonesia', 'Vision, Mission & Policy', 'Company Overview', 'Main Product – 4L45', 'Main Product – 5H45', 'Main Product – 5J45', 'Factory Layout', 'Factory View', 'Production Facility', 'Production Facility – Machine List', 'Equipment Facility', 'Equipment Facility – List', 'Measuring Facility'].map((j, i) => compro(i < 3 ? i + 1 : i + 2, j)),
     { tag: 'IPQC', cls: 'ipqc', title: 'In Proses QC – Ringkasan & tren harian', src: qc('index.html', 'tiles,card-trend,card-model,card-over'), detik: DETIK },
     { tag: 'IPQC', cls: 'ipqc', title: 'In Proses QC – Part & jenis NG terbanyak', src: qc('index.html', 'card-part,card-foto,card-jenis'), detik: DETIK },
     { tag: 'PRODUKSI', cls: 'prod', title: 'Monitor produksi injeksi – Mesin lama & baru bergantian', src: PROD + '?view=tv&slide=auto&detik=' + Math.max(5, Math.round(DETIK_PROD / 2)), detik: DETIK_PROD, tvPanel: true },
+    { tag: 'UTILISASI', cls: 'prod', title: 'Utilisasi mesin – ' + UTIL[UTIL_HARI], src: PROD + '?view=tv', detik: DETIK_UTIL, util: true },
     { tag: 'OUTGOING', cls: 'outg', title: 'Outgoing QC – Ringkasan & NG per part', src: qc('outgoing.html', 'tiles,o-trend,o-part,o-check'), detik: DETIK },
     compro(15, 'Thank You'),
   ];
@@ -99,12 +103,29 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
     } catch (e) {}
   }
 
+  // Utilisasi: tab UTILISASI di dashboard produksi (rumus dan data aslinya) dibesarkan memenuhi bingkai.
+  const UTIL_CSS = 'html,body{overflow:hidden!important}' +
+    '#shp-util{position:fixed!important;inset:0!important;z-index:2147483000;background:#0b0f0e;margin:0!important;padding:1.6vh 1.6vw!important;display:flex!important;flex-direction:column;gap:1.2vh;overflow:hidden}' +
+    '#shp-util>h2,#shp-util>.row,#shp-util>.scroll,#uNote,#uTip,#uCh .otop,#uCh .uchip{display:none!important}' +
+    '#uTiles{margin:0!important;grid-template-columns:repeat(5,1fr)!important}#uLg,#uCh .ugh{margin:0!important}' +
+    '#uCh{flex:1;min-height:0;display:flex!important;flex-direction:column;gap:.8vh}' +
+    '#uCh .ogrid{flex:1 1 0;min-height:0;margin:0!important;grid-template-columns:repeat(8,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr));gap:.8vh .6vw!important}' +
+    '#uCh .ocard{min-height:0;padding:.6vh .4vw!important;overflow:hidden}#uCh .ocard svg{flex:1 1 0;min-height:0;width:auto}';
+  function fitUtil(f) {
+    try {
+      const d = f.contentDocument, s = d.createElement('style'), h = d.getElementById('uDays');
+      s.textContent = UTIL_CSS; d.head.appendChild(s);
+      h.value = UTIL_HARI; d.getElementById('sh-util').click(); h.dispatchEvent(new Event('change'));
+    } catch (e) { /* beda origin: biarkan */ }
+  }
+
   const stage = document.getElementById('stage');
   const frames = SLIDES.map((s) => {
     if (s.img) { const g = document.createElement('img'); g.src = s.img; g.alt = s.title; stage.appendChild(g); return g; }
     const f = document.createElement('iframe');
     f.title = s.title; f.src = s.src; f.inert = true; // tamu hanya melihat, isi tidak bisa diklik
     if (s.tvPanel) f.addEventListener('load', () => fitTv(f));
+    if (s.util) f.addEventListener('load', () => fitUtil(f));
     // tombol keyboard tetap jalan walau isi slide habis diklik (hanya halaman satu origin)
     f.addEventListener('load', () => { try { f.contentDocument.addEventListener('keydown', onKey); } catch (e) {} });
     stage.appendChild(f);
