@@ -923,7 +923,7 @@ function renderAuth(){
   const locked=!!SHEET&&!AUTH, form=`<form class="ilogin"><input type="password" id="iPin" inputmode="numeric" autocomplete="off" placeholder="PIN HRD / Admin" aria-label="PIN HRD atau Admin" maxlength="12"><button class="pri">Masuk</button></form>`;
   $('iGate').hidden=!locked; $('iGateSlot').innerHTML=locked?form:'';
   document.querySelectorAll('#vInp .ihead > :not(h3), #vInp .rule, #vInp .itbl-wrap').forEach(e=>e.hidden=locked);
-  $('iAuth').innerHTML=SHEET&&AUTH?`<span class="isum">Masuk sebagai <b>${esc(AUTH.role)}</b></span> <button type="button" id="iOut">Keluar</button>`:'';
+  $('iAuth').innerHTML=SHEET&&AUTH?`<span class="isum">Masuk sebagai <b>${esc(AUTH.role)}${AUTH.nama&&AUTH.nama!==AUTH.role?' · '+esc(AUTH.nama):''}</b></span> <button type="button" id="iOut">Keluar</button>`:'';
   if(!$('hrdBtn').hidden&&curView()!=='input') $('hrdBtn').textContent=AUTH?'🔓 Area HRD':'🔒 Area HRD';
   if(locked) setTimeout(()=>$('iPin')?.focus(),0);
 }
@@ -931,7 +931,7 @@ $('vInp').addEventListener('submit',async e=>{ if(!e.target.classList.contains('
   e.preventDefault(); const pin=$('iPin').value.trim(); if(!pin) return;
   const b=e.target.querySelector('button'); b.disabled=true;
   try{ const j=await sheetPost({action:'check',pin});
-    if(j&&j.ok&&/^(HRD|Admin)$/.test(j.role)){ AUTH={pin,role:j.role}; sessionStorage.setItem(AUTH_KEY,JSON.stringify(AUTH)); toast('Berhasil masuk sebagai '+j.role+'.'); renderInput(); }
+    if(j&&j.ok&&/^(HRD|Admin)$/.test(j.role)){ AUTH={pin,role:j.role,nama:typeof j.nama==='string'?j.nama.slice(0,40):''}; sessionStorage.setItem(AUTH_KEY,JSON.stringify(AUTH)); toast('Berhasil masuk sebagai '+j.role+(AUTH.nama?' ('+AUTH.nama+')':'')+'.'); renderInput(); }
     else{ toast(PIN_ERR[j&&j.err]||'Gagal masuk.'); b.disabled=false; }
   }catch(err){ toast('Tidak tersambung ke Google Sheet: '+(err?.message||err)); b.disabled=false; }
 });
