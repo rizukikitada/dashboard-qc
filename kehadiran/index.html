@@ -387,6 +387,8 @@ table.rk{width:100%;border-collapse:collapse}
 .dst{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#2fc6a033;color:#2fc6a0}
 .dst.I,.dst.IP{background:#5aa0ff33;color:#8ab8ff}.dst.SKD{background:#b07cff33;color:#c9a6ff}.dst.A{background:#ff4b3e33;color:#ff7a70}.dst.OFF{background:#ffffff1a;color:var(--mute)}
 #dBody button{min-height:30px;padding:0 10px}
+#vInp .itbl input.bad{border:2px solid #ff4b3e!important;background:#ff4b3e22!important;animation:blinkBtn 1s infinite}
+.dwarn{color:#ff7a70;font-weight:700}
 #dBody td.act{white-space:nowrap}#dBody td.act button+button{margin-left:6px}
 #dBody button.del{color:#ff7a70;border-color:#ff4b3e66}#dBody button.del:hover{background:#ff4b3e22}
 .hrd{border-color:#f6c344!important;color:#f6c344!important}
@@ -1157,7 +1159,7 @@ function updSum(){
   const filled=iRows.filter((x,i)=>$('iBody').querySelector(`tr[data-i="${i}"] [data-f="st"]`)?.value).length;
   $('iSum').innerHTML=iRows.length?`<b class="ok">${filled}</b> terisi · <b class="no">${iRows.length-filled}</b> belum`:($('iOnly').checked?'<b class="ok">Semua sudah diisi ✓</b>':'');
 }
-$('iBody').addEventListener('input',e=>{const tr=e.target.closest('tr[data-i]'); if(tr) calcRow(+tr.dataset.i);});
+$('iBody').addEventListener('input',e=>{const tr=e.target.closest('tr[data-i]'); if(e.target.value) e.target.classList.remove('bad'); if(tr) calcRow(+tr.dataset.i);});
 $('iOnly').addEventListener('change',()=>{ if(document.querySelector('#iBody tr.dirty')&&!confirm('Ada perubahan yang belum disimpan. Tetap ganti tampilan?')){ $('iOnly').checked=!$('iOnly').checked; return; } renderInput(); });
 $('iBody').addEventListener('change',e=>{const tr=e.target.closest('tr[data-i]'); if(tr) calcRow(+tr.dataset.i);});
 // Enter = pindah ke kolom berikutnya (Shift+Enter = mundur); kolom yang tidak dipakai dilewati
@@ -1180,7 +1182,14 @@ $('iCari').addEventListener('input',()=>{ if(!document.querySelector('#iBody tr.
 $('iSave').addEventListener('click',async()=>{
   const t=$('iTgl').value, rows=[...$('iBody').querySelectorAll('tr.dirty')]; if(!rows.length||!canEdit()) return;
   $('iSave').disabled=true; let ok=0, fail=null;
-  const items=rows.map(tr=>{const i=+tr.dataset.i; return {tr,i,r:readRow(i),p:iRows[i].p};});
+  let items=rows.map(tr=>{const i=+tr.dataset.i; return {tr,i,r:readRow(i),p:iRows[i].p};});
+  const kurang=items.filter(({r})=>r.st==='H'&&!r.masuk);
+  kurang.forEach(({tr})=>tr.querySelector('[data-f=masuk]').classList.add('bad'));
+  if(kurang.length){
+    items=items.filter(x=>!kurang.includes(x));
+    kurang[0].tr.querySelector('[data-f=masuk]').focus(); kurang[0].tr.scrollIntoView({block:'center'});
+    if(!items.length){ updSum(); toast(`Belum bisa disimpan: ${kurang.length} orang status Masuk tapi jam masuk belum diisi (kotak merah).`); return; }
+  }
   const mark=({tr,i,r})=>{ iRows[i].orig=r; iRows[i].had=!!(r.st||r.n); tr.classList.remove('dirty'); tr.classList.toggle('done',!!r.st); ok++; };
   if(SHEET){
     try{
@@ -1199,6 +1208,7 @@ $('iSave').addEventListener('click',async()=>{
     }
   }
   updSum();
+  if(kurang.length&&!fail){ toast(`${ok} tersimpan. ${kurang.length} belum: status Masuk tapi jam masuk kosong (kotak merah).`); return; }
   toast(fail?`Tersimpan ${ok}, gagal: ${fail?.message||fail}.`+(SHEET?'':' Menyimpan butuh akses Contributor atau Editor.'):`${ok} absen tersimpan untuk ${t}.`);
 });
 
@@ -1231,7 +1241,7 @@ function renderData(){
   const tgl=t=>{const d=parse(t);return `${HARI_S[d.getDay()]}, ${d.getDate()} ${BULAN[d.getMonth()]}`;};
   $('dBody').innerHTML=rows.map(({t,nama,p,r,c})=>`<tr><td>${tgl(t)}</td>
     <td class="nm"><span class="av">${av(p)}</span><span><b>${esc(title(nama))}</b><small>${esc(p.grup)}</small></span></td>
-    <td><span class="dst ${r.st}">${L[r.st]||r.st}</span></td><td>${esc(r.masuk||'')}</td><td>${esc(r.pulang||'')}</td>
+    <td><span class="dst ${r.st}">${L[r.st]||r.st}</span></td><td>${r.masuk?esc(r.masuk):(r.st==='H'?'<span class="dwarn">⚠ kosong</span>':'')}</td><td>${esc(r.pulang||'')}</td>
     <td class="calc">${c.tl?`<b style="color:#ff6b5f">${hhmm(c.tl)}</b>`:''}</td><td class="calc">${c.jk?koma(c.jk.toFixed(2)):''}</td>
     <td class="calc">${c.lb?`<b style="color:#f6c344">${koma(c.lb)} j</b>`:''}</td><td>${esc(r.n||'')}</td>
     <td class="act"><button type="button" data-t="${t}" data-n="${esc(nama)}">✏️ Edit</button><button type="button" class="del" data-del="1" data-t="${t}" data-n="${esc(nama)}">🗑 Hapus</button></td></tr>`).join('')||'<tr><td colspan="10">Belum ada data tersimpan untuk pilihan ini.</td></tr>';
