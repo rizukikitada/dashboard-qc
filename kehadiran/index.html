@@ -334,7 +334,14 @@ table.rk{width:100%;border-collapse:collapse}
 .itbl td.nm small{display:block;color:var(--mute);font-size:11px}
 .itbl input[type=time]{width:7.2em}.itbl input.cat{width:12em}
 .itbl tr:focus-within td{box-shadow:inset 0 1px 0 #f6c34466,inset 0 -1px 0 #f6c34466}
-.itbl tr.dirty td{background:color-mix(in srgb,#f6c344 16%,transparent)}
+.itbl tr.dirty td{background:color-mix(in srgb,#f6c344 16%,transparent);animation:blinkRow 1.1s ease-in-out infinite}
+.itbl tr.dirty td.nm{box-shadow:inset 5px 0 0 #f6c344}
+.itbl tr.dirty td.nm b::after{content:" ● belum disimpan";color:#f6c344;font-size:11px;font-weight:700;margin-left:6px;animation:blinkTxt 1.1s steps(2,start) infinite}
+@keyframes blinkRow{0%,100%{background:color-mix(in srgb,#f6c344 8%,transparent)}50%{background:color-mix(in srgb,#f6c344 30%,transparent)}}
+@keyframes blinkTxt{to{visibility:hidden}}
+#iSave.wait{animation:blinkBtn 1.1s ease-in-out infinite}
+@keyframes blinkBtn{0%,100%{box-shadow:0 0 0 0 #ff4b3e00;filter:none}50%{box-shadow:0 0 0 6px #ff4b3e88;filter:brightness(1.25)}}
+@media (prefers-reduced-motion:reduce){.itbl tr.dirty td,.itbl tr.dirty td.nm b::after,#iSave.wait{animation:none}}
 .itbl tr.saved td.nm b::after{content:" ✓";color:#2fc6a0}
 .itbl .calc{font-variant-numeric:tabular-nums;color:var(--mute)}
 .itbl .calc b{color:var(--ink)}
@@ -1090,7 +1097,7 @@ function calcRow(i){
 }
 function updSum(){
   const n=$('iBody').querySelectorAll('tr.dirty').length; $('iSave').disabled=!n||!canEdit();
-  $('iSave').textContent=n?`Simpan ${n} perubahan`:'Simpan';
+  $('iSave').textContent=n?`Simpan ${n} perubahan`:'Simpan'; $('iSave').classList.toggle('wait',!!n&&canEdit());
   const filled=iRows.filter((x,i)=>$('iBody').querySelector(`tr[data-i="${i}"] [data-f="st"]`)?.value).length;
   $('iSum').textContent=iRows.length?`${filled}/${iRows.length} terisi`:'';
 }
@@ -1107,6 +1114,7 @@ $('iBody').addEventListener('keydown',e=>{
   if(nx){ nx.focus(); if(nx.matches('input.cat')) nx.select(); nx.closest('tr')?.scrollIntoView({block:'nearest'}); }
   else if(!$('iSave').disabled) $('iSave').focus();
 });
+addEventListener('beforeunload',e=>{ if(document.querySelector('#iBody tr.dirty')){ e.preventDefault(); e.returnValue=''; } });
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&curView()==='input'){ e.preventDefault(); if(!$('iSave').disabled) $('iSave').click(); }
 });
