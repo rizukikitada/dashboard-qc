@@ -259,6 +259,17 @@ table.rk{width:100%;border-collapse:collapse}
 }
 @media(max-width:600px){.dk{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .big{font-size:52px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* halaman foto besar: Catatan kehadiran & Ranking */
+.ring .sbox{grid-column:1/-1}
+.sbox{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;min-height:0}
+.sbox h3{margin:0}
+.sdots{display:flex;gap:6px;align-items:center}
+.sdots button{width:12px;height:12px;border-radius:50%;border:0;padding:0;background:#3a4047;cursor:pointer}
+.sdots button[aria-pressed=true]{background:#f6c344;width:28px;border-radius:6px}
+.strip .pc{padding:8px 6px}
+.strip .pc .av,.strip .pc .av>img,.strip .pc .av>.ph{width:88px;height:88px;font-size:26px;border-width:3px}
+.strip .pc .val{font-size:1.2em}
+.strip .pc.bad .val{color:#ff6b5f}.strip.hadir .val{color:#2fc6a0}.strip.lembur .val{color:#f6c344}
+.strip .pc .rn{font-size:.95em}
 .pbox{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;min-height:0}
 .phead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
 .phead h3{margin:0}
@@ -280,8 +291,8 @@ table.rk{width:100%;border-collapse:collapse}
 .pc.r1{box-shadow:inset 0 0 0 3px #f6c344}
 #rkList.hadir .val{color:#2fc6a0} #rkList.lembur .val{color:#f6c344} #watch .val{color:#ff6b5f}
 @media (min-width:1200px) and (min-aspect-ratio:4/3){
-  /* Ringkasan ukuran sedang: tidak memenuhi layar */
-  .ring{grid-template-rows:auto minmax(0,52vh)!important;align-content:center;padding-inline:4vw!important}
+  /* Ringkasan: angka + grafik ukuran sedang, strip foto bergilir di bawah */
+  .ring{grid-template-rows:auto minmax(0,1fr) 37vh!important}
   .ring .hero .big{font-size:clamp(56px,9vh,150px)!important}
   .ring .hero p{font-size:clamp(13px,1.7vh,26px)!important}
   .ring .kpis{column-gap:1.4vw}
@@ -292,6 +303,12 @@ table.rk{width:100%;border-collapse:collapse}
   .tbox .trend div{font-size:clamp(10px,1.2vh,18px)!important}
   .gbox .row{font-size:clamp(14px,1.9vh,28px)!important}
   .gbox .bar2{height:1.8vh!important}
+  .sbox h3{font-size:clamp(16px,2.4vh,36px)!important}
+  .strip{grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-template-rows:minmax(0,1fr)!important}
+  .strip .pc{font-size:clamp(13px,1.9vh,30px);padding:.8vh .4vw}
+  .strip .pc .av,.strip .pc .av>img,.strip .pc .av>.ph{width:14vh;height:14vh;font-size:4.4vh}
+  .strip .pc .val{font-size:1.35em}
+  .strip .pc .why{display:none}
   .pbox h3{font-size:clamp(18px,3vh,46px)}
   .rule{font-size:clamp(12px,1.6vh,24px);margin:.3vh 0 1vh}
   .pager button{min-height:4vh;font-size:clamp(13px,1.6vh,24px);padding:0 1vw}
@@ -345,6 +362,10 @@ html.kiosk .ctl,html.kiosk .acts,html.kiosk .prog,html.kiosk .pager{display:none
   <div class="box gbox">
     <h3>Kehadiran per bagian</h3>
     <div id="grpBars"></div>
+  </div>
+  <div class="box sbox">
+    <div class="phead"><h3 id="stTitle">Catatan kehadiran</h3><div class="sdots" id="stDots" role="group" aria-label="Pilih isi foto"></div></div>
+    <ol class="pgrid strip" id="strip"></ol>
   </div>
 </main>
 
@@ -690,6 +711,7 @@ function showView(){
   const v=curView();
   $('mView').textContent={ringkasan:'Ringkasan',catatan:'Catatan kehadiran',kalender:'Kalender kehadiran',ranking:'Ranking',karyawan:'Data karyawan'}[v]; slideT=0;
   $('vRing').hidden=v!=='ringkasan'; $('vCat').hidden=v!=='catatan'; $('vKal').hidden=v!=='kalender'; $('vRank').hidden=v!=='ranking'; $('vKar').hidden=v!=='karyawan';
+  if(v==='ringkasan'){ stIdx=0; stT=0; renderStrip(); }
   paintBanner(); if(v==='ranking'){ renderRank(); loadRank(); } if(v==='catatan'&&DATA) renderWatch();
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
 }
@@ -724,6 +746,24 @@ function loadRank(){
   }).catch(err=>{rankBusy=null; $('rkNote').textContent='Data ranking tidak bisa dimuat ('+err.message+').';});
 }
 function rankGrp(m){ const o=KAR[key(m.nama)]; return o&&GROUPS.includes(o.bagian)?o.bagian:m.grup; }
+function rankItems(H){
+  if(!RANK) return [];
+  const nP=RANK.ds.length, ok=m=>grp==='Semua'||rankGrp(m)===grp;
+  const L=H?RANK.L.filter(m=>ok(m)&&m.n===nP).sort((a,b)=>b.pct-a.pct||a.T-b.T||a.tl-b.tl||b.lb-a.lb||a.nama.localeCompare(b.nama))
+           :RANK.L.filter(m=>ok(m)&&m.lb>0).sort((a,b)=>b.lb-a.lb||a.nama.localeCompare(b.nama));
+  let prev=null, rn=0;
+  return L.map((m,i)=>{const k=H?[m.pct.toFixed(2),m.T,m.tl,m.lb].join('|'):String(m.lb); if(k!==prev){rn=i+1;prev=k;} return {m,rn};});
+}
+function rankCard({m,rn},H){
+  const o=KAR[key(m.nama)], dept=o&&o.jabatan?o.jabatan:m.dept, g=rankGrp(m), tidak=m.A+m.I+m.SKD+m.IP+m.X;
+  const val=H?koma(m.pct.toFixed(1))+'%':koma(Math.round(m.lb*10)/10)+' jam';
+  const why=H?(tidak?tidak+' hari tidak masuk · ':'')+(m.T?m.T+'× telat':'tidak pernah telat')+' · lembur '+koma(Math.round(m.lb*10)/10)+' j':'hadir '+koma(m.pct.toFixed(1))+'%';
+  return `<li class="pc${rn<=3?' r'+rn:''}" data-n="${esc(m.nama)}"><span class="rn">${rn}</span><span class="av">${av(m)}</span><span class="nm">${esc(title(m.nama))}</span><span class="sub">${esc(g)}${dept&&dept!==g?' · '+esc(title(dept)):''}</span><span class="val">${val}</span><span class="why">${esc(why)}</span></li>`;
+}
+function catCard({p,s}){
+  const why=[s.A?`${s.A}× alpa`:'',s.X?`${s.X} hari tanpa keterangan`:'',s.T>=3?`${s.T}× telat`:'',s.pct!=null&&s.pct<90?`hadir ${koma(s.pct)}%`:''].filter(Boolean);
+  return `<li class="pc bad" data-n="${esc(p.nama)}"><span class="av">${av(p)}</span><span class="nm">${esc(title(p.nama))}</span><span class="sub">${esc(p.grup)}${p.dept&&p.dept!==p.grup?' · '+esc(title(p.dept)):''}</span><span class="val">${esc(why[0]||'')}</span><span class="why">${esc(why.slice(1).join(' · '))}</span></li>`;
+}
 function renderRank(){
   document.querySelectorAll('#rkPager button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===rkMode));
   const H=rkMode==='hadir';
@@ -731,20 +771,33 @@ function renderRank(){
   $('rkRule').textContent=H?'Urutan: % hadir tertinggi → paling jarang telat → menit telat paling sedikit → lembur terbanyak. Tanpa keterangan dihitung tidak hadir, off day tidak dihitung. Hanya yang tercatat di semua bulan.'
                            :'Urutan: total jam lembur paling banyak dari semua bulan di periode ranking.';
   if(curView()==='ranking') $('mView').textContent='Ranking · '+(H?'Absensi terbaik':'Lembur terbanyak');
+  renderStrip();
   if(!RANK) return;
-  const nP=RANK.ds.length, ok=m=>grp==='Semua'||rankGrp(m)===grp;
-  const L=H?RANK.L.filter(m=>ok(m)&&m.n===nP).sort((a,b)=>b.pct-a.pct||a.T-b.T||a.tl-b.tl||b.lb-a.lb||a.nama.localeCompare(b.nama))
-           :RANK.L.filter(m=>ok(m)&&m.lb>0).sort((a,b)=>b.lb-a.lb||a.nama.localeCompare(b.nama));
-  let prev=null, rn=0;
   $('rkList').className='pgrid '+rkMode; $('rkList').style.setProperty('--c',5);
-  $('rkList').innerHTML=L.slice(0,10).map((m,i)=>{
-    const k=H?[m.pct.toFixed(2),m.T,m.tl,m.lb].join('|'):String(m.lb); if(k!==prev){rn=i+1;prev=k;}
-    const o=KAR[key(m.nama)], dept=o&&o.jabatan?o.jabatan:m.dept, g=rankGrp(m), tidak=m.A+m.I+m.SKD+m.IP+m.X;
-    const val=H?koma(m.pct.toFixed(1))+'%':koma(Math.round(m.lb*10)/10)+' jam';
-    const why=H?(tidak?tidak+' hari tidak masuk · ':'')+(m.T?m.T+'× telat':'tidak pernah telat')+' · lembur '+koma(Math.round(m.lb*10)/10)+' j':'hadir '+koma(m.pct.toFixed(1))+'%';
-    return `<li class="pc${rn<=3?' r'+rn:''}" data-n="${esc(m.nama)}"><span class="rn">${rn}</span><span class="av">${av(m)}</span><span class="nm">${esc(title(m.nama))}</span><span class="sub">${esc(g)}${dept&&dept!==g?' · '+esc(title(dept)):''}</span><span class="val">${val}</span><span class="why">${esc(why)}</span></li>`}).join('')||'<li class="note">Belum ada data.</li>';
+  $('rkList').innerHTML=rankItems(H).slice(0,10).map(x=>rankCard(x,H)).join('')||'<li class="note">Belum ada data.</li>';
+  const nP=RANK.ds.length;
   $('rkNote').textContent=`Periode ranking: ${RANK.lbl.range} (${nP} bulan).`+(nP<3?` Data baru ${nP} bulan; otomatis jadi 3 bulan setelah file bulan berikutnya masuk.`:'');
 }
+
+// ---- strip foto bergilir di Ringkasan: catatan bulan ini (6 per giliran), lalu ranking 3 bulan ----
+const STRIP_N=6; let stIdx=0, stT=0;
+function stripGroups(d){
+  const G=[], wl=d?watchList(d):[], pages=Math.ceil(wl.length/STRIP_N);
+  for(let i=0;i<pages;i++) G.push({t:'Catatan kehadiran'+(pages>1?` · ${i+1}/${pages}`:''),cls:'cat',html:()=>wl.slice(i*STRIP_N,i*STRIP_N+STRIP_N).map(catCard).join('')});
+  G.push({t:'Ranking '+(RANK?RANK.ds.length:3)+' bulan · Absensi terbaik',cls:'hadir',html:()=>rankItems(true).slice(0,STRIP_N).map(x=>rankCard(x,true)).join('')});
+  G.push({t:'Ranking '+(RANK?RANK.ds.length:3)+' bulan · Lembur terbanyak',cls:'lembur',html:()=>rankItems(false).slice(0,STRIP_N).map(x=>rankCard(x,false)).join('')});
+  return G;
+}
+function renderStrip(){
+  if(!DATA) return;
+  const G=stripGroups(DATA); stIdx=stIdx%G.length; const g=G[stIdx];
+  $('stTitle').textContent=g.t;
+  $('stDots').innerHTML=G.map((x,i)=>`<button aria-label="${esc(x.t)}" aria-pressed="${i===stIdx}" data-i="${i}"></button>`).join('');
+  $('strip').className='pgrid strip '+g.cls;
+  $('strip').innerHTML=g.html()||'<li class="note">'+(g.cls==='cat'?'Tidak ada catatan di periode ini.':'Memuat ranking…')+'</li>';
+}
+$('stDots').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;stIdx=+b.dataset.i;stT=0;renderStrip()});
+$('strip').addEventListener('click',e=>{const c=e.target.closest('[data-n]');if(c&&DATA.people.some(p=>p.nama===c.dataset.n))openPerson(c.dataset.n)});
 $('rkPager').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;rkMode=b.dataset.m;slideT=0;renderRank()});
 function paintBanner(){
   if(curView()==='ranking'&&RANK){ $('mName').textContent=RANK.lbl.big; $('mRange').textContent=RANK.lbl.range+' · '+RANK.ds.length+' bulan'; return; }
@@ -758,55 +811,50 @@ async function load(id){
   try{
     const [d,f]=await Promise.all([getPer(id), Object.keys(PHOTOS).length?PHOTOS:fetch('foto.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]);
     PHOTOS=f||{}; DATA=d; curPer=id; $('per').value=id; applyKar();
-    paintBanner();
+    stIdx=0; stT=0; paintBanner();
     dates=[]; for(let x=parse(d.mulai);ymd(x)<=d.selesai;x.setDate(x.getDate()+1)) dates.push(ymd(x));
     $('sub').textContent=`Periode ${d.label} · tutup buku tgl 23`;
     renderAll();
   }catch(err){ $('pctTxt').textContent='Data periode ini tidak bisa dimuat ('+err.message+').'; }
 }
 load(PERIODS[PERIODS.length-1].id);
-const PRELOAD=Promise.allSettled(PERIODS.slice(-4).map(p=>getPer(p.id)));
+const PRELOAD=Promise.allSettled(PERIODS.slice(-4).map(p=>getPer(p.id))).then(()=>loadRank());
 showView();
 
 // ---- auto slide ----
 const KIOSK=/[?&]kiosk=1/.test(location.search);
 const SLIDE_MS=Math.max(5,+new URLSearchParams(location.search).get('detik')||25)*1000;
 let slideOn=true; try{ slideOn=KIOSK||localStorage.getItem('kitada-slide')!=='off'; }catch(e){}
-function slideList(){
-  const L=[];
-  for(const p of PERIODS.slice(-4)){
-    L.push([p.id,'ringkasan',0]);
-    const d=LOADED[p.id], n=d?Math.ceil(watchList(d).length/CAT_N):1;
-    for(let k=0;k<n;k++) L.push([p.id,'catatan',k]);
-  }
-  L.push([null,'ranking','hadir'],[null,'ranking','lembur']);
-  return L;
-}
+function slideList(){ return PERIODS.slice(-4).map(p=>[p.id,'ringkasan',0]); }
+const STRIP_MS=Math.max(4000,Math.round(SLIDE_MS/2));
+const slideDur=([p,v])=>v==='ringkasan'?Math.max(SLIDE_MS,stripGroups(LOADED[p]).length*STRIP_MS):SLIDE_MS;
 async function goSlide([p,v,sub]){
   if(p&&p!==curPer) await load(p);
   if(v==='catatan') catPage=sub; if(v==='ranking') rkMode=sub;
   if(curView()!==v) location.hash=v; else showView();
 }
 let lastAct=Date.now(); ['pointerdown','keydown','wheel'].forEach(e=>addEventListener(e,()=>{lastAct=Date.now()},{passive:true}));
-const BACK_MS=120000; // kalender dibiarkan 2 menit -> kembali ke Ringkasan
+const BACK_MS=120000; // kalender/catatan/ranking dibiarkan 2 menit -> kembali ke Ringkasan
 async function nextSlide(){
   const L=slideList(), cv=curView(), i=L.findIndex(([p,v,sub])=>v===cv&&(v==='ranking'?sub===rkMode:p===curPer&&(v!=='catatan'||sub===catPage)));
   await goSlide(L[(i+1)%L.length]);
 }
 // dipanggil tv-gabungan tiap slide Kehadiran tampil: mulai dari bulan terlama, urut sampai bulan berjalan
 window.tvShow=async()=>{ slideT=0; await PRELOAD; await goSlide(slideList()[0]); slideT=0; };
-window.tvDur=()=>slideList().length*SLIDE_MS/1000;
+window.tvDur=()=>slideList().reduce((a,x)=>a+slideDur(x),0)/1000;
 function paintSlideBtn(){ const b=$('btnSlide'); b.setAttribute('aria-pressed',slideOn); b.textContent=slideOn?'⏸ Jeda slide':'▶ Putar slide'; }
 $('btnSlide').addEventListener('click',()=>{ slideOn=!slideOn; slideT=0; try{localStorage.setItem('kitada-slide',slideOn?'on':'off')}catch(e){} paintSlideBtn(); });
 paintSlideBtn();
 const slideTick=setInterval(()=>{
   const v=curView(), dlg=document.querySelector('dialog[open]');
-  if(slideOn&&v==='kalender'&&!dlg&&Date.now()-lastAct>BACK_MS){ location.hash='ringkasan'; return; }
-  const run=slideOn&&['ringkasan','catatan','ranking'].includes(v);
+  if(slideOn&&['kalender','catatan','ranking'].includes(v)&&!dlg&&Date.now()-lastAct>BACK_MS){ location.hash='ringkasan'; return; }
+  const run=slideOn&&v==='ringkasan';
   const busy=!run||dlg||document.hidden||!DATA;
   if(!busy) slideT+=250;
-  $('prog').style.width=(run?Math.min(100,slideT/SLIDE_MS*100):0)+'%';
-  if(slideT>=SLIDE_MS){ slideT=0; nextSlide(); }
+  if(v==='ringkasan'&&!dlg&&!document.hidden&&DATA){ stT+=250; if(stT>=STRIP_MS){ stT=0; stIdx++; renderStrip(); } }
+  const dur=v==='ringkasan'&&curPer?slideDur([curPer,v]):SLIDE_MS;
+  $('prog').style.width=(run?Math.min(100,slideT/dur*100):0)+'%';
+  if(slideT>=dur){ slideT=0; nextSlide(); }
 },250);
 }
 </script>
