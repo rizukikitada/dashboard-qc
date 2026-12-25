@@ -333,6 +333,7 @@ table.rk{width:100%;border-collapse:collapse}
 .itbl td.nm .av,.itbl td.nm .av>img,.itbl td.nm .av>.ph{width:34px;height:34px;font-size:11px;border-width:2px}
 .itbl td.nm small{display:block;color:var(--mute);font-size:11px}
 .itbl input[type=time]{width:7.2em}.itbl input.cat{width:12em}
+.itbl tr:focus-within td{box-shadow:inset 0 1px 0 #f6c34466,inset 0 -1px 0 #f6c34466}
 .itbl tr.dirty td{background:color-mix(in srgb,#f6c344 16%,transparent)}
 .itbl tr.saved td.nm b::after{content:" ✓";color:#2fc6a0}
 .itbl .calc{font-variant-numeric:tabular-nums;color:var(--mute)}
@@ -797,12 +798,13 @@ $('kDel').addEventListener('click',async()=>{
   },err=>{clearTimeout(timer);kState='off';renderKar();toast('Data karyawan tidak bisa dibaca: '+(err?.message||err))});
 })();
 
-$('hrdBtn').addEventListener('click',()=>{ location.hash=curView()==='input'?'#ringkasan':'#input'; });
+$('hrdBtn').addEventListener('click',()=>{ if(curView()==='input'&&document.querySelector('#iBody tr.dirty')&&!confirm('Ada perubahan yang belum disimpan. Tetap tutup area HRD?')) return; location.hash=curView()==='input'?'#ringkasan':'#input'; });
 function curView(){ return ['#catatan','#kalender','#ranking','#karyawan','#input','#laporan'].includes(location.hash)?location.hash.slice(1):'ringkasan'; }
 function showView(){
   const v=curView();
   $('mView').textContent={ringkasan:'Ringkasan',catatan:'Catatan kehadiran',kalender:'Kalender kehadiran',ranking:'Ranking',karyawan:'Data karyawan',input:'Input absen',laporan:'Laporan format KMI'}[v]; slideT=0;
   $('vRing').hidden=v!=='ringkasan'; $('vCat').hidden=v!=='catatan'; $('vKal').hidden=v!=='kalender'; $('vRank').hidden=v!=='ranking'; $('vKar').hidden=v!=='karyawan'; $('vInp').hidden=v!=='input'; $('vLap').hidden=v!=='laporan';
+  if(v!=='input'&&AUTH){ AUTH=null; $('iBody').innerHTML=''; }
   $('hrdBtn').setAttribute('aria-pressed',String(v==='input')); $('hrdBtn').textContent=v==='input'?'✕ Tutup area HRD':(AUTH?'🔓 Area HRD':'🔒 Area HRD');
   if(v==='input') renderInput(); if(v==='laporan') renderLap();
   if(v==='ringkasan'){ stIdx=0; stT=0; renderStrip(); }
@@ -914,7 +916,7 @@ async function startSheet(){
   try{ const r=await fetch('config.json',{cache:'no-store'}); if(r.ok){ const c=await r.json(); url=c&&c.sheetUrl; } }catch(e){}
   if(typeof url!=='string'||!/^(https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec|http:\/\/127\.0\.0\.1:\d+\/api)$/.test(url)) return;
   SHEET=url; $('hrdBtn').hidden=false;
-  try{ const a=JSON.parse(sessionStorage.getItem(AUTH_KEY)||'null'); if(a&&typeof a.pin==='string'&&/^(HRD|Admin)$/.test(a.role)) AUTH=a; }catch(e){}
+  try{ sessionStorage.removeItem(AUTH_KEY); }catch(e){}
   const go=()=>sheetLoad().catch(e=>toast('Data absen dari Google Sheet tidak bisa dibaca: '+(e?.message||e)));
   await go();
   setInterval(()=>{ if(!document.querySelector('#iBody tr.dirty')) go(); },120000);
@@ -931,7 +933,7 @@ $('vInp').addEventListener('submit',async e=>{ if(!e.target.classList.contains('
   e.preventDefault(); const pin=$('iPin').value.trim(); if(!pin) return;
   const b=e.target.querySelector('button'); b.disabled=true;
   try{ const j=await sheetPost({action:'check',pin});
-    if(j&&j.ok&&/^(HRD|Admin)$/.test(j.role)){ AUTH={pin,role:j.role,nama:typeof j.nama==='string'?j.nama.slice(0,40):''}; sessionStorage.setItem(AUTH_KEY,JSON.stringify(AUTH)); toast('Berhasil masuk sebagai '+j.role+(AUTH.nama?' ('+AUTH.nama+')':'')+'.'); renderInput(); }
+    if(j&&j.ok&&/^(HRD|Admin)$/.test(j.role)){ AUTH={pin,role:j.role,nama:typeof j.nama==='string'?j.nama.slice(0,40):''}; toast('Berhasil masuk sebagai '+j.role+(AUTH.nama?' ('+AUTH.nama+')':'')+'.'); renderInput(); }
     else{ toast(PIN_ERR[j&&j.err]||'Gagal masuk.'); b.disabled=false; }
   }catch(err){ toast('Tidak tersambung ke Google Sheet: '+(err?.message||err)); b.disabled=false; }
 });
@@ -1052,7 +1054,7 @@ async function renderInput(){
   const t=$('iTgl').value, q2=$('iCari').value.trim().toLowerCase(), P=periodOf(t);
   const ps=(await rosterFor(t)).filter(p=>!q2||p.nama.toLowerCase().includes(q2)).sort((a,b)=>GROUPS.indexOf(a.grup)-GROUPS.indexOf(b.grup)||a.nama.localeCompare(b.nama));
   const d=parse(t);
-  $('iRule').textContent=`${HARI[d.getDay()]}, ${d.getDate()} ${BULAN_P[d.getMonth()]} ${d.getFullYear()} masuk periode ${BULAN_P[parse(P.selesai).getMonth()]} ${parse(P.selesai).getFullYear()} (${P.dlabel}). Telat, jam kerja dan lembur dihitung otomatis dengan rumus file KMI; status selain Masuk tidak perlu jam.`;
+  $('iRule').textContent=`${HARI[d.getDay()]}, ${d.getDate()} ${BULAN_P[d.getMonth()]} ${d.getFullYear()} masuk periode ${BULAN_P[parse(P.selesai).getMonth()]} ${parse(P.selesai).getFullYear()} (${P.dlabel}). Telat, jam kerja dan lembur dihitung otomatis dengan rumus file KMI. Enter = kolom berikutnya, Ctrl+S = simpan. Status bisa diketik hurufnya: M Masuk, I Izin, S Sakit, A Alpa, O Off, C Cuti.`;
   const opt=(v,o)=>Object.entries(o).map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('');
   iRows=ps.map(p=>({p,orig:recFromDay(p,t),had:!!HRIN[t]?.[p.nama]}));
   $('iBody').innerHTML=iRows.map(({p,orig:r},i)=>`<tr data-i="${i}">
@@ -1094,6 +1096,20 @@ function updSum(){
 }
 $('iBody').addEventListener('input',e=>{const tr=e.target.closest('tr[data-i]'); if(tr){tr.classList.remove('saved'); calcRow(+tr.dataset.i);}});
 $('iBody').addEventListener('change',e=>{const tr=e.target.closest('tr[data-i]'); if(tr) calcRow(+tr.dataset.i);});
+// Enter = pindah ke kolom berikutnya (Shift+Enter = mundur); kolom yang tidak dipakai dilewati
+$('iBody').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.isComposing||e.ctrlKey||e.metaKey||e.altKey) return;
+  const t=e.target; if(!t.matches('input,select')) return;
+  e.preventDefault();
+  const tr=t.closest('tr[data-i]'); if(tr) calcRow(+tr.dataset.i);
+  const all=[...$('iBody').querySelectorAll('input,select')].filter(x=>!x.disabled);
+  const nx=all[all.indexOf(t)+(e.shiftKey?-1:1)];
+  if(nx){ nx.focus(); if(nx.matches('input.cat')) nx.select(); nx.closest('tr')?.scrollIntoView({block:'nearest'}); }
+  else if(!$('iSave').disabled) $('iSave').focus();
+});
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&curView()==='input'){ e.preventDefault(); if(!$('iSave').disabled) $('iSave').click(); }
+});
 $('iTgl').addEventListener('change',()=>{ if(document.querySelector('#iBody tr.dirty')&&!confirm('Ada perubahan yang belum disimpan. Pindah tanggal?')) return; renderInput(); });
 $('iCari').addEventListener('input',()=>{ if(!document.querySelector('#iBody tr.dirty')) renderInput(); });
 $('iSave').addEventListener('click',async()=>{
