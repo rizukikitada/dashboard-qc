@@ -280,7 +280,18 @@ table.rk{width:100%;border-collapse:collapse}
 .pc.r1{box-shadow:inset 0 0 0 3px #f6c344}
 #rkList.hadir .val{color:#2fc6a0} #rkList.lembur .val{color:#f6c344} #watch .val{color:#ff6b5f}
 @media (min-width:1200px) and (min-aspect-ratio:4/3){
-  .ring{grid-template-rows:auto minmax(0,1fr)!important}
+  /* Ringkasan ukuran sedang: tidak memenuhi layar */
+  .ring{grid-template-rows:auto minmax(0,52vh)!important;align-content:center;padding-inline:4vw!important}
+  .ring .hero .big{font-size:clamp(56px,9vh,150px)!important}
+  .ring .hero p{font-size:clamp(13px,1.7vh,26px)!important}
+  .ring .kpis{column-gap:1.4vw}
+  .ring .kpi b{font-size:clamp(18px,3vh,48px)!important}
+  .ring .kpi span{font-size:clamp(11px,1.45vh,22px)!important}
+  .tbox .trend{gap:.5vw!important;padding:0 1vw}
+  .tbox .tdays{gap:.5vw!important;padding:0 1vw;font-size:clamp(11px,1.4vh,20px)!important}
+  .tbox .trend div{font-size:clamp(10px,1.2vh,18px)!important}
+  .gbox .row{font-size:clamp(14px,1.9vh,28px)!important}
+  .gbox .bar2{height:1.8vh!important}
   .pbox h3{font-size:clamp(18px,3vh,46px)}
   .rule{font-size:clamp(12px,1.6vh,24px);margin:.3vh 0 1vh}
   .pager button{min-height:4vh;font-size:clamp(13px,1.6vh,24px);padding:0 1vw}
