@@ -52,7 +52,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 <script>
 (function () {
   // Setiap tampilan memuat halaman aslinya, jadi data tetap dari sumber masing-masing.
-  // Parameter URL: ?detik=20 (lama tampilan QC) &detikprod=40 (slot produksi: separuh Mesin Lama, separuh Mesin Baru) &detikgudang=20 (gudang material) &detikhadir=25 (kehadiran karyawan, per bulan yang ditampilkan)
+  // Parameter URL: ?detik=20 (lama tampilan QC) &detikprod=40 (slot produksi: separuh Mesin Lama, separuh Mesin Baru) &detikgudang=20 (gudang material) &detikhadir=15 (kehadiran karyawan, per halaman: ringkasan, catatan, ranking)
   const QC = 'https://rizukikitada.github.io/dashboard-qc/';
   const PROD = 'https://rizukikitada.github.io/layout-pabrik-kmi/dashboard.html';
   const GUDANG = 'https://script.google.com/macros/s/AKfycbwurbcMGGrbOAYa05NFbi-Z-6r5fOFiHVncZXTvFMvvYgGlkY2QpdKOR-lB9j63gOI-_Q/exec?tv';
@@ -61,7 +61,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
   const DETIK = Math.max(5, Number(q.get('detik')) || 20);
   const DETIK_PROD = Math.max(5, Number(q.get('detikprod')) || 40);
   const DETIK_GUDANG = Math.max(5, Number(q.get('detikgudang')) || 20);
-  const DETIK_HADIR = Math.max(5, Number(q.get('detikhadir')) || 25);
+  const DETIK_HADIR = Math.max(5, Number(q.get('detikhadir')) || 15);
   const qc = (page, show) => QC + page + '?tv=1&kiosk=1&show=' + encodeURIComponent(show);
 
   const SLIDES = [
@@ -71,7 +71,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
     { tag: 'GUDANG', cls: 'gudang', title: 'Gudang material – Stok & scan terbaru', src: GUDANG, detik: DETIK_GUDANG },
     { tag: 'NG CUSTOMER', cls: 'cust', title: 'NG Customer – Tren mingguan & status kasus', src: qc('ng-customer.html', 'tren-mingguan,status-kasus,status-mingguan'), detik: DETIK },
     { tag: 'NG CUSTOMER', cls: 'cust', title: 'NG Customer – Jenis NG, model & part', src: qc('ng-customer.html', 'pareto-jenis,ng-per-model,top-part'), detik: DETIK },
-    { tag: 'KEHADIRAN', cls: 'hadir', title: 'Kehadiran karyawan – Ringkasan bulan ini', src: HADIR + '?kiosk=1&detik=' + DETIK_HADIR + '#ringkasan', detik: DETIK_HADIR, hadir: true },
+    { tag: 'KEHADIRAN', cls: 'hadir', title: 'Kehadiran karyawan – Ringkasan, catatan & ranking', src: HADIR + '?kiosk=1&detik=' + DETIK_HADIR + '#ringkasan', detik: DETIK_HADIR, hadir: true },
   ];
 
   // Dashboard produksi tidak punya mode kiosk: panel "Lampu mesin (TV)" dibesarkan memenuhi bingkai.
@@ -113,7 +113,12 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 
   let cur = -1, t0 = 0, paused = false, dur = 0;
   // Kehadiran: mulai lagi dari bulan terlama tiap tampil; lama slot = jumlah bulan x detikhadir
-  function showHadir(f) { try { f.contentWindow.tvShow(); const d = f.contentWindow.tvDur(); if (d > 0) dur = d; } catch (e) {} }
+  function showHadir(f) {
+    try {
+      const w = f.contentWindow;
+      Promise.resolve(w.tvShow()).then(() => { const d = w.tvDur(); if (d > 0 && SLIDES[cur].hadir) dur = d; }).catch(() => {});
+    } catch (e) {}
+  }
   function go(i) {
     cur = (i + SLIDES.length) % SLIDES.length; t0 = Date.now();
     frames.forEach((f, k) => f.classList.toggle('on', k === cur));
