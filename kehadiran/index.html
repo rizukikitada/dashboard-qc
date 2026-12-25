@@ -474,6 +474,7 @@ html.kiosk .ctl,html.kiosk .acts,html.kiosk .prog,html.kiosk .pager{display:none
       <label>Cari <input type="search" id="iCari" placeholder="Nama…"></label>
       <span class="isum" id="iSum"></span>
       <span id="iAuth"></span>
+      <button type="button" id="iCopy" title="Salin laporan absen pagi tanggal ini untuk ditempel di WhatsApp/chat">📋 Salin laporan pagi</button>
       <button class="pri" id="iSave" disabled>Simpan</button>
     </div>
     <div class="gate" id="iGate" hidden><h4>🔒 Khusus HRD &amp; Admin</h4><p>Masukkan PIN untuk mengisi atau mengubah data absen.</p><span id="iGateSlot"></span></div>
@@ -1143,6 +1144,42 @@ $('iSave').addEventListener('click',async()=>{
   }
   updSum();
   toast(fail?`Tersimpan ${ok}, gagal: ${fail?.message||fail}.`+(SHEET?'':' Menyimpan butuh akses Contributor atau Editor.'):`${ok} absen tersimpan untuk ${t}.`);
+});
+
+// ---- salin ringkasan absen untuk chat (format WhatsApp) ----
+function teksChat(t,ps){
+  const d=parse(t), L={H:'Masuk',I:'Izin',SKD:'Sakit (SKD)',A:'Alpa',OFF:'Off day',IP:'Cuti'};
+  const cnt={H:0,I:0,SKD:0,A:0,OFF:0,IP:0,'':0}, absen=[], telat=[], kosong=[];
+  for(const p of ps){
+    const r=recFromDay(p,t), st=r.st||'';
+    cnt[st in cnt?st:'']++;
+    const nm=title(p.nama)+(p.grup?` (${p.grup})`:'');
+    if(!st){ kosong.push(nm); continue; }
+    if(st!=='H'){ if(st!=='OFF') absen.push(`• ${nm} – ${L[st]}${r.n?' – '+r.n:''}`); continue; }
+    const c=hitung(r,tipeOf(p));
+    if(c.tl) telat.push(`• ${nm} – ${r.masuk} (telat ${hhmm(c.tl)})`);
+  }
+  const g=grp==='Semua'?'':grp, HARI_P=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const out=[`*LAPORAN ABSEN PAGI – PT KITADA MANUFACTURING INDONESIA*`,`${HARI_P[d.getDay()]}, ${d.getDate()} ${BULAN_P[d.getMonth()]} ${d.getFullYear()}${g?' · '+g:''}`,``,
+    `Hadir: *${cnt.H}* dari ${ps.length} orang`,`Izin: ${cnt.I} · Sakit: ${cnt.SKD} · Alpa: ${cnt.A} · Cuti: ${cnt.IP} · Off: ${cnt.OFF}${cnt['']?` · Belum absen: ${cnt['']}`:''}`];
+  if(absen.length) out.push('',`*Tidak masuk (${absen.length})*`,...absen);
+  if(telat.length) out.push('',`*Terlambat (${telat.length})*`,...telat);
+  if(kosong.length&&kosong.length<=15) out.push('',`*Belum absen (${kosong.length})*`,...kosong.map(n=>'• '+n));
+  out.push('',`_Dikirim dari Dashboard Kehadiran KMI_`);
+  return out.join('\n');
+}
+async function salinTeks(txt){
+  try{ await navigator.clipboard.writeText(txt); return true; }catch(e){}
+  const ta=document.createElement('textarea'); ta.value=txt; ta.style.cssText='position:fixed;opacity:0'; document.body.appendChild(ta); ta.select();
+  let ok=false; try{ ok=document.execCommand('copy'); }catch(e){} ta.remove(); return ok;
+}
+$('iCopy').addEventListener('click',async()=>{
+  if(document.querySelector('#iBody tr.dirty')){ toast('Simpan dulu perubahan yang berkedip, baru salin.'); return; }
+  const t=$('iTgl').value; if(!t) return;
+  const ps=(await rosterFor(t)).sort((a,b)=>GROUPS.indexOf(a.grup)-GROUPS.indexOf(b.grup)||a.nama.localeCompare(b.nama));
+  const txt=teksChat(t,ps);
+  if(await salinTeks(txt)) toast('Laporan absen pagi tersalin. Tinggal tempel (Ctrl+V) di chat.');
+  else { prompt('Salin teks ini (Ctrl+C):',txt); }
 });
 
 // ---- laporan format KMI (siap cetak) ----
