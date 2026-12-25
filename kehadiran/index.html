@@ -378,7 +378,7 @@ table.rk{width:100%;border-collapse:collapse}
 .isub{display:flex;gap:0;margin-bottom:10px;border:1px solid var(--line);border-radius:8px;overflow:hidden;width:max-content}
 .isub button{border:0;border-radius:0;min-height:36px;padding:0 16px;background:transparent;color:var(--mute);font-weight:600}
 .isub button[aria-pressed=true]{background:#f6c344;color:#111}
-#vInp.mode-data .ihead,#vInp.mode-data #iRule,#vInp.mode-data .itbl-wrap{display:none!important}
+#vInp.mode-data .ihead,#vInp.mode-data #iRule,#vInp.mode-data .itbl-wrap,#vInp.mode-data #iFil,#vInp.mode-data #iIngat{display:none!important}
 #vInp:not(.mode-data) #iData{display:none!important}
 .dhead{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}
 .dhead label{display:grid;gap:2px;font-size:12px;color:var(--mute)}
@@ -393,6 +393,17 @@ table.rk{width:100%;border-collapse:collapse}
 #vInp .itbl input.waitp{border:2px solid #f6c344!important;animation:blinkKuning 1.2s infinite}
 @media (prefers-reduced-motion:reduce){#vInp .itbl input.waitp{animation:none;background:#f6c34433}}
 .dwait{color:#f6c344;font-weight:700}
+.iday{display:flex;gap:4px;align-items:center}
+#vInp .iday button{min-height:calc(var(--fs)*2.3);padding:0 10px;font-size:calc(var(--fs)*.85)}
+.ifil{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.ifil button{border-radius:999px;min-height:calc(var(--fs)*2.1);padding:0 14px;font-size:calc(var(--fs)*.88);background:transparent;border:1px solid var(--line);color:var(--ink)}
+.ifil button i{font-style:normal;display:inline-block;min-width:1.6em;margin-left:6px;padding:0 6px;border-radius:999px;background:#ffffff1a;font-weight:700}
+.ifil button[aria-pressed=true]{background:#f6c344;color:#111;border-color:#f6c344}
+.ifil button[aria-pressed=true] i{background:#0000002a}
+.ifil button.zero{opacity:.45}
+.ifil .sep{width:1px;background:var(--line);margin:0 4px}
+.iingat{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0;padding:10px 14px;border:1px solid #f6c34488;background:#f6c3441a;border-radius:10px;font-size:calc(var(--fs)*.9)}
+.iingat button{min-height:calc(var(--fs)*1.9);padding:0 12px;font-size:calc(var(--fs)*.85);border-color:#f6c34488}
 #dBody td.act{white-space:nowrap}#dBody td.act button+button{margin-left:6px}
 #dBody button.del{color:#ff7a70;border-color:#ff4b3e66}#dBody button.del:hover{background:#ff4b3e22}
 .hrd{border-color:#f6c344!important;color:#f6c344!important}
@@ -518,15 +529,16 @@ html.kiosk .ctl,html.kiosk .acts,html.kiosk .prog,html.kiosk .pager{display:none
     <div class="isub" role="group" aria-label="Bagian area HRD"><button type="button" data-m="harian" aria-pressed="true">✏️ Input harian</button><button type="button" data-m="data" aria-pressed="false">📄 Data tersimpan</button></div>
     <div class="ihead">
       <h3>Input absen harian</h3>
-      <label>Tanggal <input type="date" id="iTgl"></label>
+      <label>Tanggal <span class="iday"><button type="button" data-d="-1" title="Hari sebelumnya">◀</button><input type="date" id="iTgl"><button type="button" data-d="1" title="Hari berikutnya">▶</button><button type="button" data-d="k">Kemarin</button><button type="button" data-d="h">Hari ini</button></span></label>
       <label>Cari <input type="search" id="iCari" placeholder="Nama…"></label>
-      <label class="ionly"><input type="checkbox" id="iOnly"> Belum diisi saja</label>
       <span class="isum" id="iSum"></span>
       <span id="iAuth"></span>
       <button type="button" id="iCopy" title="Salin laporan absen pagi tanggal ini untuk ditempel di WhatsApp/chat">📋 Salin laporan pagi</button>
       <button class="pri" id="iSave" disabled>Simpan</button>
     </div>
     <div class="gate" id="iGate" hidden><h4>🔒 Khusus HRD &amp; Admin</h4><p>Masukkan PIN untuk mengisi atau mengubah data absen.</p><span id="iGateSlot"></span></div>
+    <div class="iingat" id="iIngat" hidden></div>
+    <div class="ifil" id="iFil" role="group" aria-label="Tampilkan"></div>
     <p class="rule" id="iRule"></p>
     <div class="itbl-wrap"><table class="itbl"><thead><tr><th>Nama</th><th>Status</th><th>Masuk</th><th>Pulang</th><th>Shift</th><th title="Istirahat tambahan 1 jam (kolom Istirahat ke-2 di KMI)">Ist. +1 j</th><th title="Potongan istirahat dari lembur. Otomatis: 0,5 jam bila pulang 19:00–20:29 atau 07:30–08:29">Potong lembur</th><th>Telat</th><th>Jam kerja</th><th>Lembur</th><th>Catatan</th></tr></thead><tbody id="iBody"></tbody></table></div>
     <div id="iData">
@@ -992,7 +1004,8 @@ async function startSheet(){
 function renderAuth(){
   const locked=!!SHEET&&!AUTH, form=`<form class="ilogin"><input type="password" id="iPin" inputmode="numeric" autocomplete="off" placeholder="PIN HRD / Admin" aria-label="PIN HRD atau Admin" maxlength="12"><button class="pri">Masuk</button></form>`;
   $('iGate').hidden=!locked; $('iGateSlot').innerHTML=locked?form:'';
-  document.querySelectorAll('#vInp .ihead > :not(h3), #vInp .rule, #vInp .itbl-wrap, #vInp .isub, #iData').forEach(e=>e.hidden=locked);
+  document.querySelectorAll('#vInp .ihead > :not(h3), #vInp .rule, #vInp .itbl-wrap, #vInp .isub, #iData, #iFil').forEach(e=>e.hidden=locked);
+  if(locked) $('iIngat').hidden=true;
   if(locked) $('vInp').classList.remove('mode-data');
   $('iAuth').innerHTML=SHEET&&AUTH?`<span class="isum">Masuk sebagai <b>${esc(AUTH.role)}${AUTH.nama&&AUTH.nama!==AUTH.role?' · '+esc(AUTH.nama):''}</b></span> <button type="button" id="iOut">Keluar</button>`:'';
   if(!$('hrdBtn').hidden&&curView()!=='input') $('hrdBtn').textContent=AUTH?'🔓 Area HRD':'🔒 Area HRD';
@@ -1121,7 +1134,9 @@ function recFromDay(p,t){
 async function renderInput(){
   if(!$('iTgl').value) $('iTgl').value=TODAY;
   const t=$('iTgl').value, q2=$('iCari').value.trim().toLowerCase(), P=periodOf(t);
-  const only=$('iOnly').checked, ps=(await rosterFor(t)).filter(p=>(!q2||p.nama.toLowerCase().includes(q2))&&(!only||!recFromDay(p,t).st)).sort((a,b)=>GROUPS.indexOf(a.grup)-GROUPS.indexOf(b.grup)||a.nama.localeCompare(b.nama));
+  const all=(await rosterFor(t)).filter(p=>!q2||p.nama.toLowerCase().includes(q2));
+  renderFil(all,t);
+  const ps=all.filter(p=>cocokFil(p,t,iFil)).sort((a,b)=>GROUPS.indexOf(a.grup)-GROUPS.indexOf(b.grup)||a.nama.localeCompare(b.nama));
   const d=parse(t);
   $('iRule').textContent=`${HARI[d.getDay()]}, ${d.getDate()} ${BULAN_P[d.getMonth()]} ${d.getFullYear()} masuk periode ${BULAN_P[parse(P.selesai).getMonth()]} ${parse(P.selesai).getFullYear()} (${P.dlabel}). Telat, jam kerja dan lembur dihitung otomatis dengan rumus file KMI. Enter = kolom berikutnya, Ctrl+S = simpan. Status bisa diketik hurufnya: M Masuk, I Izin, S Sakit, A Alpa, O Off, C Cuti.`;
   const opt=(v,o)=>Object.entries(o).map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('');
@@ -1162,10 +1177,46 @@ function updSum(){
   const n=$('iBody').querySelectorAll('tr.dirty').length; $('iSave').disabled=!n||!canEdit();
   $('iSave').textContent=n?`Simpan ${n} perubahan`:'Simpan'; $('iSave').classList.toggle('wait',!!n&&canEdit());
   const filled=iRows.filter((x,i)=>$('iBody').querySelector(`tr[data-i="${i}"] [data-f="st"]`)?.value).length;
-  $('iSum').innerHTML=iRows.length?`<b class="ok">${filled}</b> terisi · <b class="no">${iRows.length-filled}</b> belum`:($('iOnly').checked?'<b class="ok">Semua sudah diisi ✓</b>':'');
+  $('iSum').innerHTML=iRows.length?`<b class="ok">${filled}</b> terisi · <b class="no">${iRows.length-filled}</b> belum`:(iFil!=='semua'?'Tidak ada yang cocok dengan pilihan ini ✓':'');
 }
 $('iBody').addEventListener('input',e=>{const tr=e.target.closest('tr[data-i]'); if(e.target.value) e.target.classList.remove('bad'); if(tr) calcRow(+tr.dataset.i);});
-$('iOnly').addEventListener('change',()=>{ if(document.querySelector('#iBody tr.dirty')&&!confirm('Ada perubahan yang belum disimpan. Tetap ganti tampilan?')){ $('iOnly').checked=!$('iOnly').checked; return; } renderInput(); });
+let iFil='semua';
+const FIL=[['semua','Semua'],['belum','⚪ Belum diisi'],['sudah','🟢 Sudah diisi'],['pulang','⏳ Belum jam pulang'],null,
+  ['pagi','Shift 1 · Pagi'],['sore','Shift 2 · Sore'],['malam','Shift 3 · Malam'],null,['telat','Terlambat'],['lembur','Lembur'],['absen','Tidak masuk']];
+function infoFil(p,t){
+  const r=recFromDay(p,t), c=r.st==='H'&&r.masuk?hitung(r,tipeOf(p)):{};
+  return {r,c,sh:r.st==='H'&&r.masuk?(r.shift&&SHIFT[r.shift]?r.shift:shiftAuto(toMin(r.masuk))):''};
+}
+function cocokFil(p,t,f){
+  if(f==='semua') return true;
+  const {r,c,sh}=infoFil(p,t);
+  return f==='belum'?!r.st : f==='sudah'?!!r.st : f==='pulang'?(r.st==='H'&&!!r.masuk&&!r.pulang)
+    : f==='telat'?!!c.tl : f==='lembur'?!!c.lb : f==='absen'?(!!r.st&&r.st!=='H') : sh===f;
+}
+function renderFil(all,t){
+  $('iFil').innerHTML=FIL.map(x=>{ if(!x) return '<span class="sep"></span>';
+    const n=all.filter(p=>cocokFil(p,t,x[0])).length;
+    return `<button type="button" data-fil="${x[0]}" aria-pressed="${x[0]===iFil}" class="${n||x[0]===iFil?'':'zero'}">${x[1]}<i>${n}</i></button>`; }).join('');
+  renderIngat();
+}
+function renderIngat(){
+  const today=$('iTgl').value, out=[];
+  for(const t of Object.keys(HRIN).sort().reverse()){
+    if(t>TODAY||parse(TODAY)-parse(t)>7*864e5) continue;
+    const n=Object.values(HRIN[t]).filter(r=>r.st==='H'&&r.masuk&&!r.pulang).length;
+    if(n&&t!==today) out.push([t,n]);
+  }
+  const H=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+  $('iIngat').hidden=!out.length;
+  $('iIngat').innerHTML=out.length?`<b>⏳ Jam pulang belum diisi:</b> `+out.map(([t,n])=>{const d=parse(t);return `<button type="button" data-ingat="${t}">${H[d.getDay()]} ${d.getDate()} ${BULAN[d.getMonth()]} · ${n} orang</button>`;}).join(''):'';
+}
+const gantiOk=()=>!document.querySelector('#iBody tr.dirty')||confirm('Ada perubahan yang belum disimpan. Tetap pindah?');
+$('iFil').addEventListener('click',e=>{ const b=e.target.closest('button[data-fil]'); if(!b||!gantiOk()) return; iFil=b.dataset.fil; renderInput(); });
+$('iIngat').addEventListener('click',e=>{ const b=e.target.closest('button[data-ingat]'); if(!b||!gantiOk()) return; $('iTgl').value=b.dataset.ingat; iFil='pulang'; renderInput(); });
+document.querySelector('#vInp .iday').addEventListener('click',e=>{ const b=e.target.closest('button[data-d]'); if(!b||!gantiOk()) return;
+  const v=b.dataset.d, base=parse($('iTgl').value||TODAY);
+  const d=v==='h'?parse(TODAY):v==='k'?new Date(parse(TODAY).getTime()-864e5):new Date(base.getTime()+(+v)*864e5);
+  $('iTgl').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; renderInput(); });
 $('iBody').addEventListener('change',e=>{const tr=e.target.closest('tr[data-i]'); if(tr) calcRow(+tr.dataset.i);});
 // Enter = pindah ke kolom berikutnya (Shift+Enter = mundur); kolom yang tidak dipakai dilewati
 $('iBody').addEventListener('keydown',e=>{
@@ -1274,7 +1325,7 @@ $('dBody').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-t]'); if(!b) return;
   if(b.dataset.del) return hapusData(b);
   if(document.querySelector('#iBody tr.dirty')&&!confirm('Ada perubahan yang belum disimpan di Input harian. Tetap buka data ini?')) return;
-  $('iTgl').value=b.dataset.t; $('iCari').value=b.dataset.n.toLowerCase(); $('iOnly').checked=false;
+  $('iTgl').value=b.dataset.t; $('iCari').value=b.dataset.n.toLowerCase(); iFil='semua';
   setMode('harian'); await renderInput();
   const f=$('iBody').querySelector('tr [data-f="st"]'); if(f){ f.focus(); f.closest('tr').scrollIntoView({block:'center'}); }
 });
