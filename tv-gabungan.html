@@ -44,6 +44,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
     <button type="button" id="prev" aria-label="Slide sebelumnya">◀</button>
     <button type="button" id="stop">⏸ Stop</button>
     <button type="button" id="next" aria-label="Slide berikutnya">▶</button>
+    <button type="button" id="musik" aria-pressed="false">🔇 Musik</button>
   </div>
   <div class="clock"><b id="jam">--:--</b><small id="tgl"></small></div>
   <div class="prog" id="prog"></div>
@@ -156,14 +157,27 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
     if (e.key === 'ArrowRight') go(cur + 1);
     else if (e.key === 'ArrowLeft') go(cur - 1);
     else if (e.key === ' ') { if (el.closest && el.closest('button')) return; setPaused(!paused); e.preventDefault(); }
+    else if (e.key === 'm' || e.key === 'M') setMusik(audio.paused);
     else if (e.key === 'f' || e.key === 'F') { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); else document.exitFullscreen(); }
   }
+  // Musik latar (compro/musik.mp3, boleh ditimpa file lain). Opsional: mati sampai tombol Musik diklik.
+  const audio = new Audio(), mBtn = document.getElementById('musik');
+  const vol = q.has('volume') ? Number(q.get('volume')) : 35;
+  audio.preload = 'none'; audio.src = 'compro/musik.mp3'; audio.loop = true;
+  audio.volume = Math.min(100, Math.max(0, isNaN(vol) ? 35 : vol)) / 100;
+  function drawMusik() {
+    mBtn.textContent = audio.paused ? '🔇 Musik' : '🔊 Musik';
+    mBtn.setAttribute('aria-pressed', String(!audio.paused));
+  }
+  function setMusik(on) { if (on) audio.play().catch(drawMusik); else audio.pause(); }
+  audio.addEventListener('play', drawMusik); audio.addEventListener('pause', drawMusik);
+  mBtn.addEventListener('click', () => setMusik(audio.paused));
   document.addEventListener('keydown', onKey);
   go(0); tick(); setInterval(tick, 250);
   // muat ulang tiap 60 menit supaya tampilan selalu versi terbaru (data masing-masing dashboard refresh sendiri)
-  // selama Stop tidak dimuat ulang, supaya tamu tidak terganggu
+  // selama Stop atau musik menyala tidak dimuat ulang (musik bisa diblokir browser setelah reload)
   const mulai = Date.now();
-  setInterval(() => { if (!paused && Date.now() - mulai >= 60 * 60 * 1000) location.reload(); }, 5000);
+  setInterval(() => { if (!paused && audio.paused && Date.now() - mulai >= 60 * 60 * 1000) location.reload(); }, 5000);
 })();
 </script>
 </body>
