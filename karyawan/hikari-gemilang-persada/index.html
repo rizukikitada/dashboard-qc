@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard karyawan PT Hikari Gemilang Persada</title>
+<link rel="icon" href="data:image/png;base64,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">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#22272c);--ink:light-dark(#0b0d0f,#eef1f3);--mute:light-dark(#4c565f,#9aa5ae);--line:light-dark(#c3cad0,#343b42);--card:light-dark(#fff,#1d2125);--red:#e8251a;
+--H:light-dark(#0f7b6c,#2fbfa8);--IN:light-dark(#0f7b6c,#2fbfa8);--OUT:#e8251a;--X:light-dark(#e6eaed,#262b30);--P:light-dark(#c2337a,#f07ab3);--L:light-dark(#1d5fd1,#6aa0ff)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h3{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--mute)}
+button,input,select{font:inherit;font-size:15px;color:var(--ink)}
+button,select{min-height:38px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:0 12px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input[type=search]{min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 10px;width:220px}
+
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:10px 16px;background:var(--panel)}
+.brand{display:flex;gap:12px;align-items:center;margin-right:auto}
+.logo{width:56px;height:56px;flex:none;background:#fff;border-radius:50%;padding:4px;object-fit:contain}
+.co{margin:0;font:700 13px/1.2 "Inter Tight",Inter,sans-serif;color:light-dark(#b8140c,#ff6b61)}
+h1{font-size:26px}
+.per{font-size:13px;color:var(--mute)}
+.stamp{display:grid;text-align:end;line-height:1.15}
+.stamp b{font:700 20px "Inter Tight",sans-serif}.stamp span{font-size:12px;color:var(--mute)}
+.ctl{display:flex;gap:6px}
+.row2{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.chips,.tabs,.seg{display:flex;gap:6px;overflow-x:auto}
+.chips button{flex:none;border-radius:999px}
+.chips button[aria-pressed=true],.tabs button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.prog{flex-basis:100%;height:3px;background:transparent}.prog i{display:block;height:100%;width:0;background:var(--red)}
+
+.view{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px 16px}
+.view[hidden]{display:none}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.hero{background:#0b0d0f;color:#fff;border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:end}
+.hero .big{font-size:64px;letter-spacing:-.02em}
+.hero p{margin:0 0 8px;color:#c9d0d6;font-size:14px}
+.kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px;border-top:1px solid #2c3238;padding-top:10px;margin-top:6px}
+.kpi b{display:block;font:700 22px/1 "Inter Tight",sans-serif}
+.kpi b small{font-size:.5em;font-weight:600;color:#9aa5ae;margin-left:.15em}
+.kpi span{font-size:12px;color:#9aa5ae}
+.kpi.bad b{color:#ff4b40}.kpi.good b{color:#3fd6bd}
+
+.row{display:grid;grid-template-columns:10em minmax(0,1fr) 5.2em;gap:8px;align-items:center;font-size:14px;padding:2px 0}
+.row .lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row small{color:var(--mute)}
+.bar2{height:12px;background:var(--X);border-radius:2px;overflow:hidden;display:flex}
+.bar2 i{display:block;height:100%;background:var(--H)}
+.bar2 i.p{background:var(--P)}.bar2 i.l{background:var(--L)}
+.row b{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row b small{font-weight:500;margin-left:3px}
+
+.mchart{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:150px;border-bottom:1px solid var(--ink)}
+.mcol{display:flex;gap:2px;align-items:end;justify-content:center;height:100%}
+.mcol div{width:42%;border-radius:2px 2px 0 0;min-height:1px;position:relative}
+.mcol .in{background:var(--IN)}.mcol .out{background:var(--OUT)}
+.mcol div span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;color:var(--ink);padding-bottom:1px}
+.mlab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;font-size:11px;color:var(--mute);text-align:center;margin-top:3px}
+.mlab b{display:block;color:var(--ink);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+
+.list{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.who{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 8px;border-left:4px solid var(--c,var(--H));border-radius:4px;background:var(--X);font-size:14px;cursor:pointer}
+.who .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who .why{font-size:12px;color:var(--mute);white-space:nowrap}
+.who small{display:block;font-size:12px;color:var(--mute);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{color:var(--mute);font-size:14px;margin:4px 0}
+.tag{display:inline-block;font-size:11px;font-weight:600;border-radius:4px;padding:1px 6px;margin:1px 2px 1px 0;background:var(--c,var(--X));color:#fff}
+.tag.miss{--c:var(--red)}
+.tag.warn{background:light-dark(#fde9c4,#4a3a14);color:light-dark(#7a4a00,#f0c070)}
+
+.thead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.twrap{overflow:auto;max-height:calc(100vh - 230px)}
+table.tb{width:100%;border-collapse:collapse}
+.tb th,.tb td{padding:6px 8px;text-align:start;border-bottom:1px solid var(--line);white-space:nowrap;font-size:14px}
+.tb td.num,.tb th.num{text-align:end;font-variant-numeric:tabular-nums}
+.tb th{font-size:12px;color:var(--mute);font-weight:600;cursor:pointer;user-select:none;position:sticky;top:0;background:var(--card);z-index:1}
+.tb th[aria-sort=ascending]::after{content:" ▲"}.tb th[aria-sort=descending]::after{content:" ▼"}
+.tb tbody tr{cursor:pointer}.tb tbody tr:hover{background:var(--X)}
+.tb tr.out td{color:var(--mute)}
+.st{font-size:12px;font-weight:600;border-radius:4px;padding:1px 6px;background:var(--H);color:#fff}
+.st.k{background:var(--X);color:var(--mute)}
+.note{font-size:12px;color:var(--mute);margin:8px 0 0}
+
+dialog{border:0;border-radius:14px;padding:0;max-width:min(640px,96vw);width:100%;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#000a}
+.dhd{display:flex;gap:14px;align-items:center;padding:14px 18px;background:var(--panel)}
+.dhd h2{font-size:22px}.dhd p{margin:3px 0 0;color:var(--mute);font-size:13px}
+.dhd button{margin-left:auto}
+.av{width:56px;height:56px;flex:none;border-radius:50%;display:grid;place-items:center;font:700 20px "Inter Tight",sans-serif;background:#e9e1cc;color:#6b5d3a;border:3px solid #c9b98f}
+.dbd{padding:14px 18px 18px;max-height:72vh;overflow:auto}
+.dk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.dk div{background:var(--X);border-radius:8px;padding:8px 10px}.dk b{display:block;font:700 17px "Inter Tight",sans-serif}.dk span{font-size:12px;color:var(--mute)}
+.dl{width:100%;border-collapse:collapse;font-size:14px}
+.dl td{padding:5px 6px;border-bottom:1px solid var(--line)}
+.dl td:first-child{color:var(--mute);width:40%}
+.ok{color:var(--H);font-weight:700}.no{color:var(--red);font-weight:700}
+
+@media (min-width:1000px){
+  .vRing{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr)}
+  .vRing .hero{grid-column:1/2;grid-row:1/2}
+  .vRing .mbox{grid-column:2/4}
+  .vKomp{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .vKomp .wide{grid-row:span 2}
+  .vData{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+}
+@media (max-width:640px){
+  .hero .big{font-size:48px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stamp{display:none}
+  .row{grid-template-columns:7.5em minmax(0,1fr) 4.8em}
+  .dk{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mlab{font-size:9px}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand">
+    <img class="logo" src="data:image/png;base64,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" alt="Logo PT Hikari Gemilang Persada">
+    <div>
+      <p class="co">PT HIKARI GEMILANG PERSADA</p>
+      <h1>Dashboard karyawan</h1>
+      <div class="per" id="sub"></div>
+    </div>
+  </div>
+  <div class="stamp"><b id="today">–</b><span id="src"></span></div>
+  <div class="ctl">
+    <button id="btnSlide" aria-pressed="false">▶ Putar slide</button>
+    <button id="btnFull">⛶ Layar penuh</button>
+  </div>
+  <div class="row2">
+    <div class="chips" id="chips" role="group" aria-label="Filter bagian"></div>
+    <div class="tabs" id="tabs" role="group" aria-label="Halaman">
+      <button data-v="ring" aria-pressed="true">Ringkasan</button>
+      <button data-v="komp" aria-pressed="false">Komposisi</button>
+      <button data-v="daftar" aria-pressed="false">Daftar karyawan</button>
+      <button data-v="data" aria-pressed="false">Kelengkapan data</button>
+    </div>
+  </div>
+  <div class="prog" aria-hidden="true"><i id="prog"></i></div>
+</header>
+
+<main class="view vRing" id="v-ring">
+  <div class="hero">
+    <div class="big" id="nAktif">–</div>
+    <p id="nAktifTxt"></p>
+    <div class="kpis" id="kpis"></div>
+  </div>
+  <div class="box mbox">
+    <h3>Karyawan masuk &amp; keluar · 12 bulan terakhir</h3>
+    <div class="mchart" id="mchart"></div>
+    <div class="mlab" id="mlab"></div>
+    <div class="legend"><span style="--c:var(--IN)">Masuk</span><span style="--c:var(--OUT)">Keluar</span><span style="--c:transparent">Angka tebal = jumlah aktif di akhir bulan</span></div>
+  </div>
+  <div class="box"><h3>Per bagian</h3><div id="bBag"></div></div>
+  <div class="box"><h3>Status kontrak / penyalur</h3><div id="bKon"></div></div>
+  <div class="box"><h3 id="hUltah">Ulang tahun bulan ini</h3><ol class="list" id="lUltah"></ol></div>
+  <div class="box"><h3>Karyawan baru · masa kerja di bawah 3 bulan</h3><ol class="list" id="lBaru"></ol></div>
+  <div class="box"><h3>Keluar · 3 bulan terakhir</h3><ol class="list" id="lKeluar"></ol></div>
+</main>
+
+<main class="view vKomp" id="v-komp" hidden>
+  <div class="box wide"><h3>Jabatan</h3><div id="bJab"></div></div>
+  <div class="box"><h3>Jenis kelamin</h3><div id="bJk"></div></div>
+  <div class="box"><h3>Kelompok umur</h3><div id="bUmur"></div></div>
+  <div class="box"><h3>Masa kerja</h3><div id="bMasa"></div></div>
+  <div class="box"><h3>Pendidikan terakhir</h3><div id="bPend"></div></div>
+  <div class="box"><h3>Status pernikahan</h3><div id="bNikah"></div></div>
+  <div class="box"><h3>Laki-laki / perempuan per bagian</h3><div id="bJkBag"></div><div class="legend"><span style="--c:var(--L)">Laki-laki</span><span style="--c:var(--P)">Perempuan</span></div></div>
+</main>
+
+<main class="view" id="v-daftar" hidden>
+  <section class="box">
+    <div class="thead">
+      <h3 style="margin:0" id="tCount"></h3>
+      <div class="seg" id="segSt" role="group" aria-label="Status">
+        <button data-s="aktif" aria-pressed="true">Aktif</button>
+        <button data-s="keluar" aria-pressed="false">Sudah keluar</button>
+        <button data-s="semua" aria-pressed="false">Semua</button>
+      </div>
+      <input type="search" id="cari" placeholder="Cari nama, NIK, jabatan…" aria-label="Cari karyawan">
+    </div>
+    <div class="twrap"><table class="tb" id="tb"><thead><tr>
+      <th data-k="n">Nama</th><th data-k="id">NIK</th><th data-k="bag">Bagian</th><th data-k="jab">Jabatan</th><th data-k="kontrak">Kontrak</th>
+      <th data-k="mulai" class="num">Mulai kerja</th><th data-k="masa" class="num">Masa kerja</th><th data-k="umur" class="num">Umur</th><th data-k="pend">Pendidikan</th><th data-k="st">Status</th>
+    </tr></thead><tbody></tbody></table></div>
+    <p class="note">Ketuk baris untuk detail. NIK KTP, NPWP, nomor HP, email, alamat dan kontak darurat sengaja tidak ditampilkan; dashboard hanya menunjukkan apakah datanya sudah terisi.</p>
+  </section>
+</main>
+
+<main class="view vData" id="v-data" hidden>
+  <div class="box"><h3>Kelengkapan data karyawan aktif</h3><div id="bLengkap"></div>
+    <h3 style="margin-top:14px">Data yang perlu dicek</h3><ol class="list" id="lAnom"></ol></div>
+  <div class="box"><h3 id="hKurang">Karyawan aktif dengan data belum lengkap</h3><ol class="list" id="lKurang"></ol></div>
+</main>
+
+<dialog id="dlg" aria-labelledby="dName">
+  <div class="dhd"><div class="av" id="dAv"></div><div><h2 id="dName"></h2><p id="dSub"></p></div><button id="dClose" aria-label="Tutup">✕</button></div>
+  <div class="dbd" id="dBody"></div>
+</dialog>
+
+<script>
+const D = {"pt":{"nama":"PT Hikari Gemilang Persada","sumber":"Database 4 PT. Hikari Gemilang Persada.xlsx","diperbarui":"2026-12-26","dibuat":"2026-12-26 13.50"},"rows":[{"n":"MILA TELAUMBANUA","id":null,"g":"P","lahir":"1998-04-12","pend":"SMA","nikah":"BELUM MENIKAH","jab":"OPERATOR QC","kontrak":"Perusahaan","mulai":"2018-06-28","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"SRI HARTATI","id":null,"g":"P","lahir":null,"pend":"S1","nikah":"MENIKAH","jab":"STAFF MARKETING","kontrak":"Perusahaan","mulai":"2021-08-05","keluar":null,"ok":{"ktp":false,"npwp":false,"hp":true,"email":false,"alamat":false,"darurat":false}},{"n":"DARMAN","id":"HGP0191508","g":"L","lahir":"1994-04-22","pend":"SD","nikah":"MENIKAH","jab":"PIC SEWING","kontrak":"Ganesha","mulai":"2023-08-15","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":true,"alamat":true,"darurat":false}},{"n":"MARXEKIO HENDRI","id":null,"g":"L","lahir":"2004-10-05","pend":"SMK","nikah":"BELUM MENIKAH","jab":"STAFF HR\u0026GA","kontrak":"Perusahaan","mulai":"2023-11-15","keluar":null,"ok":{"ktp":true,"npwp":true,"hp":true,"email":true,"alamat":true,"darurat":false}},{"n":"ABDUL AZIS","id":"HGP0482201","g":"L","lahir":"2003-11-03","pend":"SMK","nikah":"BELUM MENIKAH","jab":"PIC POND","kontrak":"Ganesha","mulai":"2024-01-22","keluar":null,"ok":{"ktp":true,"npwp":true,"hp":true,"email":false,"alamat":true,"darurat":false}},{"n":"LINDA SALIMAH","id":"HGP0511502","g":"P","lahir":"1980-09-08","pend":"SMP","nikah":"MENIKAH","jab":"OPERATOR SEWING","kontrak":"Perusahaan","mulai":"2024-02-15","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":false}},{"n":"KARTIKA","id":"HGP0540702","g":"P","lahir":null,"pend":null,"nikah":null,"jab":null,"kontrak":"Perusahaan","mulai":"2024-02-07","keluar":null,"ok":{"ktp":false,"npwp":false,"hp":false,"email":false,"alamat":false,"darurat":false}},{"n":"ASTI NINGSIH","id":"HGP0551101","g":"P","lahir":"1980-03-04","pend":"SMA","nikah":"MENIKAH","jab":"OPERATOR SEWING","kontrak":"Perusahaan","mulai":"2024-01-11","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":false}},{"n":"KASIDAH","id":"HGP0571501","g":"P","lahir":"1986-05-05","pend":"SD","nikah":"MENIKAH","jab":"OPERATOR SEWING","kontrak":"Perusahaan","mulai":"2024-01-15","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":false}},{"n":"MARWIYAH","id":"HGP0641603","g":"P","lahir":"1982-08-17","pend":"SMP","nikah":"MENIKAH","jab":"OPERATOR SEWING","kontrak":"Perusahaan","mulai":"2024-03-16","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"ARDI","id":"HGP0811406","g":"L","lahir":"1991-06-16","pend":"SMK","nikah":"MENIKAH","jab":"OPERATOR ZIPPER","kontrak":"Ganesha","mulai":"2024-06-14","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"AGUNG","id":"HGP0822206","g":"L","lahir":"2003-01-10","pend":"SMA","nikah":"BELUM MENIKAH","jab":"OPERATOR SEWING","kontrak":"Ganesha","mulai":"2024-06-22","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":true,"alamat":false,"darurat":true}},{"n":"NIKSON SYAHPUTRA SIANTURI","id":"HGP0851607","g":"L","lahir":"2002-11-17","pend":"SMK","nikah":"BELUM MENIKAH","jab":"OPERATOR SOLDER","kontrak":"Ganesha","mulai":"2024-07-16","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":true,"alamat":true,"darurat":true}},{"n":"ANDRI PERMANA","id":"HGP0872007","g":"L","lahir":"1999-04-25","pend":"SMK","nikah":"BELUM MENIKAH","jab":"STAFF ADMIN","kontrak":"Perusahaan","mulai":"2024-07-20","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":true,"alamat":true,"darurat":true}},{"n":"DEDE ROMY RAMADHAN","id":"HGP0882407","g":"L","lahir":"1998-01-12","pend":"SMP","nikah":"MENIKAH","jab":"OPERATOR SEWING","kontrak":"YSI","mulai":"2024-07-24","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":true,"alamat":true,"darurat":true}},{"n":"HENDRI PRAYOGA","id":"HGP0890808","g":"L","lahir":"2004-07-10","pend":"SMK","nikah":"BELUM MENIKAH","jab":"OPERATOR PRODUKSI","kontrak":"Ganesha","mulai":"2024-08-08","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"AHMAD RIZKI","id":"HGP0971710","g":"L","lahir":"2005-01-07","pend":"SMP","nikah":"BELUM MENIKAH","jab":"OPERATOR ZIPPER","kontrak":"Ganesha","mulai":"2024-10-17","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"ADI STIADI","id":"HGP1020212","g":"L","lahir":"1997-11-27","pend":"SMK","nikah":"BELUM MENIKAH","jab":"OPERATOR MESIN POND","kontrak":"Ganesha","mulai":"2024-12-02","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":false,"darurat":true}},{"n":"NUR ALI","id":"HGP1050901","g":"L","lahir":"2000-09-28","pend":"SMK","nikah":"BELUM MENIKAH","jab":"OPERATOR MESIN POND","kontrak":"Ganesha","mulai":"2025-01-09","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"MUHAMMAD RAIHAN PRATAMA","id":"HGP1111703","g":"L","lahir":"2006-11-05","pend":"SMA","nikah":"BELUM MENIKAH","jab":"OPERATOR MESIN POND","kontrak":"Ganesha","mulai":"2025-03-17","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"M MUADZ ARDAN SYAMSUDIN","id":"HGP1132704","g":"L","lahir":"2006-09-23","pend":"SMA","nikah":"BELUM MENIKAH","jab":"OPERATOR PRODUKSI","kontrak":"Ganesha","mulai":"2025-04-27","keluar":null,"ok":{"ktp":false,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"NURBAETI JUMAROH","id":"HGP1142804","g":"P","lahir":"1996-02-01","pend":"SMK","nikah":"BELUM MENIKAH","jab":"OPERATOR SEWING","kontrak":"Ganesha","mulai":"2025-04-28","keluar":null,"ok":{"ktp":true,"npwp":true,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"SITI MAESAROH","id":"HGP1152904","g":"P","lahir":"1989-11-28","pend":"SMP","nikah":"MENIKAH","jab":"OPERATOR SEWING","kontrak":"Ganesha","mulai":"2025-04-29","keluar":null,"ok":{"ktp":true,"npwp":true,"hp":false,"email":false,"alamat":true,"darurat":false}},{"n":"FARHAN NAWAWI","id":"HGP1160205","g":"L","lahir":"2002-04-13","pend":"SMK","nikah":"BELUM MENIKAH","jab":"STAFF ACCOUNTING","kontrak":"Perusahaan","mulai":"2025-05-02","keluar":null,"ok":{"ktp":true,"npwp":true,"hp":true,"email":false,"alamat":true,"darurat":false}},{"n":"ROHIMIN","id":"HGP1203105","g":"L","lahir":"1998-04-20","pend":"SMA","nikah":"BELUM MENIKAH","jab":"OPERATOR ZIPPER","kontrak":"Ganesha","mulai":"2025-05-31","keluar":null,"ok":{"ktp":true,"npwp":true,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"DEDE ARIF RAHMAN","id":"HGP1230205","g":"L","lahir":"2004-04-09","pend":"SMA","nikah":"BELUM MENIKAH","jab":"OPERATOR PRODUKSI","kontrak":"Ganesha","mulai":"2025-05-02","keluar":null,"ok":{"ktp":true,"npwp":true,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"GUGUN GUNAWAN","id":"HGP1240206","g":"L","lahir":"2004-02-20","pend":"SMA","nikah":"BELUM MENIKAH","jab":"OPERATOR SOLDER","kontrak":"Ganesha","mulai":"2025-06-02","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":false}},{"n":"M IQBAL ALAMSYAH","id":null,"g":"L","lahir":"2000-09-04","pend":"SMA","nikah":"BELUM MENIKAH","jab":"OPERATOR PRODUKSI","kontrak":"Ganesha","mulai":"2025-06-10","keluar":null,"ok":{"ktp":true,"npwp":true,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"M HAIKAL ARE FRAYOGA","id":"HGP1322406","g":"L","lahir":"2004-05-20","pend":"SMA","nikah":"BELUM MENIKAH","jab":"OPERATOR MESIN POND","kontrak":"Ganesha","mulai":"2025-06-24","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"DEWI YULIANTI","id":"HGP1332506","g":"P","lahir":"1990-04-11","pend":"SMP","nikah":"CERAI","jab":"OPERATOR SEWING","kontrak":"Ganesha","mulai":"2025-06-25","keluar":null,"ok":{"ktp":true,"npwp":true,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"RENO ANDIKA","id":null,"g":"L","lahir":"2000-10-01","pend":"SMA","nikah":"BELUM MENIKAH","jab":"OPERATOR PRODUKSI","kontrak":"Ganesha","mulai":"2025-06-24","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"M NANDAR","id":null,"g":"L","lahir":"2003-12-20","pend":"SMA","nikah":"BELUM MENIKAH","jab":"OPERATOR PRODUKSI","kontrak":"Ganesha","mulai":"2025-06-24","keluar":null,"ok":{"ktp":true,"npwp":true,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"AHMAD RIZKI","id":"HGP1410107","g":"L","lahir":"2004-04-10","pend":"SMA","nikah":"BELUM MENIKAH","jab":"PIC ZIPPER","kontrak":"Ganesha","mulai":"2025-07-01","keluar":null,"ok":{"ktp":true,"npwp":true,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"AHMAD","id":"HGP1450808","g":"L","lahir":"1991-05-15","pend":"SMA","nikah":"BELUM MENIKAH","jab":"OPERATOR SEWING","kontrak":"Ganesha","mulai":"2025-08-08","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"RICO SETIAWAN","id":"HGP1471809","g":"L","lahir":"2005-09-12","pend":"SMK","nikah":"BELUM MENIKAH","jab":"OPERATOR MESIN POND","kontrak":"Ganesha","mulai":"2025-09-18","keluar":null,"ok":{"ktp":false,"npwp":true,"hp":true,"email":false,"alamat":true,"darurat":false}},{"n":"KRISNA AGUNG NUGROHO","id":"HGP1522101","g":"L","lahir":"2001-08-06","pend":"S1","nikah":"BELUM MENIKAH","jab":"STAFF ENGINEERING","kontrak":"Perusahaan","mulai":"2026-01-21","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":false,"darurat":true}},{"n":"IRWAN","id":"HGP1542301","g":"L","lahir":"2002-12-18","pend":"SMK","nikah":"MENIKAH","jab":"OPERATOR ZIPPER","kontrak":"Ganesha","mulai":"2026-01-23","keluar":null,"ok":{"ktp":true,"npwp":true,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"NATASHA SYAEZA","id":"HGP1572601","g":"P","lahir":"2007-05-31","pend":"SMK","nikah":"BELUM MENIKAH","jab":"STAFF PURCHASING","kontrak":"Ganesha","mulai":"2026-01-26","keluar":null,"ok":{"ktp":false,"npwp":true,"hp":true,"email":true,"alamat":true,"darurat":true}},{"n":"IWAN JAYA","id":"HGP1582004","g":"L","lahir":"1994-06-11","pend":"SMK","nikah":"MENIKAH","jab":"OPERATOR ZIPPER","kontrak":"PGN","mulai":"2026-04-20","keluar":null,"ok":{"ktp":true,"npwp":true,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"SANTI NURHAYATI","id":"HGP1592404","g":"P","lahir":"2002-06-22","pend":"SMA","nikah":"BELUM MENIKAH","jab":"OPERATOR SEWING","kontrak":"PGN","mulai":"2026-04-24","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"YOGA TRI ERLANGGA","id":"HGP1602404","g":"L","lahir":"2001-04-16","pend":"SMA","nikah":"BELUM MENIKAH","jab":"OPERATOR ASKI","kontrak":"PGN","mulai":"2026-04-24","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"DIMAS ANDREAN PASHA","id":"HGP1612904","g":"L","lahir":"2007-05-10","pend":"SMK","nikah":"BELUM MENIKAH","jab":"OPERATOR ASKI","kontrak":"PGN","mulai":"2026-04-29","keluar":null,"ok":{"ktp":true,"npwp":true,"hp":true,"email":false,"alamat":true,"darurat":false}},{"n":"ANGGI ARDIANSYAH","id":"HGP1620505","g":"L","lahir":"1999-11-09","pend":"SMK","nikah":"BELUM MENIKAH","jab":"OPERATOR SEWING","kontrak":"PGN","mulai":"2026-05-05","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":false}},{"n":"LIA FADILAH","id":"HGP1631905","g":"P","lahir":"2006-10-04","pend":"SMA","nikah":"BELUM MENIKAH","jab":"OPERATOR ASKI","kontrak":"PGN","mulai":"2026-05-19","keluar":null,"ok":{"ktp":true,"npwp":true,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"ASEP IRAWAN","id":"HGP1642505","g":"L","lahir":"2001-01-25","pend":"SMK","nikah":"BELUM MENIKAH","jab":"OPERATOR ZIPPER","kontrak":"PGN","mulai":"2026-05-25","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"RAIHAN RAMADHAN","id":"HGP1652505","g":"L","lahir":"2004-04-11","pend":"SMK","nikah":"BELUM MENIKAH","jab":"OPERATOR POND","kontrak":"PGN","mulai":"2026-05-25","keluar":null,"ok":{"ktp":true,"npwp":true,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"ODAM WIJAYA","id":"HGP1660406","g":"L","lahir":"2000-10-10","pend":"SMK","nikah":"MENIKAH","jab":"OPERATOR ZIPPER","kontrak":"PGN","mulai":"2026-06-04","keluar":"2026-08-07","ok":{"ktp":true,"npwp":true,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"AISYAH","id":"HGP1670906","g":"P","lahir":"1988-05-27","pend":"SMP","nikah":"BELUM MENIKAH","jab":"OPERATOR SEWING","kontrak":"PGN","mulai":"2026-06-09","keluar":"2026-09-05","ok":{"ktp":true,"npwp":true,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"SARIPAH RAMADHANI","id":"HGP1681506","g":"P","lahir":"2008-09-20","pend":"SMK","nikah":"BELUM MENIKAH","jab":"STAFF ADMIN","kontrak":"Ganesha","mulai":"2026-06-15","keluar":"2026-08-31","ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"M. RIZKY ADITYA","id":"HGP1691506","g":"L","lahir":"2008-03-04","pend":"SMK","nikah":"BELUM MENIKAH","jab":"OPERATOR ASKI","kontrak":"PGN","mulai":"2026-06-15","keluar":null,"ok":{"ktp":true,"npwp":true,"hp":true,"email":false,"alamat":true,"darurat":false}},{"n":"RAHMA NURSIAH","id":"HGP1702606","g":"P","lahir":"2002-03-21","pend":"SMP","nikah":"BELUM MENIKAH","jab":"OPERATOR SEWING","kontrak":"PGN","mulai":"2026-06-26","keluar":"2026-07-13","ok":{"ktp":true,"npwp":true,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"LAMBIYANI","id":"HGP1712606","g":"P","lahir":"2002-04-12","pend":"SMP","nikah":"BELUM MENIKAH","jab":"OPERATOR SEWING","kontrak":"PGN","mulai":"2026-06-26","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"RIZKA APRILIA PUTRI","id":"HGP1723006","g":"P","lahir":"2008-04-06","pend":"SMK","nikah":"BELUM MENIKAH","jab":"STAFF HR\u0026GA","kontrak":"Ganesha","mulai":"2026-06-30","keluar":"2026-10-01","ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"GIGIH HARISMAN","id":"HGP1730607","g":"L","lahir":"2003-10-18","pend":"SMA","nikah":"BELUM MENIKAH","jab":"OPERATOR ZIPPER","kontrak":"PGN","mulai":"2026-07-06","keluar":"2026-09-30","ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"CECEP HAMBALI","id":"HGP1741007","g":"L","lahir":"2002-01-20","pend":"SMA","nikah":"MENIKAH","jab":"OPERATOR SEWING","kontrak":"Ganesha","mulai":"2026-07-10","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"IQBAL ALI MASYKUR","id":"HGP1751107","g":"L","lahir":"2001-08-21","pend":"SMA","nikah":"BELUM MENIKAH","jab":"OPERATOR SEWING","kontrak":"Ganesha","mulai":"2026-07-11","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"ADAM ARIPIN","id":"HGP1761307","g":"L","lahir":"1989-03-03","pend":"SD","nikah":"MENIKAH","jab":"OPERATOR SEWING","kontrak":"Ganesha","mulai":"2026-07-13","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"ANGGA SAPUTRA","id":"HGP1772207","g":"L","lahir":"2006-08-31","pend":"SMA","nikah":"BELUM MENIKAH","jab":"OPERATOR POND","kontrak":"Ganesha","mulai":"2026-07-22","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"MUHAMAD KHADAPI","id":"HGP1782207","g":"L","lahir":"2007-02-09","pend":"SMK","nikah":"BELUM MENIKAH","jab":"OPERATOR ZIPPER","kontrak":"Ganesha","mulai":"2026-07-22","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"FRIALDI ESA SAPUTRA","id":"HGP1792707","g":"L","lahir":"2005-04-04","pend":"SMA","nikah":"BELUM MENIKAH","jab":"OPERATOR SEWING","kontrak":"Ganesha","mulai":"2026-07-27","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"ADIRA MAULANA","id":"HGP1802907","g":"L","lahir":"2006-07-07","pend":"SMK","nikah":"BELUM MENIKAH","jab":"OPERATOR POND","kontrak":"Ganesha","mulai":"2026-07-29","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"ANTON","id":"HGP1811808","g":"L","lahir":"1991-02-07","pend":"SMP","nikah":"MENIKAH","jab":"OPERATOR SEWING","kontrak":"Ganesha","mulai":"2026-08-18","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"SUDRAJAT","id":"HGP1820109","g":"L","lahir":"1992-06-10","pend":"SMA","nikah":"MENIKAH","jab":"OPERATOR POND","kontrak":"Ganesha","mulai":"2026-09-01","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"MOCHAMAD GANI GYNASTIAR","id":"HGP1830809","g":"L","lahir":"2003-10-10","pend":"S1","nikah":"BELUM MENIKAH","jab":"ADMIN PRODUKSI","kontrak":"Ganesha","mulai":"2026-09-08","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":true,"alamat":true,"darurat":true}},{"n":"ROMLAH NUR\u0027AINI","id":"HGP1841809","g":"P","lahir":"2003-12-17","pend":"SMP","nikah":"MENIKAH","jab":"OPERATOR SEWING","kontrak":"Ganesha","mulai":"2026-09-18","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"ALBI RAHMATULLAH","id":"HGP1850110","g":"L","lahir":"2007-05-27","pend":"SMA","nikah":"BELUM MENIKAH","jab":"OPERATOR ZIPPER","kontrak":"Ganesha","mulai":"2026-10-01","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"ALIF NUR YUSUF","id":"HGP1861310","g":"L","lahir":"2005-06-24","pend":"SMA","nikah":"BELUM MENIKAH","jab":"OPERATOR SEWING","kontrak":"Ganesha","mulai":"2026-10-13","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":true,"alamat":true,"darurat":true}},{"n":"FAHRI MUHAMAD HADAPI","id":"HGP1871410","g":"L","lahir":"2006-11-06","pend":"SMK","nikah":"BELUM MENIKAH","jab":"OPERATOR PLASTIK","kontrak":"Ganesha","mulai":"2026-10-14","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"FADLAN MUBAROK","id":"HGP1882410","g":"L","lahir":"2008-08-26","pend":"SMK","nikah":"BELUM MENIKAH","jab":"OPERATOR POND","kontrak":"Ganesha","mulai":"2026-10-24","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":true,"alamat":true,"darurat":true}},{"n":"WAYU NENGSIH","id":"HGP1892410","g":"P","lahir":"2002-04-16","pend":"SMA","nikah":"BELUM MENIKAH","jab":"OPERATOR SEWING","kontrak":"Ganesha","mulai":"2026-10-24","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":false,"alamat":true,"darurat":true}},{"n":"MUHAMMAD FAISAL","id":"HGP1902910","g":"L","lahir":"2007-05-23","pend":"SMA","nikah":"BELUM MENIKAH","jab":"OPERATOR POND","kontrak":"Ganesha","mulai":"2026-10-29","keluar":null,"ok":{"ktp":true,"npwp":false,"hp":true,"email":true,"alamat":true,"darurat":true}}]};
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now = new Date(); const TODAY = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const pd = s => s ? new Date(s + 'T00:00:00') : null;
+const BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const HARI = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+const fmtD = d => d ? `${d.getDate()} ${BLN[d.getMonth()]} ${d.getFullYear()}` : '–';
+const nf = (x, k = 0) => Number(x).toLocaleString('id-ID', {minimumFractionDigits: k, maximumFractionDigits: k});
+function monthsBetween(a, b) { let m = (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth(); if (b.getDate() < a.getDate()) m--; return Math.max(0, m); }
+const years = (a, b) => Math.floor(monthsBetween(a, b) / 12);
+const fmtMasa = m => m == null ? '–' : (m >= 12 ? `${Math.floor(m / 12)} th ${m % 12} bln` : `${m} bln`);
+const initials = n => n.split(/\s+/).filter(w => /^[A-Z]/i.test(w)).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const title = s => s ? s.toLowerCase().replace(/(^|[\s(/&-])([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(Qc|Ppic|Hr|Ga|Wh|Cnc|Pic|B3|Aski)\b/gi, w => w.toUpperCase()) : '';
+
+// ---------- normalisasi ----------
+function bagian(j) {
+  j = (j || '').toUpperCase();
+  if (!j) return 'Belum diisi';
+  if (/^(STAFF|ADMIN|KEPALA|MANAGER|SUPERVISOR|SPV)|HR|ACCOUNTING|MARKETING|PURCHASING|GENERAL AFFAIR|FINANCE/.test(j)) return 'Staff & admin';
+  if (/\bQC\b|QUALITY/.test(j)) return 'QC';
+  if (/PPIC|WAREHOUSE|\(WH\)|GUDANG|INCOMING|FINISH GOOD|LIMBAH|DELIVERY/.test(j)) return 'PPIC & gudang';
+  if (/MAINTENANCE|ENGINEERING|SETTER|DANDORY|MOLD|UTILITY|WELDING|BUBUT|CNC|TEKNISI|MEKANIK/.test(j)) return 'Engineering';
+  return 'Produksi';
+}
+const BAG_ORDER = ['Produksi','QC','PPIC & gudang','Engineering','Staff & admin','Belum diisi'];
+function pend(p) { p = (p || '').toUpperCase().replace(/\s/g, ''); if (!p) return 'Belum diisi'; if (p === 'SI') return 'S1'; if (p === 'SMA' || p === 'MA') return 'SMA/MA'; return p; }
+const PEND_ORDER = ['SD','SMP','SMA/MA','SMK','D3','S1','S2','Belum diisi'];
+function nikah(s) { s = (s || '').toUpperCase(); if (!s) return 'Belum diisi'; if (/BELUM/.test(s)) return 'Belum menikah'; if (/CERAI/.test(s)) return 'Cerai'; if (/MEN?I?KAH/.test(s)) return 'Menikah'; return title(s); }
+
+const ROWS = D.rows.map((r, i) => {
+  const lahir = pd(r.lahir), mulai = pd(r.mulai), keluar = pd(r.keluar);
+  const sudahKeluar = !!(keluar && keluar <= TODAY);
+  const akhir = sudahKeluar ? keluar : TODAY;
+  return {...r, i, lahirD: lahir, mulaiD: mulai, keluarD: keluar,
+    bag: bagian(r.jab), pend2: pend(r.pend), nikah2: nikah(r.nikah), kontrak: r.kontrak || 'Belum diisi',
+    aktif: !sudahKeluar && (!mulai || mulai <= TODAY),
+    umur: lahir ? years(lahir, TODAY) : null,
+    masa: mulai ? monthsBetween(mulai, akhir) : null};
+});
+
+// ---------- state ----------
+const S = {bag: 'Semua', view: 'ring', st: 'aktif', q: '', sort: {k: 'n', d: 1}};
+const inBag = r => S.bag === 'Semua' || r.bag === S.bag;
+const rowsF = () => ROWS.filter(inBag);
+const aktifF = () => rowsF().filter(r => r.aktif);
+
+// ---------- helper tampilan ----------
+function count(list, key, order) {
+  const m = new Map(); list.forEach(r => { const k = typeof key === 'function' ? key(r) : r[key]; m.set(k, (m.get(k) || 0) + 1); });
+  let a = [...m.entries()];
+  if (order) a.sort((x, y) => (order.indexOf(x[0]) + 1 || 99) - (order.indexOf(y[0]) + 1 || 99));
+  else a.sort((x, y) => y[1] - x[1] || String(x[0]).localeCompare(y[0]));
+  return a;
+}
+function bars(entries, total, labelFn = x => x) {
+  if (!total) return '<p class="empty">Tidak ada data.</p>';
+  const max = Math.max(...entries.map(e => e[1]));
+  return entries.map(([k, v]) => `<div class="row"><span class="lb" title="${esc(labelFn(k))}">${esc(labelFn(k))}</span><div class="bar2"><i style="width:${(v / max * 100).toFixed(1)}%"></i></div><b>${v}<small>${nf(v / total * 100)}%</small></b></div>`).join('');
+}
+const li = (r, why, sub, c) => `<li class="who" data-i="${r.i}" style="${c ? `--c:${c}` : ''}" tabindex="0"><span class="nm">${esc(title(r.n))}<small>${esc(sub ?? title(r.jab))}</small></span><span class="why">${why}</span></li>`;
+const empty = t => `<li class="empty">${t}</li>`;
+
+// ---------- RINGKASAN ----------
+function renderRing() {
+  const A = aktifF(), all = rowsF();
+  const L = A.filter(r => r.g === 'L').length, P = A.filter(r => r.g === 'P').length;
+  const ages = A.filter(r => r.umur != null && r.umur > 14 && r.umur < 80).map(r => r.umur);
+  const masa = A.filter(r => r.masa != null).map(r => r.masa);
+  const d12 = new Date(TODAY); d12.setMonth(d12.getMonth() - 12);
+  const masuk12 = all.filter(r => r.mulaiD && r.mulaiD > d12 && r.mulaiD <= TODAY).length;
+  const keluar12 = all.filter(r => r.keluarD && r.keluarD > d12 && r.keluarD <= TODAY).length;
+  // rata-rata jumlah aktif di akhir tiap bulan, 12 bulan terakhir
+  const hc = d => all.filter(r => r.mulaiD && r.mulaiD <= d && !(r.keluarD && r.keluarD <= d)).length;
+  let sum = 0; for (let k = 0; k < 12; k++) { const d = new Date(TODAY.getFullYear(), TODAY.getMonth() - k + 1, 0); sum += hc(d > TODAY ? TODAY : d); }
+  const avgHc = sum / 12, turnover = avgHc ? keluar12 / avgHc * 100 : 0;
+  const langsung = A.filter(r => /perusahaan/i.test(r.kontrak)).length;
+  $('#nAktif').textContent = A.length;
+  $('#nAktifTxt').innerHTML = `karyawan aktif${S.bag === 'Semua' ? '' : ' · ' + esc(S.bag)}<br>${all.length - A.length} orang tercatat sudah keluar di database`;
+  const k = (v, l, cls = '') => `<div class="kpi ${cls}"><b>${v}</b><span>${l}</span></div>`;
+  $('#kpis').innerHTML = [
+    k(`${L}<small>L</small> ${P}<small>P</small>`, 'Laki-laki · perempuan'),
+    k(ages.length ? nf(ages.reduce((a, b) => a + b, 0) / ages.length, 1) + '<small>th</small>' : '–', 'Rata-rata umur'),
+    k(masa.length ? fmtMasa(Math.round(masa.reduce((a, b) => a + b, 0) / masa.length)).replace(/ (th|bln)/g, '<small>$1</small>') : '–', 'Rata-rata masa kerja'),
+    k(`${langsung}<small>/ ${A.length}</small>`, 'Karyawan perusahaan (bukan penyalur)'),
+    k(masuk12, 'Masuk · 12 bulan', masuk12 ? 'good' : ''),
+    k(keluar12, 'Keluar · 12 bulan', keluar12 ? 'bad' : ''),
+    k(nf(turnover, 1) + '<small>%</small>', 'Turnover · 12 bulan', turnover >= 20 ? 'bad' : ''),
+    k(A.filter(r => r.masa != null && r.masa < 3).length, 'Masa kerja < 3 bulan')
+  ].join('');
+
+  // grafik bulanan
+  const months = []; for (let k2 = 11; k2 >= 0; k2--) months.push(new Date(TODAY.getFullYear(), TODAY.getMonth() - k2, 1));
+  const stats = months.map(m => {
+    const y = m.getFullYear(), mo = m.getMonth(), end = new Date(y, mo + 1, 0);
+    const same = d => d && d.getFullYear() === y && d.getMonth() === mo && d <= TODAY;
+    return {m, in: all.filter(r => same(r.mulaiD)).length, out: all.filter(r => same(r.keluarD)).length, hc: hc(end > TODAY ? TODAY : end)};
+  });
+  const mx = Math.max(1, ...stats.map(s => Math.max(s.in, s.out)));
+  $('#mchart').innerHTML = stats.map(s => `<div class="mcol" title="${BULAN[s.m.getMonth()]} ${s.m.getFullYear()}: ${s.in} masuk, ${s.out} keluar, ${s.hc} aktif di akhir bulan"><div class="in" style="height:${s.in / mx * 82}%">${s.in ? `<span>${s.in}</span>` : ''}</div><div class="out" style="height:${s.out / mx * 82}%">${s.out ? `<span>${s.out}</span>` : ''}</div></div>`).join('');
+  $('#mlab').innerHTML = stats.map(s => `<span>${BLN[s.m.getMonth()]}${s.m.getMonth() === 0 || s === stats[0] ? ' ' + String(s.m.getFullYear()).slice(2) : ''}<b>${s.hc}</b></span>`).join('');
+
+  $('#bBag').innerHTML = bars(count(A, 'bag', BAG_ORDER), A.length);
+  $('#bKon').innerHTML = bars(count(A, 'kontrak'), A.length, k2 => /perusahaan/i.test(k2) ? 'Perusahaan (langsung)' : k2);
+
+  const mo = TODAY.getMonth();
+  $('#hUltah').textContent = `Ulang tahun bulan ${BULAN[mo]}`;
+  const ultah = A.filter(r => r.lahirD && r.lahirD.getMonth() === mo).sort((a, b) => a.lahirD.getDate() - b.lahirD.getDate());
+  $('#lUltah').innerHTML = ultah.map(r => {
+    const d = new Date(TODAY.getFullYear(), mo, r.lahirD.getDate()), lewat = d < TODAY, hari = +d === +TODAY;
+    return li(r, `${hari ? '🎂 hari ini' : HARI[d.getDay()] + ' ' + d.getDate() + ' ' + BLN[mo]} · ke-${d.getFullYear() - r.lahirD.getFullYear()}`, null, hari ? 'var(--red)' : lewat ? 'var(--line)' : 'var(--H)');
+  }).join('') || empty('Tidak ada yang berulang tahun bulan ini.');
+  const baru = A.filter(r => r.masa != null && r.masa < 3).sort((a, b) => b.mulaiD - a.mulaiD);
+  $('#lBaru').innerHTML = baru.map(r => li(r, `mulai ${fmtD(r.mulaiD)}`)).join('') || empty('Tidak ada karyawan baru.');
+  const d3 = new Date(TODAY); d3.setMonth(d3.getMonth() - 3);
+  const kel = all.filter(r => r.keluarD && r.keluarD > d3 && r.keluarD <= TODAY).sort((a, b) => b.keluarD - a.keluarD);
+  $('#lKeluar').innerHTML = kel.map(r => li(r, `${fmtD(r.keluarD)} · ${fmtMasa(r.masa)}`, null, 'var(--OUT)')).join('') || empty('Tidak ada yang keluar.');
+}
+
+// ---------- KOMPOSISI ----------
+function renderKomp() {
+  const A = aktifF(), n = A.length;
+  $('#bJab').innerHTML = bars(count(A, r => r.jab || 'Belum diisi'), n, title);
+  $('#bJk').innerHTML = bars(count(A, r => r.g === 'L' ? 'Laki-laki' : r.g === 'P' ? 'Perempuan' : 'Belum diisi', ['Laki-laki', 'Perempuan', 'Belum diisi']), n);
+  const UM = ['< 20 th','20–24 th','25–29 th','30–39 th','40–49 th','50+ th','Belum diisi'];
+  $('#bUmur').innerHTML = bars(count(A, r => r.umur == null ? 'Belum diisi' : r.umur < 20 ? UM[0] : r.umur < 25 ? UM[1] : r.umur < 30 ? UM[2] : r.umur < 40 ? UM[3] : r.umur < 50 ? UM[4] : UM[5], UM), n);
+  const MK = ['< 6 bulan','6–12 bulan','1–2 tahun','2–5 tahun','5–10 tahun','> 10 tahun','Belum diisi'];
+  $('#bMasa').innerHTML = bars(count(A, r => r.masa == null ? 'Belum diisi' : r.masa < 6 ? MK[0] : r.masa < 12 ? MK[1] : r.masa < 24 ? MK[2] : r.masa < 60 ? MK[3] : r.masa < 120 ? MK[4] : MK[5], MK), n);
+  $('#bPend').innerHTML = bars(count(A, 'pend2', PEND_ORDER), n);
+  $('#bNikah').innerHTML = bars(count(A, 'nikah2', ['Belum menikah', 'Menikah', 'Cerai', 'Belum diisi']), n);
+  const bg = count(A, 'bag', BAG_ORDER), mx = Math.max(1, ...bg.map(b => b[1]));
+  $('#bJkBag').innerHTML = bg.map(([b, v]) => {
+    const l = A.filter(r => r.bag === b && r.g === 'L').length, p = A.filter(r => r.bag === b && r.g === 'P').length;
+    return `<div class="row"><span class="lb">${esc(b)}</span><div class="bar2"><i class="l" style="width:${l / mx * 100}%"></i><i class="p" style="width:${p / mx * 100}%"></i></div><b>${l}<small>L</small> ${p}<small>P</small></b></div>`;
+  }).join('') || '<p class="empty">Tidak ada data.</p>';
+}
+
+// ---------- DAFTAR ----------
+function renderDaftar() {
+  const q = S.q.trim().toLowerCase();
+  let list = rowsF().filter(r => S.st === 'semua' || (S.st === 'aktif' ? r.aktif : !r.aktif));
+  if (q) list = list.filter(r => [r.n, r.id, r.jab, r.kontrak, r.bag].join(' ').toLowerCase().includes(q));
+  const {k, d} = S.sort;
+  const val = r => k === 'mulai' ? (r.mulaiD ? +r.mulaiD : 0) : k === 'st' ? (r.aktif ? 0 : 1) : r[k];
+  list.sort((a, b) => { const x = val(a), y = val(b); if (x == null) return 1; if (y == null) return -1; return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'id')) * d; });
+  $$('#tb th').forEach(th => th.setAttribute('aria-sort', th.dataset.k === k ? (d > 0 ? 'ascending' : 'descending') : 'none'));
+  $('#tCount').textContent = `${list.length} karyawan${S.bag === 'Semua' ? '' : ' · ' + S.bag}`;
+  $('#tb tbody').innerHTML = list.map(r => `<tr data-i="${r.i}" class="${r.aktif ? '' : 'out'}" tabindex="0">
+    <td>${esc(title(r.n))}</td><td>${esc(r.id || '–')}</td><td>${esc(r.bag)}</td><td>${esc(title(r.jab) || '–')}</td><td>${esc(r.kontrak)}</td>
+    <td class="num">${fmtD(r.mulaiD)}</td><td class="num">${fmtMasa(r.masa)}</td><td class="num">${r.umur ?? '–'}</td><td>${esc(r.pend2)}</td>
+    <td>${r.aktif ? '<span class="st">Aktif</span>' : `<span class="st k">Keluar ${fmtD(r.keluarD)}</span>`}</td></tr>`).join('')
+    || '<tr><td colspan="10" class="empty">Tidak ada karyawan yang cocok.</td></tr>';
+}
+
+// ---------- KELENGKAPAN ----------
+const FIELDS = [
+  ['NIK karyawan', r => !!r.id], ['Tanggal lahir', r => !!r.lahirD], ['NIK KTP (16 digit)', r => r.ok.ktp], ['NPWP', r => r.ok.npwp],
+  ['No. HP', r => r.ok.hp], ['Email', r => r.ok.email], ['Alamat', r => r.ok.alamat], ['Kontak darurat', r => r.ok.darurat],
+  ['Pendidikan', r => !!r.pend], ['Status nikah', r => !!r.nikah], ['Jabatan', r => !!r.jab]];
+const missing = r => FIELDS.filter(f => !f[1](r)).map(f => f[0]);
+function anomalies(list) {
+  const out = [], byId = new Map();
+  list.forEach(r => { if (r.id) byId.set(r.id, [...(byId.get(r.id) || []), r]); });
+  byId.forEach((rs, id) => { if (rs.length > 1) rs.forEach(r => out.push([r, `NIK ${id} dipakai ${rs.length} orang`])); });
+  list.forEach(r => {
+    if (r.keluarD && r.mulaiD && r.keluarD < r.mulaiD) out.push([r, 'Tanggal berhenti lebih awal dari tanggal mulai']);
+    if (r.keluarD && r.keluarD > TODAY) out.push([r, `Tanggal berhenti di masa depan (${fmtD(r.keluarD)}), mungkin salah ketik; dihitung masih aktif`]);
+    if (r.mulaiD && r.mulaiD > TODAY) out.push([r, `Tanggal mulai di masa depan (${fmtD(r.mulaiD)})`]);
+    if (r.umur != null && (r.umur < 17 || r.umur > 65)) out.push([r, `Umur ${r.umur} tahun: cek tanggal lahir`]);
+    if (!r.g) out.push([r, 'Jenis kelamin belum diisi']);
+  });
+  return out;
+}
+function renderData() {
+  const A = aktifF(), n = A.length;
+  $('#bLengkap').innerHTML = n ? FIELDS.map(([l, f]) => { const v = A.filter(f).length, p = v / n * 100;
+    return `<div class="row"><span class="lb">${l}</span><div class="bar2"><i style="width:${p}%;${p < 80 ? 'background:var(--red)' : ''}"></i></div><b>${v}<small>/ ${n}</small></b></div>`; }).join('') : '<p class="empty">Tidak ada data.</p>';
+  const an = anomalies(rowsF());
+  $('#lAnom').innerHTML = an.map(([r, t]) => li(r, '', t, '#d08a00')).join('') || empty('Tidak ada data yang janggal.');
+  const kurang = A.map(r => [r, missing(r)]).filter(x => x[1].length).sort((a, b) => b[1].length - a[1].length || a[0].n.localeCompare(b[0].n));
+  $('#hKurang').textContent = `Karyawan aktif dengan data belum lengkap · ${kurang.length} dari ${n}`;
+  $('#lKurang').innerHTML = kurang.map(([r, m]) => `<li class="who" data-i="${r.i}" tabindex="0" style="--c:${m.length >= 4 ? 'var(--red)' : '#d08a00'}"><span class="nm">${esc(title(r.n))}<small>${m.map(x => `<span class="tag miss">${x}</span>`).join('')}</small></span><span class="why">${m.length} kosong</span></li>`).join('') || empty('Semua data karyawan aktif sudah lengkap. 👍');
+}
+
+// ---------- detail ----------
+function openDetail(i) {
+  const r = ROWS[i]; if (!r) return;
+  $('#dAv').textContent = initials(r.n);
+  $('#dName').textContent = title(r.n);
+  $('#dSub').textContent = [r.id, title(r.jab), r.bag].filter(Boolean).join(' · ');
+  const m = missing(r);
+  $('#dBody').innerHTML = `<div class="dk">
+      <div><b>${r.aktif ? 'Aktif' : 'Keluar'}</b><span>${r.aktif ? 'status' : fmtD(r.keluarD)}</span></div>
+      <div><b>${fmtMasa(r.masa)}</b><span>masa kerja</span></div>
+      <div><b>${r.umur ?? '–'}${r.umur != null ? ' th' : ''}</b><span>umur</span></div></div>
+    <table class="dl"><tbody>
+      <tr><td>Jenis kelamin</td><td>${r.g === 'L' ? 'Laki-laki' : r.g === 'P' ? 'Perempuan' : '–'}</td></tr>
+      <tr><td>Tanggal lahir</td><td>${fmtD(r.lahirD)}</td></tr>
+      <tr><td>Pendidikan terakhir</td><td>${esc(r.pend2)}</td></tr>
+      <tr><td>Status pernikahan</td><td>${esc(r.nikah2)}</td></tr>
+      <tr><td>Kontrak kerja</td><td>${esc(r.kontrak)}</td></tr>
+      <tr><td>Mulai kerja</td><td>${fmtD(r.mulaiD)}</td></tr>
+      <tr><td>Berhenti kerja</td><td>${r.keluarD ? fmtD(r.keluarD) : '–'}</td></tr>
+      <tr><td>Kelengkapan data</td><td>${m.length ? m.map(x => `<span class="tag miss">${x}</span>`).join('') : '<span class="ok">✓ Lengkap</span>'}</td></tr>
+    </tbody></table>`;
+  $('#dlg').showModal();
+}
+
+// ---------- kontrol ----------
+function render() {
+  ({ring: renderRing, komp: renderKomp, daftar: renderDaftar, data: renderData})[S.view]();
+}
+function setView(v) {
+  S.view = v;
+  $$('#tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+  $$('.view').forEach(el => el.hidden = el.id !== 'v-' + v);
+  render();
+}
+function buildChips() {
+  const bags = BAG_ORDER.filter(b => ROWS.some(r => r.aktif && r.bag === b));
+  $('#chips').innerHTML = ['Semua', ...bags].map(b => `<button data-b="${esc(b)}" aria-pressed="${b === S.bag}">${esc(b)}</button>`).join('');
+}
+$('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.bag = b.dataset.b; $$('#chips button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); });
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { stopSlide(); setView(b.dataset.v); } });
+$('#segSt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.st = b.dataset.s; $$('#segSt button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderDaftar(); });
+$('#cari').addEventListener('input', e => { S.q = e.target.value; renderDaftar(); });
+$('#tb thead').addEventListener('click', e => { const th = e.target.closest('th'); if (!th) return; const k = th.dataset.k; S.sort = {k, d: S.sort.k === k ? -S.sort.d : (['masa', 'umur', 'mulai'].includes(k) ? -1 : 1)}; renderDaftar(); });
+document.addEventListener('click', e => { const t = e.target.closest('[data-i]'); if (t && !e.target.closest('dialog')) openDetail(+t.dataset.i); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter') { const t = e.target.closest?.('[data-i]'); if (t) openDetail(+t.dataset.i); } });
+$('#dClose').onclick = () => $('#dlg').close();
+$('#dlg').addEventListener('click', e => { if (e.target === $('#dlg')) $('#dlg').close(); });
+$('#btnFull').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+
+// putar slide (untuk layar TV): Ringkasan → Komposisi → Kelengkapan, 20 detik per halaman
+const SLIDES = ['ring', 'komp', 'data'], DUR = 20000; let timer = null, t0 = 0, raf = 0;
+function tick() { const p = Math.min(1, (performance.now() - t0) / DUR); $('#prog').style.width = p * 100 + '%'; if (p >= 1) { t0 = performance.now(); setView(SLIDES[(SLIDES.indexOf(S.view) + 1) % SLIDES.length]); } raf = requestAnimationFrame(tick); }
+function startSlide() { if (!SLIDES.includes(S.view)) setView('ring'); t0 = performance.now(); raf = requestAnimationFrame(tick); timer = 1; $('#btnSlide').textContent = '⏸ Jeda slide'; $('#btnSlide').setAttribute('aria-pressed', 'true'); }
+function stopSlide() { cancelAnimationFrame(raf); timer = null; $('#prog').style.width = 0; $('#btnSlide').textContent = '▶ Putar slide'; $('#btnSlide').setAttribute('aria-pressed', 'false'); }
+$('#btnSlide').onclick = () => timer ? stopSlide() : startSlide();
+
+$('#today').textContent = fmtD(TODAY);
+$('#src').textContent = `Data: ${D.pt.sumber}`;
+$('#sub').textContent = `Database diperbarui ${fmtD(pd(D.pt.diperbarui))} · ${ROWS.length} orang tercatat`;
+buildChips();
+setView(new URLSearchParams(location.search).has('tv') ? 'ring' : 'ring');
+if (new URLSearchParams(location.search).has('tv')) startSlide();
+</script>
+</body>
+</html>
