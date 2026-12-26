@@ -1531,26 +1531,73 @@ $('dBody').addEventListener('click',async e=>{
   const f=$('iBody').querySelector('tr [data-f="st"]'); if(f){ f.focus(); f.closest('tr').scrollIntoView({block:'center'}); }
 });
 
-// ---- salin ringkasan absen untuk chat (format WhatsApp) ----
+// ---- salin laporan absen pagi untuk chat (format grup WA HRD KMI) ----
+const CHAT_KAT=['Staff','MTC','Assembly','Operator Welding','Crushing / Mixer Material','QC','PPIC','Setter / Leader','Dandory','Warehouse','Leader Produksi','Operator','PKL'];
+const nk=s=>String(s||'').toUpperCase().replace(/[^A-Z]/g,'');
+const CHAT_NAMA=(()=>{const m={},a={
+  'Staff':['RIZKI CAHAYA PRAMADANI','AHMAD ZAHRUL FIRDAUS','M ZAINAL ARIFIN','RIZKI ARDIANSYAH PUTRANTO'],
+  'MTC':['SUNARDI','ANUGRAH PRATAMA','PRIYO SANYOTO'],
+  'Assembly':['KAMALUDIN','SAEFUDIN','KELVIN DININGRAT'],
+  'Operator Welding':['ROBBI AREZA'],
+  'Crushing / Mixer Material':['RISKI ADILLAH'],
+  'QC':['ODIH ADITYA','ABDAN KHOIRI','INDRI NATASA HASTOMO','ARIEL RAYYAN KURNIAWAN','MHD AIRUL SYAHPUTRA','CANDRA YUDA','ROBI APIT AMBAR PRAYOGA'],
+  'PPIC':['LILIK SETYAWAN','ARROFI DARMAWAN','YEHEZKIEL TAMBUNAN','DEDEN ANDHIKA','REGA','FAISAL ANWAR'],
+  'Setter / Leader':['AHMAD MUZAINI','ERIK PRAMESA'],
+  'Dandory':['RIZAL HENDRIYANA','SHONU FIRMANSYAH','BIMA ARYA MASAGI','AGUS TRIYONO'],
+  'Warehouse':['M. HILDAN ARDABILI','M. RIZKI ADITIA','EDI ADITYA'],
+  'Leader Produksi':['SOBUR ARDANI','MUSA'],
+  '-':['SETIYA TRIYUDA','HADI WIJAYA','FITRIA OKTIAWANTI','OLIN MAHERSA','LANGIT PRIYANTO NUGROHO']};
+  for(const k in a) for(const n of a[k]) m[nk(n)]=k; return m;})();
+function katChat(p){
+  const m=CHAT_NAMA[nk(p.nama)]; if(m) return m;
+  const d=String(p.dept||'').toLowerCase();
+  if(/manajemen|accounting|hr\b|hr &|ga\b/.test(d)) return '-';
+  if(/pkl|magang|prakerin/.test(d)) return 'PKL';
+  if(/maint|mtc/.test(d)) return 'MTC';
+  if(/assembl/.test(d)) return 'Assembly';
+  if(/weld/.test(d)) return 'Operator Welding';
+  if(/crush|mixer/.test(d)) return 'Crushing / Mixer Material';
+  if(/\bqc\b|quality/.test(d)) return 'QC';
+  if(/warehouse|gudang/.test(d)) return 'Warehouse';
+  if(/ppic/.test(d)) return 'PPIC';
+  if(/setter/.test(d)) return 'Setter / Leader';
+  if(/dandor/.test(d)) return 'Dandory';
+  if(/leader/.test(d)) return 'Leader Produksi';
+  if(/engineer|staff/.test(d)||p.grup==='Staff') return 'Staff';
+  return 'Operator';
+}
+let CHAT_PREV={};   // orang di periode sebelumnya (untuk melihat shift terakhir di awal periode)
+function shiftTerakhir(p,t){   // perkiraan shift dari absen masuk terakhir (14 hari ke belakang)
+  const d=parse(t), q=CHAT_PREV[nk(p.nama)];
+  for(let i=1;i<=14;i++){ d.setDate(d.getDate()-1); let r=recFromDay(p,ymd(d)); if(!r.st&&q) r=recFromDay(q,ymd(d));
+    if(r.st==='H'&&r.masuk) return r.shift&&SHIFT[r.shift]?r.shift:shiftAuto(toMin(r.masuk)); }
+  return 'pagi';
+}
 function teksChat(t,ps){
-  const d=parse(t), L={H:'Masuk',I:'Izin',SKD:'Sakit (SKD)',A:'Alpa',OFF:'Off day',IP:'Cuti'};
-  const cnt={H:0,I:0,SKD:0,A:0,OFF:0,IP:0,'':0}, hadir={}, absen=[], kosong=[]; let nTelat=0;
+  const d=parse(t), L={I:'Izin',SKD:'Sakit',A:'Alpa',OFF:'OFF',IP:'Cuti'};
+  const SH=[['pagi'],['sore'],['malam']], box={pagi:{},sore:{},malam:{}};
+  const cnt={I:0,SKD:0,A:0,OFF:0,IP:0}; let total=0;
   for(const p of ps){
-    const r=recFromDay(p,t), st=r.st||'', nm=title(p.nama);
-    cnt[st in cnt?st:'']++;
-    if(!st){ kosong.push(`• ${nm} (${p.grup})`); continue; }
-    if(st!=='H'){ absen.push(`• ${nm} (${p.grup}) – ${L[st]}${r.n?' – '+r.n:''}`); continue; }
-    const c=hitung(r,tipeOf(p)); if(c.tl) nTelat++;
-    (hadir[p.grup]||(hadir[p.grup]=[])).push({m:toMin(r.masuk)??9999,s:`• ${nm} – ${r.masuk||'--:--'}${c.tl?` ⚠️ telat ${hhmm(c.tl)}`:''}${r.n?' – '+r.n:''}`});
+    const k=katChat(p); if(k==='-') continue;
+    total++;
+    const r=recFromDay(p,t), st=r.st||'';
+    let sh, val='';
+    if(st==='H'&&r.masuk){ sh=r.shift&&SHIFT[r.shift]?r.shift:shiftAuto(toMin(r.masuk)); val=r.masuk; }
+    else { sh=r.shift&&SHIFT[r.shift]?r.shift:st&&st!=='H'?'pagi':shiftTerakhir(p,t);   // tidak masuk → Shift 1, belum absen → shift terakhirnya
+      if(st&&st!=='H'){ const s2=st==='I'&&/sakit/i.test(r.n||'')?'SKD':st; cnt[s2]=(cnt[s2]||0)+1; val=L[s2]||s2; } }
+    const nm=title(p.nama).replace(/^M /,'M. ');
+    (box[sh][k]||(box[sh][k]=[])).push({nm,s:`${nm} = ${val}`});
   }
-  const g=grp==='Semua'?'':grp, HARI_P=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
-  const out=[`*LAPORAN ABSEN PAGI – PT KITADA MANUFACTURING INDONESIA*`,`${HARI_P[d.getDay()]}, ${d.getDate()} ${BULAN_P[d.getMonth()]} ${d.getFullYear()}${g?' · '+g:''}`,``,
-    `Hadir: *${cnt.H}* dari ${ps.length} orang${nTelat?` (telat ${nTelat})`:''}`,`Izin: ${cnt.I} · Sakit: ${cnt.SKD} · Alpa: ${cnt.A} · Cuti: ${cnt.IP} · Off: ${cnt.OFF}${cnt['']?` · Belum absen: ${cnt['']}`:''}`];
-  for(const G of GROUPS){ const h=hadir[G]; if(!h) continue;
-    out.push('',`*${G} (${h.length})*`,...h.map(x=>x.s)); }
-  if(absen.length) out.push('',`*Tidak masuk (${absen.length})*`,...absen);
-  if(kosong.length) out.push('',`*Belum absen (${kosong.length})*`,...kosong);
-  out.push('',`_Dikirim dari Dashboard Kehadiran KMI_`);
+  const out=['Update Absen PT. KITADA MANUFACTURING INDONESIA',`Tanggal ${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`,'(MASUK)'];
+  let no=0;   // nomor shift berurutan: shift yang ada orangnya saja (pagi = Shift 1, berikutnya Shift 2, dst.)
+  for(const [s] of SH){
+    const b=box[s]; if(!Object.keys(b).length) continue;
+    out.push('Shift '+(++no));
+    for(const k of CHAT_KAT){ if(!b[k]) continue; b[k].sort((x,y)=>x.nm.localeCompare(y.nm)); out.push(k,...b[k].map((x,i)=>`${i+1}.\t${x.s}`),''); }
+    out.push('');
+  }
+  const v=n=>n?' '+n:'';
+  out.push(`Total keseluruhan karyawan = ${total} karyawan`,`Izin =${v(cnt.I+cnt.IP)}`,`Sakit =${v(cnt.SKD)}`,`Alpa =${v(cnt.A)}`,`OFF =${v(cnt.OFF)}`,`Resign =`);
   return out.join('\n');
 }
 async function salinTeks(txt){
@@ -1562,6 +1609,9 @@ $('iCopy').addEventListener('click',async()=>{
   if(document.querySelector('#iBody tr.dirty')){ toast('Simpan dulu perubahan yang berkedip, baru salin.'); return; }
   const t=$('iTgl').value; if(!t) return;
   const ps=(await rosterFor(t)).sort((a,b)=>GROUPS.indexOf(a.grup)-GROUPS.indexOf(b.grup)||a.nama.localeCompare(b.nama));
+  CHAT_PREV={};
+  try{ const d0=parse(t); d0.setDate(d0.getDate()-14); const P0=periodOf(ymd(d0));
+    if(P0.id!==periodOf(t).id&&PERIODS.some(x=>x.id===P0.id)) for(const q of (await getPer(P0.id)).people) CHAT_PREV[nk(q.nama)]=q; }catch(e){}
   const txt=teksChat(t,ps);
   if(await salinTeks(txt)) toast('Laporan absen pagi tersalin. Tinggal tempel (Ctrl+V) di chat.');
   else { prompt('Salin teks ini (Ctrl+C):',txt); }
