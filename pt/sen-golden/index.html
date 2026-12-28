@@ -381,6 +381,30 @@ table.rk{width:100%;border-collapse:collapse}
 #vInp.mode-lain .ihead,#vInp.mode-lain #iRule,#vInp.mode-lain .itbl-wrap,#vInp.mode-lain #iFil,#vInp.mode-lain #iShift,#vInp.mode-lain #iIngat{display:none!important}
 #vInp:not(.mode-data) #iData{display:none!important}
 #vInp:not(.mode-kar) #iKar{display:none!important}
+#vInp:not(.mode-cek) #iCek{display:none!important}
+@keyframes blinkOranye{0%,100%{background:#ff8a1f;color:#111;box-shadow:0 0 0 2px #ff8a1f88}50%{background:#ff8a1f22;color:#ff8a1f;box-shadow:none}}
+#iCek .cekup{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 10px}
+#iCek .cekleg{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin:6px 0}
+#iCek .cekleg i{display:inline-block;width:18px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+#iCek .ctbl{border-collapse:separate;border-spacing:2px;font-size:12px}
+#iCek .ctbl th{position:sticky;top:0;background:var(--panel,#1b1d21);z-index:2;font-weight:600;color:var(--mute);padding:4px 2px;min-width:40px}
+#iCek .ctbl th.wk{color:#ff7a70}
+#iCek .ctbl td{text-align:center;padding:3px 2px;border-radius:5px;line-height:1.25;min-width:40px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+#iCek .ctbl td.cn,#iCek .ctbl th.cn{position:sticky;left:0;z-index:3;text-align:left;background:var(--panel,#1b1d21);min-width:170px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}
+#iCek .ctbl td.cn small{display:block;color:var(--mute);font-size:11px}
+#iCek td.ok{color:var(--ink)} #iCek td.lbr{background:transparent;color:var(--mute)}
+#iCek td.tdk{animation:blinkOranye 1s infinite;font-weight:800}
+#iCek td.beda{outline:2px solid #ff4b3e;color:#ff7a70;font-weight:700}
+#iCek td.blm{outline:1px dashed #f6c344}
+#iCek td.sts{color:var(--mute);font-weight:700}
+#iCek .cekmap{display:grid;gap:6px;margin-top:12px}
+#iCek .cekmap label{display:flex;gap:8px;align-items:center;font-size:13px}
+.cekdrop{display:grid;gap:4px;border:2px dashed #f6c344aa;border-radius:12px;padding:12px 16px;margin:8px 0 10px;cursor:pointer;background:#f6c34410}
+.cekdrop span{font-size:13px;color:var(--mute)} .cekdrop.over{background:#f6c34433;border-color:#f6c344} .cekdrop.ada{border-style:solid;border-color:#3ecf8e88;background:#3ecf8e10}
+.dms{display:inline-block;padding:2px 8px;border-radius:6px;font-size:calc(var(--fs)*.85);white-space:nowrap}
+.dms.tdk{animation:blinkOranye 1s infinite;font-weight:800}
+.dms.beda{outline:2px solid #ff4b3e;color:#ff7a70;font-weight:700}
+.dms.ok{color:#3ecf8e}.dms.na{color:var(--mute)}
 .hkb{display:inline-block;padding:2px 9px;border-radius:999px;font-size:calc(var(--fs)*.78);font-weight:700;white-space:nowrap}
 .hkb.red{background:#ff4b3e2e;color:#ff7a70}.hkb.yel{background:#f6c3442e;color:#f6c344}.hkb.grn{background:#2fc6a02e;color:#2fc6a0}.hkb.gry{background:#ffffff14;color:var(--mute)}
 #hkBody td{vertical-align:middle}#hkBody small{display:block;color:var(--mute);font-size:calc(var(--fs)*.75)}
@@ -639,7 +663,7 @@ html.kiosk .ctl,html.kiosk .acts,html.kiosk .prog,html.kiosk .pager{display:none
 
 <main class="view inp" id="vInp" hidden>
   <section class="box">
-    <div class="isub" role="group" aria-label="Bagian area HRD"><button type="button" data-m="harian" aria-pressed="true">✏️ Input harian</button><button type="button" data-m="data" aria-pressed="false">📄 Data tersimpan</button><button type="button" data-m="kar" aria-pressed="false">👥 Data karyawan</button></div>
+    <div class="isub" role="group" aria-label="Bagian area HRD"><button type="button" data-m="harian" aria-pressed="true">✏️ Input harian</button><button type="button" data-m="data" aria-pressed="false">📄 Data tersimpan</button><button type="button" data-m="kar" aria-pressed="false">👥 Data karyawan</button><button type="button" data-m="cek" aria-pressed="false">🔍 Cek mesin absen</button></div>
     <div class="ihead">
       <h3>Input absen harian</h3>
       <label>Tanggal <span class="iday"><button type="button" data-d="-1" title="Hari sebelumnya">◀</button><input type="date" id="iTgl"><button type="button" data-d="1" title="Hari berikutnya">▶</button><button type="button" data-d="k">Kemarin</button><button type="button" data-d="h">Hari ini</button></span></label>
@@ -659,12 +683,26 @@ html.kiosk .ctl,html.kiosk .acts,html.kiosk .prog,html.kiosk .pager{display:none
       <div class="dhead">
         <h3 style="margin:0 auto 0 0">Data absen tersimpan</h3>
         <label>Periode <select id="dPer"></select></label>
-        <label>Status <select id="dSt"><option value="">Semua</option><option value="H">Masuk</option><option value="T">Terlambat</option><option value="L">Lembur</option><option value="I">Izin</option><option value="SKD">Sakit (SKD)</option><option value="A">Alpa</option><option value="OFF">Off day</option><option value="IP">Cuti (IP)</option></select></label>
+        <label>Status <select id="dSt"><option value="">Semua</option><option value="H">Masuk</option><option value="T">Terlambat</option><option value="L">Lembur</option><option value="I">Izin</option><option value="SKD">Sakit (SKD)</option><option value="A">Alpa</option><option value="MX">⚠ Tidak absen di mesin</option><option value="MB">⚠ Beda dengan mesin</option><option value="OFF">Off day</option><option value="IP">Cuti (IP)</option></select></label>
         <label>Cari <input type="search" id="dCari" placeholder="Nama…"></label>
         <span class="isum" id="dSum"></span>
       </div>
+      <div class="cekdrop" id="cekDrop" tabindex="0" role="button" title="Tarik file .xls dari mesin absen ke sini, atau klik untuk memilih"><b>📥 Taruh file Lap. Log Absen di sini</b><span id="cekDropInfo">Tarik &amp; lepas file StandardReport.xls dari mesin absen, atau klik untuk memilih. Data inputmu akan dibandingkan dengan jam scan mesin (kolom <b>Mesin</b>).</span><input type="file" id="cekFile2" accept=".xls,.xlsx" class="vh"></div>
       <div id="dAntre"></div>
-      <div class="dwrap"><table class="itbl"><thead><tr><th>Tanggal</th><th>Nama</th><th>Status</th><th>Masuk</th><th>Pulang</th><th>Telat</th><th>Jam kerja</th><th>Lembur</th><th>Catatan</th><th>Diinput oleh</th><th></th></tr></thead><tbody id="dBody"></tbody></table></div>
+      <div class="dwrap"><table class="itbl"><thead><tr><th>Tanggal</th><th>Nama</th><th>Status</th><th>Masuk</th><th>Pulang</th><th>Mesin</th><th>Telat</th><th>Jam kerja</th><th>Lembur</th><th>Catatan</th><th>Diinput oleh</th><th></th></tr></thead><tbody id="dBody"></tbody></table></div>
+    </div>
+    <div id="iCek">
+      <div class="dhead">
+        <h3 style="margin:0 auto 0 0">Cek data mesin absen</h3>
+        <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:0 12px;min-height:40px;color:var(--ink)">📂 Pilih file mesin (.xls)<input type="file" id="cekFile" accept=".xls,.xlsx" class="vh"></label>
+        <label>Tampilkan <select id="cekFil"><option value="">Semua karyawan</option><option value="tdk">Yang ada tidak absen</option><option value="beda">Yang ada beda data</option><option value="masalah">Tidak absen / beda</option></select></label>
+        <label>Cari <input type="search" id="cekCari" placeholder="Nama…"></label>
+      </div>
+      <p class="rule" id="cekInfo">Pilih file laporan dari mesin absen (StandardReport.xls). Yang dibaca hanya sheet <b>Lap. Log Absen</b>. File dibaca di komputer ini saja, tidak diunggah ke mana pun.</p>
+      <div class="cekleg"><span><i style="background:#ff8a1f"></i>Tidak absen (tidak ada scan)</span><span><i style="outline:2px solid #ff4b3e"></i>Beda dengan data dashboard</span><span><i style="outline:1px dashed #f6c344"></i>Ada scan, belum diinput di dashboard</span><span>Abu-abu = hari libur (tidak ada yang scan)</span></div>
+      <span class="isum" id="cekSum"></span>
+      <div class="dwrap" style="max-height:70vh"><table class="ctbl"><thead id="cekHead"></thead><tbody id="cekBody"></tbody></table></div>
+      <div class="cekmap" id="cekMap"></div>
     </div>
     <div id="iKar">
       <div class="dhead">
@@ -1831,13 +1869,122 @@ function pOf(nama){
   const o=KAR[key(nama)]; return {nama,grup:o&&GROUPS.includes(o.bagian)?o.bagian:grupDari(o&&o.jabatan),dept:o&&o.jabatan||''};
 }
 function setMode(m){
-  $('vInp').classList.toggle('mode-data',m==='data'); $('vInp').classList.toggle('mode-kar',m==='kar'); $('vInp').classList.toggle('mode-lain',m!=='harian');
+  $('vInp').classList.toggle('mode-data',m==='data'); $('vInp').classList.toggle('mode-kar',m==='kar'); $('vInp').classList.toggle('mode-cek',m==='cek'); $('vInp').classList.toggle('mode-lain',m!=='harian');
   document.querySelectorAll('#vInp .isub button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
   if(m==='data'){ renderData(); riwLoad(); }
   if(m==='kar') bukaKar();
+  if(m==='cek') cekRender();
   if(m==='harian'&&canEdit()&&!document.querySelector('#iBody tr.dirty')) renderInput();
 }
 document.querySelector('#vInp .isub').addEventListener('click',e=>{ const b=e.target.closest('button[data-m]'); if(b) setMode(b.dataset.m); });
+// ---- cek data mesin absen: baca sheet "Lap. Log Absen" lalu bandingkan dengan data dashboard ----
+let CEK=null;
+const CEK_MAP='cekmap:'+(PT?PT.kode:'kmi');
+function cekPeta(){ try{ return JSON.parse(localStorage.getItem(CEK_MAP))||{}; }catch(e){ return {}; } }
+const cekNorm=s=>String(s||'').toUpperCase().replace(/[^A-Z]/g,'');
+const cekYmd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const cekMen=s=>{ const m=String(s||'').match(/(\d{1,2})[:.](\d{2})/); return m?(+m[1])*60+(+m[2]):null; };
+function cekLib(){ return window.XLSX?Promise.resolve():new Promise((res,rej)=>{ const s=document.createElement('script');
+  s.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js'; s.onload=res; s.onerror=()=>rej(new Error('pembaca Excel gagal dimuat, cek koneksi internet')); document.head.appendChild(s); }); }
+async function cekBaca(file){
+  await cekLib();
+  const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
+  const sn=wb.SheetNames.find(n=>/log\s*absen/i.test(n)); if(!sn) throw new Error('sheet "Lap. Log Absen" tidak ada di file ini');
+  const A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:''});
+  let awal='', akhir='';
+  for(const row of A.slice(0,8)) for(const c of row){ const m=String(c).match(/(\d{4}-\d{2}-\d{2})\s*~\s*(\d{4}-\d{2}-\d{2})/); if(m){ awal=m[1]; akhir=m[2]; } }
+  if(!awal) throw new Error('periode (Waktu Absen) tidak terbaca');
+  const hari=[]; for(const d=parse(awal); hari.length<62; d.setDate(d.getDate()+1)){ const x=cekYmd(d); hari.push(x); if(x>=akhir) break; }
+  const orang=[];
+  for(let i=0;i<A.length;i++){ const row=A[i]; if(String(row[0]).trim()!=='ID:') continue;
+    const cari=lbl=>{ const j=row.findIndex(c=>String(c).trim()===lbl); if(j<0) return ''; for(let k=j+1;k<row.length;k++) if(String(row[k]).trim()) return String(row[k]).trim(); return ''; };
+    const id=cari('ID:'), nm=cari('Nama:'), dept=cari('Dept.:'), nx=A[i+1]||[], scan={};
+    if(String(nx[0]).trim()!=='ID:') hari.forEach((t,k)=>{ const j=[...new Set(String(nx[k]||'').match(/\d{1,2}:\d{2}/g)||[])].sort((a,b)=>cekMen(a)-cekMen(b)); if(j.length) scan[t]=j; });
+    orang.push({id,nm,dept,scan}); }
+  const libur=new Set(hari.filter(t=>!orang.some(o=>o.scan[t])));
+  return {nama:file.name,awal,akhir,hari,orang,libur};
+}
+function cekCocok(roster){
+  const peta=cekPeta(), idx=new Map(roster.map(x=>[cekNorm(x.nama),x])), dipakai=new Map();
+  const buang=s=>s.replace(/(KMI|TBJ|SBJ|SGJ|HGP|HIKARI)$/,'');
+  for(const m of CEK.orang){ m.x=null; const n=cekNorm(m.nm), n2=buang(n);
+    let c=idx.get(n)||idx.get(n2);
+    if(!c&&n2.length>=4){ const k=roster.filter(x=>{ const r=cekNorm(x.nama); return r.length>=4&&(r.startsWith(n2)||n2.startsWith(r)); }); if(k.length===1) c=k[0]; }
+    if(c&&!dipakai.has(c.nama)){ m.x=c; dipakai.set(c.nama,m); } }
+  for(const nama in peta){ const m=CEK.orang.find(o=>o.id+'|'+o.nm===peta[nama]); const x=roster.find(r=>r.nama===nama);
+    if(m&&x){ const lama=dipakai.get(nama); if(lama) lama.x=null; if(m.x) dipakai.delete(m.x.nama); m.x=x; dipakai.set(nama,m); } }
+  return dipakai;
+}
+// Data mesin untuk satu baris Data tersimpan: null bila belum ada file / tanggal di luar file
+function cekSel(t,nama,r){
+  if(!CEK||!CEK.cocok||!CEK.hari.includes(t)) return null;
+  const m=CEK.cocok.get(nama); if(!m) return {k:'na',h:'tidak ketemu',tip:'Nama ini belum ketemu di mesin. Cocokkan di menu Cek mesin absen.'};
+  const s=m.scan[t]||[], tip='Mesin ('+m.nm+'): '+(s.length?s.join(', '):'tidak ada scan');
+  if(!s.length) return r.st==='H'?{k:'tdk',h:'✕ tidak absen',tip:tip+' · tercatat Masuk di dashboard'}:{k:'ok',h:'—',tip};
+  const j=esc(s[0])+(s.length>1?' – '+esc(s[s.length-1]):'');
+  if(r.st!=='H') return {k:'beda',h:j,tip:tip+' · di dashboard bukan Masuk'};
+  const a=cekMen(r.masuk), p=cekMen(r.pulang);
+  if(a!=null&&Math.abs(a-cekMen(s[0]))>10||p!=null&&s.length>1&&Math.abs(p-cekMen(s[s.length-1]))>10) return {k:'beda',h:j,tip:tip+' · jam beda lebih dari 10 menit'};
+  return {k:'ok',h:j,tip};
+}
+async function cekRoster(){ if(!HK) await bukaKar(); return hkRoster(); }
+async function cekSiap(){ if(!CEK) return; const roster=(await cekRoster()).filter(x=>(x.o?.aktif)!==false); CEK.cocok=cekCocok(roster); }
+async function cekMasuk(f){
+  if(!f) return; const info=t=>{ $('cekInfo').textContent=t; $('cekDropInfo').textContent=t; };
+  info('Membaca file…');
+  try{ CEK=await cekBaca(f); await cekSiap();
+    const d1=parse(CEK.awal), d2=parse(CEK.akhir);
+    $('cekDropInfo').innerHTML=`✅ <b>${esc(CEK.nama)}</b> · ${d1.getDate()} ${BULAN[d1.getMonth()]} – ${d2.getDate()} ${BULAN[d2.getMonth()]} ${d2.getFullYear()} · ${CEK.cocok.size} karyawan ketemu. Klik untuk ganti file.`;
+    $('cekDrop').classList.add('ada'); renderData(); await cekRender();
+  }catch(err){ info('Gagal membaca file: '+(err?.message||err)+'.'); $('cekDrop').classList.remove('ada'); } }
+async function cekRender(){
+  if(!canEdit()) return;
+  if(!CEK){ $('cekHead').innerHTML=''; $('cekBody').innerHTML=''; $('cekSum').innerHTML=''; $('cekMap').innerHTML=''; return; }
+  const roster=(await cekRoster()).filter(x=>(x.o?.aktif)!==false).filter(inGrp);
+  const dipakai=cekCocok(roster); CEK.cocok=dipakai; const q=$('cekCari').value.trim().toLowerCase(), fil=$('cekFil').value;
+  const HS=['Min','Sen','Sel','Rab','Kam','Jum','Sab'], LB={I:'Izin',SKD:'Sakit',A:'Alpa',OFF:'Off',IP:'Cuti'};
+  const hari=CEK.hari.filter(t=>t<=TODAY);
+  $('cekHead').innerHTML='<tr><th class="cn">Nama</th>'+hari.map(t=>{ const d=parse(t); return `<th class="${d.getDay()===0?'wk':''}">${HS[d.getDay()]}<br>${d.getDate()}</th>`; }).join('')+'</tr>';
+  let nTdk=0,nBeda=0,nBlm=0; const baris=[];
+  for(const x of roster){ const m=dipakai.get(x.nama); if(!m) continue;
+    let tdk=0,beda=0;
+    const sel=hari.map(t=>{
+      const s=m.scan[t]||[], r=(HRIN[t]||{})[x.nama], jam=s.length?esc(s[0])+(s.length>1?'<br>'+esc(s[s.length-1]):''):'';
+      const db=r?(r.st==='H'?`Dashboard: Masuk ${r.masuk||'?'}${r.pulang?' – '+r.pulang:''}`:'Dashboard: '+(LB[r.st]||r.st)):'Dashboard: belum diinput';
+      const mesin=s.length?'Mesin: '+s.join(', '):'Mesin: tidak ada scan';
+      if(!s.length){
+        if(r&&r.st!=='H') return `<td class="sts" title="${esc(mesin+' · '+db)}">${esc(LB[r.st]||r.st)}</td>`;
+        if(CEK.libur.has(t)&&!r) return `<td class="lbr" title="Hari libur: tidak ada yang scan">·</td>`;
+        tdk++; if(r) beda++;
+        return `<td class="tdk${r?' beda':''}" title="${esc(mesin+' · '+db)}">${r?'!':'✕'}</td>`; }
+      if(!r) { nBlm++; return `<td class="ok blm" title="${esc(mesin+' · '+db)}">${jam}</td>`; }
+      let b=r.st!=='H';
+      if(!b){ const a=cekMen(r.masuk), p=cekMen(r.pulang), s0=cekMen(s[0]), s1=cekMen(s[s.length-1]);
+        if(a!=null&&Math.abs(a-s0)>10) b=true;
+        if(p!=null&&s.length>1&&Math.abs(p-s1)>10) b=true; }
+      if(b) beda++;
+      return `<td class="ok${b?' beda':''}" title="${esc(mesin+' · '+db)}">${jam}</td>`; });
+    nTdk+=tdk; nBeda+=beda;
+    if(q&&!x.nama.toLowerCase().includes(q)&&!m.nm.toLowerCase().includes(q)) continue;
+    if(fil==='tdk'&&!tdk||fil==='beda'&&!beda||fil==='masalah'&&!tdk&&!beda) continue;
+    baris.push(`<tr><td class="cn" title="Di mesin: ${esc(m.nm)} (ID ${esc(m.id)})"><b>${esc(title(x.nama))}</b><small>Mesin: ${esc(m.nm)} · ID ${esc(m.id)}</small></td>${sel.join('')}</tr>`); }
+  $('cekBody').innerHTML=baris.join('')||`<tr><td class="cn" colspan="${hari.length+1}">Tidak ada yang cocok dengan pilihan ini.</td></tr>`;
+  const belum=roster.filter(x=>!dipakai.has(x.nama)), bebas=CEK.orang.filter(o=>!o.x&&Object.keys(o.scan).length).sort((a,b)=>a.nm.localeCompare(b.nm));
+  const d1=parse(CEK.awal), d2=parse(CEK.akhir);
+  $('cekInfo').innerHTML=`File <b>${esc(CEK.nama)}</b> · Lap. Log Absen ${d1.getDate()} ${BULAN[d1.getMonth()]} – ${d2.getDate()} ${BULAN[d2.getMonth()]} ${d2.getFullYear()} · ${dipakai.size} karyawan ditemukan di mesin. Arahkan kursor ke kotak untuk melihat jam mesin dan data dashboard.`;
+  $('cekSum').innerHTML=`<b style="color:#ff8a1f">${nTdk}</b> hari tidak absen · <b style="color:#ff7a70">${nBeda}</b> beda data · <b style="color:#f6c344">${nBlm}</b> ada scan belum diinput`;
+  const pk=cekPeta();
+  $('cekMap').innerHTML=belum.length?`<h4 style="margin:6px 0 0">Belum ketemu di mesin (${belum.length}) — pilih nama mesinnya:</h4>`+belum.map(x=>`<label><span style="min-width:200px">${esc(title(x.nama))}</span><select data-cek="${esc(x.nama)}"><option value="">— pilih nama di mesin —</option>${bebas.map(o=>`<option value="${esc(o.id+'|'+o.nm)}"${pk[x.nama]===o.id+'|'+o.nm?' selected':''}>${esc(o.nm)} (ID ${esc(o.id)})</option>`).join('')}</select></label>`).join(''):'';
+}
+['cekFile','cekFile2'].forEach(id=>$(id).addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; cekMasuk(f); }));
+$('cekDrop').addEventListener('click',e=>{ if(e.target.id!=='cekFile2') $('cekFile2').click(); });
+$('cekDrop').addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); $('cekFile2').click(); } });
+['dragenter','dragover'].forEach(ev=>$('cekDrop').addEventListener(ev,e=>{ e.preventDefault(); $('cekDrop').classList.add('over'); }));
+['dragleave','drop'].forEach(ev=>$('cekDrop').addEventListener(ev,e=>{ e.preventDefault(); $('cekDrop').classList.remove('over'); }));
+$('cekDrop').addEventListener('drop',e=>cekMasuk(e.dataTransfer.files[0]));
+$('cekFil').addEventListener('change',cekRender); $('cekCari').addEventListener('input',cekRender);
+$('cekMap').addEventListener('change',e=>{ const s=e.target.closest('select[data-cek]'); if(!s) return; const pk=cekPeta();
+  if(s.value) pk[s.dataset.cek]=s.value; else delete pk[s.dataset.cek]; localStorage.setItem(CEK_MAP,JSON.stringify(pk)); cekRender().then(()=>renderData()); });
 // ---- riwayat penginput & persetujuan Admin ----
 var RIW=null;
 const rk=(t,n)=>t+'|'+String(n).trim().toUpperCase();
@@ -1912,18 +2059,19 @@ function renderData(){
   for(const t in HRIN){ if(periodOf(t).id!==per) continue;
     for(const nama in HRIN[t]){ const r=HRIN[t][nama], p=pOf(nama); if(!inGrp(p)) continue;
       if(q&&!nama.toLowerCase().includes(q)) continue;
-      const c=hitung(r,tipeOf(p));
-      if(fs==='T'?!c.tl:fs==='L'?!c.lb:fs&&r.st!==fs) continue;
+      const c=hitung(r,tipeOf(p)); c.ms=cekSel(t,nama,r);
+      if(fs==='MX'?c.ms?.k!=='tdk':fs==='MB'?!(c.ms&&(c.ms.k==='tdk'||c.ms.k==='beda')):fs==='T'?!c.tl:fs==='L'?!c.lb:fs&&r.st!==fs) continue;
       rows.push({t,nama,p,r,c}); } }
   rows.sort((a,b)=>b.t.localeCompare(a.t)||GROUPS.indexOf(a.p.grup)-GROUPS.indexOf(b.p.grup)||a.nama.localeCompare(b.nama));
   const tgl=t=>{const d=parse(t);return `${HARI_S[d.getDay()]}, ${d.getDate()} ${BULAN[d.getMonth()]}`;};
   $('dBody').innerHTML=rows.map(({t,nama,p,r,c})=>`<tr><td>${tgl(t)}</td>
     <td class="nm"><span class="av">${av(p)}</span><span><b>${esc(title(nama))}</b><small>${esc(p.grup)}</small></span></td>
     <td><span class="dst ${r.st}">${L[r.st]||r.st}</span></td><td>${r.masuk?esc(r.masuk):(r.st==='H'?'<span class="dwarn">⚠ kosong</span>':'')}</td><td>${r.pulang?esc(r.pulang):(r.st==='H'&&r.masuk?'<span class="dwait">⏳ belum</span>':'')}</td>
+    <td>${c.ms?`<span class="dms ${c.ms.k}" title="${esc(c.ms.tip)}">${c.ms.h}</span>`:''}</td>
     <td class="calc">${c.tl?`<b style="color:#ff6b5f">${hhmm(c.tl)}</b>`:''}</td><td class="calc">${c.jk?koma(c.jk.toFixed(2)):''}</td>
     <td class="calc">${c.lb?`<b style="color:#f6c344">${koma(c.lb)} j</b>`:''}</td><td>${esc(r.n||'')}</td>
     <td>${olehHtml(t,nama)}</td>
-    <td class="act"><button type="button" data-t="${t}" data-n="${esc(nama)}">✏️ Edit</button><button type="button" class="del" data-del="1" data-t="${t}" data-n="${esc(nama)}">🗑 Hapus</button></td></tr>`).join('')||'<tr><td colspan="11">Belum ada data tersimpan untuk pilihan ini.</td></tr>';
+    <td class="act"><button type="button" data-t="${t}" data-n="${esc(nama)}">✏️ Edit</button><button type="button" class="del" data-del="1" data-t="${t}" data-n="${esc(nama)}">🗑 Hapus</button></td></tr>`).join('')||'<tr><td colspan="12">Belum ada data tersimpan untuk pilihan ini.</td></tr>';
   const tl=rows.filter(x=>x.c.tl).length, lb=rows.reduce((s,x)=>s+(x.c.lb||0),0);
   renderAntre();
   $('dSum').innerHTML=rows.length?`<b class="ok">${rows.length}</b> data · telat ${tl} · lembur ${koma(lb)} jam`:'';
