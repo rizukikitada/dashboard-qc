@@ -1070,7 +1070,7 @@ async function startSheet(){
   SHEET=url; $('hrdBtn').hidden=false;
   try{ sessionStorage.removeItem(AUTH_KEY); }catch(e){}
   const go=()=>sheetLoad().catch(e=>toast('Data absen dari Google Sheet tidak bisa dibaca: '+(e?.message||e)));
-  await go(); karLoad();
+  const kl=karLoad(); await go(); await kl;
   setInterval(()=>{ if(!document.querySelector('#iBody tr.dirty')) go(); },120000);
 }
 function renderAuth(){
