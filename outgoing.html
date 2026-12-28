@@ -19,7 +19,7 @@
   --ok:#3fbf73;--bad:#ef5b5b;--warn:#e8b030;--neutral:#5c5c5c;--accent:#4c95f5;--trend:#f5a55c;
   --pop:#2b2b2b;--shadow:0 4px 16px rgba(0,0,0,.5);
 }}
-*{box-sizing:border-box}
+*{box-sizing:border-box}[hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px}
 .wrap{display:flex;flex-direction:column;gap:14px;padding:14px;min-height:100vh}
 header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -212,7 +212,7 @@ table.over .bad{color:var(--bad);font-weight:600}
   #cetak .ttd div{width:150px;border:1px solid #000;text-align:center;padding:4px;height:86px}
 }
 .cek{border-left:4px solid var(--warn);background:var(--panel);border-radius:6px;padding:10px 12px;font-size:13px}
-.kiosk .cek{display:none}
+.kiosk .cek,.tv #cs-card{display:none}
 @media (max-width:700px){.grid{display:grid;grid-template-columns:minmax(0,1fr);overflow:visible}}
 </style>
 </head>
@@ -232,6 +232,7 @@ table.over .bad{color:var(--bad);font-weight:600}
     <a href="#dash" id="tab-dash" aria-current="page">📦 Outgoing</a>
     <a href="index.html#input">✏️ Input IPQC</a>
     <a href="#input" id="tab-input">📝 Input OQC</a>
+    <a href="checksheet.html" id="tab-cs" hidden>📋 Checksheet OQC</a>
   </nav>
   <div id="view-input" class="oqc" hidden>
     <section class="fcard" aria-labelledby="h-oqc">
@@ -291,6 +292,7 @@ table.over .bad{color:var(--bad);font-weight:600}
     <section class="card" id="o-check"><h2>Total Check per hari</h2><p class="sub">Dibagi per model.</p><div class="legend" id="lg"></div><div class="chart" id="c-check"></div></section>
     <section class="card" id="o-table"><h2>Rekap per part</h2><p class="sub">Urut dari NG terbanyak.</p><div class="tablewrap" id="c-table"></div></section>
   </div>
+  <section class="card" id="cs-card" hidden><h2>Checksheet OQC</h2><p class="sub">Mengikuti filter di atas. Foto dan cetakan dibuka di halaman Checksheet OQC (perlu PIN).</p><div class="tablewrap" id="cs-list"></div></section>
   <div class="cek" id="cek" hidden></div>
   </div>
 </div>
@@ -319,8 +321,9 @@ table.over .bad{color:var(--bad);font-weight:600}
       if (S.bulan === null) S.bulan = S.rows.length ? mk(d3.max(S.rows, (r) => r.t)) : '';
       $('updated').textContent = 'Data Google Sheets · update terakhir ' + d3.timeFormat('%d %b %Y %H:%M')(new Date()) + ' · refresh otomatis tiap 5 menit';
     } catch (e) { console.error(e); $('updated').textContent = 'Gagal memuat data: ' + e.message; }
+    try { S.cs = (await csv('700100301', 'V2:V')).map((r) => { try { return JSON.parse(r[0]); } catch (e) { return null; } }).filter((r) => r && r.no); } catch (e) { S.cs = S.cs || []; }
     render(); initForm();
-    if (S.api && !S.oqcOn) { try { const j = await (await fetch(S.api)).json(); S.oqcOn = j.oqc === true; } catch (e) { S.oqcOn = null; } validate(); }
+    if (S.api && !S.oqcOn) { try { const j = await (await fetch(S.api)).json(); S.oqcOn = j.oqc === true; $('tab-cs').hidden = j.checksheet !== true; } catch (e) { S.oqcOn = null; } validate(); }
   }
   const sum = (v) => { const o = { check: d3.sum(v, (r) => r.check), ok: d3.sum(v, (r) => r.ok), rep: d3.sum(v, (r) => r.rep), scr: d3.sum(v, (r) => r.scr) }; o.ng = o.rep + o.scr; o.r = o.check ? o.ng / o.check : 0; return o; };
   const fill = (el, opts, cur, all) => { el.replaceChildren(new Option(all, ''), ...opts.map(([v, l]) => new Option(l, v))); el.value = opts.some(([v]) => v === cur) ? cur : ''; return el.value; };
@@ -370,6 +373,15 @@ table.over .bad{color:var(--bad);font-weight:600}
       [fmt(r.check), fmt(r.ok), fmt(r.rep), fmt(r.scr), pct(r.r)].forEach((s, i) => { const c = tr.insertCell(); c.className = 'num' + (i === 4 && r.r > S.target ? ' bad' : ''); c.textContent = s; }); });
     el.replaceChildren(t);
   }
+  function drawCs() {
+    const d = (S.cs || []).filter((r) => (!S.bulan || r.tgl.slice(0, 7) === S.bulan) && (!S.model || r.model === S.model) && (!S.part || r.code === S.part)); $('cs-card').hidden = !d.length;
+    const t = document.createElement('table'); t.className = 'over'; const hd = t.createTHead().insertRow();
+    ['No laporan', 'Tanggal', 'Part', 'Check point NG', 'Detail NG', 'Diinput oleh'].forEach((x) => { const th = document.createElement('th'); th.textContent = x; hd.appendChild(th); });
+    const tb = t.createTBody();
+    d.slice(-20).reverse().forEach((r) => { const tr = tb.insertRow(), x = r.check.filter((c) => c.j === 'NG').map((c) => c.point).join(', ');
+      [r.no, r.tgl.split('-').reverse().join('/'), r.name, x || 'Semua OK', r.ng.map((n) => n.jenis + ' ' + n.qty + ' pcs').join(', ') || '–', r.by].forEach((v, i) => { const c = tr.insertCell(); c.textContent = v; if (i === 3 && x) c.className = 'bad'; }); });
+    $('cs-list').replaceChildren(t);
+  }
   function render() {
     const els = ['c-trend', 'c-part', 'c-check', 'c-table'].map($);
     if (!S.rows) return els.forEach((e) => msg(e, 'Data belum bisa dimuat dari Google Sheets.'));
@@ -383,6 +395,7 @@ table.over .bad{color:var(--bad);font-weight:600}
     $('lede').textContent = 'NG ratio Outgoing ' + pct(a.r) + ' (' + fmt(a.ng) + ' NG dari ' + fmt(a.check) + ' pcs dicek), ' + (over ? 'di atas' : 'di bawah') + ' target ' + pct(S.target) + '.';
     const bad = v.filter((r) => r.ok + r.rep + r.scr !== r.check); $('cek').hidden = !bad.length;
     $('cek').textContent = bad.length + ' baris perlu dicek (OK + NG tidak sama dengan Total Check): ' + bad.map((r) => day(new Date(r.t)) + ' ' + r.name).join(', ') + '.';
+    drawCs();
     if (!v.length) return els.forEach((e) => msg(e, 'Belum ada data untuk filter ini.'));
     const parts = d3.rollups(v, (q) => ({ ...sum(q), name: q[0].name, model: q[0].model }), (r) => r.code).map(([code, o]) => ({ code, ...o }));
     drawTrend(els[0], v); drawPart(els[1], parts); drawCheck(els[2], v); drawTable(els[3], parts);

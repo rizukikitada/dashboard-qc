@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checksheet OQC | PT Kitada Manufacturing Indonesia</title>
+<link rel="icon" href="logo.png">
+<style>
+:root{--fg:#1a1a1a;--muted:#5f5f5f;--bg:#f6f6f4;--panel:#fff;--line:#d9d9d4;--ok:#1e8e4e;--bad:#d23b3b;--warn:#b87900;--accent:#2f80ed;--sans:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--serif:Georgia,"Times New Roman",serif}
+@media (prefers-color-scheme: dark){:root{--fg:#ececec;--muted:#a8a8a8;--bg:#161616;--panel:#222;--line:#3c3c3c;--ok:#3fbf73;--bad:#ef5b5b;--warn:#e8b030;--accent:#4c95f5}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:15px var(--sans)}
+.wrap{max-width:900px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:50%;background:#fff;padding:2px}
+.company{margin:0;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted)}h1{margin:0;font:400 24px var(--serif)}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs a{font-weight:600;font-size:14px;white-space:nowrap;color:var(--muted);text-decoration:none;padding:8px 10px;border-bottom:3px solid transparent}.tabs a[aria-current]{color:var(--fg);border-color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+h2{font-size:17px;margin:0}h3{font-size:15px;margin:0}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.fld{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--muted);min-width:0}
+input,select,textarea{font:400 16px var(--sans);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;min-width:0}
+.auto{font-size:16px;font-weight:600;color:var(--fg);padding:10px;border:1px dashed var(--line);border-radius:8px;min-height:44px}.auto.ok{color:var(--ok)}.auto.bad{color:var(--bad)}
+.info{margin:0;font-size:14px;color:var(--muted)}.info b{color:var(--fg)}
+button,.btn{font:600 15px var(--sans);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;cursor:pointer;min-height:44px}
+button:disabled{opacity:.45;cursor:not-allowed}.main{background:var(--accent);border-color:var(--accent);color:#fff;font-size:17px;padding:13px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cp{border-top:1px solid var(--line);padding:10px 0;display:flex;flex-direction:column;gap:8px}
+.cp .hd{display:flex;gap:8px;align-items:flex-start}.cp .hd div{flex:1;min-width:0}.cp small{color:var(--muted);display:block;font-size:13px}
+.judge{font-weight:700;font-size:14px;min-width:34px;text-align:right}.judge.OK{color:var(--ok)}.judge.NG{color:var(--bad)}
+.sm{display:grid;grid-template-columns:repeat(5,1fr) 64px;gap:6px}.sm button{padding:0;height:50px;font-size:22px}.sm button small{display:block;font-size:10px;line-height:1;color:var(--muted);font-weight:400}
+.sm .O{color:var(--ok);border-color:var(--ok)}.sm .X{color:#fff;background:var(--bad);border-color:var(--bad)}.sm .X small{color:#fff}.sm .L{color:var(--warn);border-color:var(--warn)}
+.sm .all{font-size:13px;color:var(--ok)}
+.foto{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.foto .pic{width:132px;height:100px;border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;text-align:center;overflow:hidden;flex:none}
+.foto .pic img{width:100%;height:100%;object-fit:contain;background:#fff}.foto.big .pic{width:100%;height:220px}
+.foto label{display:inline-flex;align-items:center}.foto input{position:absolute;opacity:0;width:1px;height:1px;padding:0}.foto input:focus-visible+span{outline:2px solid var(--accent)}
+.ngi{border:1px solid var(--bad);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:10px}
+.st{margin:0;font-size:14px}.st.ok{color:var(--ok);font-weight:600}.st.bad{color:var(--bad);font-weight:600}
+.warn{border-left:4px solid var(--warn);background:var(--bg);padding:9px 11px;font-size:14px;border-radius:6px}
+.tw{overflow-x:auto}table.r{width:100%;border-collapse:collapse;font-size:14px}.r th,.r td{text-align:left;padding:7px 5px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.r th{font-size:12px;color:var(--muted)}.r .n{text-align:right}.r button{min-height:36px;padding:5px 10px;font-size:13px;white-space:nowrap}
+@media (max-width:600px){h1{font-size:20px}.tabs a{font-size:12px;padding:8px 5px}}
+#cetak{display:none}
+@media print{
+ @page{size:A4 portrait;margin:9mm}
+ html,body{background:#fff}.wrap{display:none}
+ #cetak{display:block;color:#000;font:11px "Century Gothic",Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #cetak .hal{border:2px solid #000;padding:5px;break-after:page}#cetak .hal:last-child{break-after:auto}
+ #cetak table{width:100%;border-collapse:collapse;table-layout:fixed}#cetak td,#cetak th{border:1px solid #000;padding:3px 5px;overflow-wrap:anywhere}
+ #cetak tr,#cetak figure{break-inside:avoid}
+ .kop td{height:80px}.kop img{width:42px;height:42px}.kop .j{font-size:22px;font-weight:700;text-align:center}.kop .b{display:flex;justify-content:space-between;margin-top:14px}
+ .gap{height:6px}.inf td{height:23px}.inf .k{font-weight:700;width:22%}.inf .sk{width:40%;vertical-align:top;font-weight:700}.inf .sk img{display:block;width:100%;height:150px;object-fit:contain;margin-top:3px}
+ .cek th{font-weight:700}.cek td{height:21px;text-align:center}.cek td.l{text-align:left;font-weight:700}
+ .tot th,.tot td{text-align:center}.tot td{height:42px;font-size:16px;font-weight:700}
+ .rem{border:2px solid #000;min-height:64px;padding:5px;margin:6px 0;white-space:pre-wrap}
+ .kaki{display:flex;justify-content:space-between;align-items:flex-start}.kaki table{width:270px!important}.kaki td{text-align:center}.kaki .tt td{height:52px}
+ .galeri{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.galeri figure{margin:0;border:1px solid #000;padding:5px}.galeri img{width:100%;height:215px;object-fit:contain}.galeri figcaption{font-size:12px;margin-top:4px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header><img class="logo" src="logo.png" alt=""><div><p class="company">PT KITADA MANUFACTURING INDONESIA</p><h1>OQC Checksheet</h1></div></header>
+ <nav class="tabs"><a href="outgoing.html">📦 Outgoing</a><a href="outgoing.html#input">📝 Input OQC</a><a href="checksheet.html" aria-current="page">📋 Checksheet OQC</a></nav>
+ <div class="warn" id="sys" role="status">Memuat data…</div>
+
+ <section class="card"><h2>1. Data part</h2>
+  <label class="fld">Part<select id="part"></select></label>
+  <p class="info" id="pinfo" hidden></p>
+  <div class="row">
+   <label class="fld">Tanggal<input type="date" id="tgl"></label>
+   <label class="fld">Shift<select id="shift"><option value="">–</option><option>1</option><option>2</option><option>3</option></select></label>
+   <label class="fld">Jam<input type="time" id="jam"></label>
+   <label class="fld">Machine no<input id="mesin" maxlength="20" autocomplete="off"></label>
+  </div>
+  <label class="fld">Material<input id="material" maxlength="80" autocomplete="off"></label>
+  <div class="fld">Foto part (pengganti sketch)<div id="fpart"></div></div>
+ </section>
+
+ <section class="card"><h2>2. Check point, 5 sampel</h2>
+  <p class="info">Ketuk kotak untuk mengganti: <b>O</b> OK → <b>X</b> NG → <b>∆</b> limit OK → kosong.</p>
+  <div id="cps"></div>
+ </section>
+
+ <section class="card"><h2>3. Hasil</h2>
+  <div class="row">
+   <label class="fld">Qty OK (pcs)<input type="number" id="ok" min="0" step="1" inputmode="numeric" placeholder="0"></label>
+   <label class="fld">Repair (pcs)<input type="number" id="rep" min="0" step="1" inputmode="numeric" placeholder="0"></label>
+   <label class="fld">NG Scrap (pcs)<input type="number" id="scr" min="0" step="1" inputmode="numeric" placeholder="0"></label>
+  </div>
+  <div class="row"><div class="fld">Total check<div class="auto" id="tot">–</div></div><div class="fld">NG %<div class="auto" id="pct">–</div></div></div>
+  <div id="ngbox" hidden style="display:flex;flex-direction:column;gap:10px"><h3>Detail NG dan foto</h3><p class="st" id="sisa"></p><div id="ngs" style="display:flex;flex-direction:column;gap:10px"></div><button type="button" id="addng">+ Tambah jenis NG</button></div>
+  <label class="fld">Remark<textarea id="remark" rows="2" maxlength="500"></textarea></label>
+  <div class="warn" id="dup" hidden></div>
+  <label class="fld">PIN pribadi Anda<input type="password" id="pin" autocomplete="off"></label>
+  <button type="button" class="main" id="save" disabled>Simpan checksheet</button>
+  <p class="st" id="st" role="status" aria-live="polite"></p>
+  <div class="row" id="after" hidden><button type="button" id="cetakbaru">🖨️ Cetak / simpan PDF</button></div>
+ </section>
+
+ <section class="card"><h2>Checksheet tersimpan</h2><p class="info">Foto hanya bisa dibuka dengan PIN. Isi PIN di atas, lalu ketuk Cetak.</p><p class="st" id="st2" role="status"></p><div class="tw" id="list"></div></section>
+</div>
+<div id="cetak"></div>
+<script src="https://cdn.jsdelivr.net/npm/d3-dsv@3.0.1/dist/d3-dsv.min.js"></script>
+<script>
+(function () {
+  const SHEET = '146gS0n_Yj9DZmjGtKnIi0ZqcJhNh6X5EcaKh9opIFEc';
+  const $ = (id) => document.getElementById(id), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const csv = async (g, r) => { const x = await fetch(`https://docs.google.com/spreadsheets/d/${SHEET}/gviz/tq?tqx=out:csv&headers=0&gid=${g}&range=${r}&_=${Date.now()}`, { cache: 'no-store' }); const t = await x.text(); if (!x.ok || /^\s*</.test(t)) throw new Error('Google Sheets tidak bisa dibaca'); return d3.csvParseRows(t); };
+  const pad = (n) => String(n).padStart(2, '0'), id2iso = (s) => { const m = String(s).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? `${m[3]}-${pad(m[2])}-${pad(m[1])}` : ''; }, iso2id = (s) => s.split('-').reverse().join('/');
+  const pct = (v) => (v * 100).toFixed(2).replace('.', ',') + '%', fmt = (n) => Number(n).toLocaleString('id-ID');
+  const kosong = () => ({ uid: 'cs-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10), code: '', hasil: [], ng: [], foto: '', shift: '', mesin: '', material: '', ok: '', rep: '', scr: '', remark: '', tgl: '', jam: '' });
+  const S = { f: kosong(), parts: new Map(), jenis: [], out: [], list: [], api: '', on: null, target: 0.02, busy: false, last: null, pesan: false };
+  const F = ['tgl', 'shift', 'jam', 'mesin', 'material', 'ok', 'rep', 'scr', 'remark'];
+  const q = (v) => { const n = Math.floor(Number(v)); return n > 0 ? n : 0; }, part = () => S.parts.get(S.f.code);
+
+  // Draft di HP: kalau browser tertutup saat membuka kamera, isian tidak hilang
+  function draft() { try { localStorage.setItem('oqc-cs', JSON.stringify(S.f)); } catch (e) { try { localStorage.setItem('oqc-cs', JSON.stringify({ ...S.f, foto: '', ng: S.f.ng.map((n) => ({ ...n, foto: '' })) })); } catch (_) {} } }
+  function ubah() { S.pesan = false; $('after').hidden = true; draft(); hitung(); }
+
+  function kecilkan(file) {
+    return new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image(); im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('Foto tidak bisa dibaca')); };
+      im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', 0.78)); }; im.src = u; });
+  }
+  function fotoBox(get, set, besar, nama) {
+    const b = el('div', 'foto' + (besar ? ' big' : '')), pic = el('div', 'pic');
+    const show = () => { if (get()) { const i = el('img'); i.src = get(); i.alt = nama; pic.replaceChildren(i); } else pic.textContent = 'Belum ada foto'; };
+    b.append(pic);
+    [['📷 Ambil foto', true], ['🖼️ Galeri', false]].forEach(([t, cam]) => { const l = el('label'), i = el('input'); i.type = 'file'; i.accept = 'image/*'; i.setAttribute('aria-label', t + ': ' + nama); if (cam) i.setAttribute('capture', 'environment');
+      i.onchange = async () => { if (!i.files[0]) return; pic.textContent = 'Memproses…'; try { set(await kecilkan(i.files[0])); ubah(); } catch (e) { $('st').className = 'st bad'; $('st').textContent = e.message; S.pesan = true; } i.value = ''; show(); };
+      l.append(i, el('span', 'btn', t)); b.append(l); });
+    show(); return b;
+  }
+
+  function gambarPart() {
+    const p = part(); $('pinfo').hidden = !p; $('pinfo').replaceChildren();
+    if (p) [['Part number', p.code], ['Model', p.model], ['Customer', p.customer], ['No Doc', p.doc]].forEach(([k, v], i) => $('pinfo').append(i ? ' · ' : '', k + ': ', el('b', '', v || '–')));
+    $('fpart').replaceChildren(fotoBox(() => S.f.foto, (v) => { S.f.foto = v; }, true, 'Foto part'));
+    const box = $('cps'); box.replaceChildren();
+    if (!p) { box.append(el('p', 'info', 'Pilih part dulu.')); return; }
+    if (S.f.hasil.length !== p.cp.length) S.f.hasil = p.cp.map(() => ['', '', '', '', '']);
+    p.cp.forEach((c, i) => {
+      const w = el('div', 'cp'), hd = el('div', 'hd'), d = el('div'), j = el('span', 'judge'), g = el('div', 'sm'); d.append(el('b', '', c.no + '. ' + c.point), el('small', '', c.std + ' · ' + c.method)); hd.append(d, j);
+      const bs = [0, 1, 2, 3, 4].map((k) => { const b = el('button'); b.type = 'button'; b.onclick = () => { const s = S.f.hasil[i]; s[k] = { '': 'O', O: 'X', X: 'L', L: '' }[s[k]]; upd(); ubah(); }; return b; });
+      const all = el('button', 'all', '5× O'); all.type = 'button'; all.setAttribute('aria-label', 'Semua sampel OK untuk ' + c.point); all.onclick = () => { S.f.hasil[i] = ['O', 'O', 'O', 'O', 'O']; upd(); ubah(); };
+      const upd = () => { const s = S.f.hasil[i]; bs.forEach((b, k) => { const v = s[k]; b.className = v; b.replaceChildren(el('small', '', String(k + 1)), v === 'L' ? '∆' : v || '·'); b.setAttribute('aria-label', `${c.point}, sampel ${k + 1}: ${{ '': 'kosong', O: 'OK', X: 'NG', L: 'limit OK' }[v]}`); }); const r = !s.join('') ? '' : s.includes('X') ? 'NG' : 'OK'; j.textContent = r; j.className = 'judge ' + r; };
+      upd(); g.append(...bs, all); w.append(hd, g); box.append(w);
+    });
+  }
+
+  function gambarNg() {
+    const p = part(), pilihan = [...new Set((p ? p.cp : []).map((c) => c.point))];
+    $('ngs').replaceChildren(...S.f.ng.map((n, i) => {
+      const w = el('div', 'ngi'), r = el('div', 'row'), l1 = el('label', 'fld', 'Jenis NG'), s = el('select'), l2 = el('label', 'fld', 'Qty (pcs)'), a = el('input'), l3 = el('label', 'fld', 'Keterangan'), k = el('input');
+      s.append(new Option('(pilih)', '')); [['Check point part ini', pilihan], ['Jenis NG lain', [...S.jenis.filter((x) => !pilihan.includes(x)), 'Lainnya']]].forEach(([t, v]) => { if (!v.length) return; const g = el('optgroup'); g.label = t; v.forEach((x) => g.append(new Option(x, x))); s.append(g); });
+      s.value = n.jenis; if (s.selectedIndex < 0) { s.value = ''; n.jenis = ''; } s.onchange = () => { n.jenis = s.value; ubah(); };
+      a.type = 'number'; a.min = 0; a.inputMode = 'numeric'; a.value = n.qty; a.oninput = () => { n.qty = a.value; ubah(); };
+      k.maxLength = 200; k.value = n.ket; k.placeholder = 'boleh kosong'; k.oninput = () => { n.ket = k.value; ubah(); };
+      l1.append(s); l2.append(a); l3.append(k); r.append(l1, l2); w.append(r, l3, fotoBox(() => n.foto, (v) => { n.foto = v; }, false, 'Foto NG ' + (i + 1)));
+      const x = el('button', '', 'Hapus'); x.type = 'button'; x.onclick = () => { S.f.ng.splice(i, 1); gambarNg(); ubah(); }; w.append(x); return w;
+    }));
+  }
+  const tambahNg = () => { S.f.ng.push({ jenis: '', qty: '', ket: '', foto: '' }); gambarNg(); };
+  $('addng').onclick = () => { if (S.f.ng.length < 10) { tambahNg(); ubah(); } };
+
+  function hitung() {
+    const f = S.f, ok = q(f.ok), ng = q(f.rep) + q(f.scr), t = ok + ng, x = f.hasil.some((s) => s.includes('X')), r = t ? ng / t : 0;
+    $('tot').textContent = t ? fmt(t) + ' pcs' : '–'; $('pct').textContent = t ? pct(r) : '–'; $('pct').className = 'auto' + (t ? (r > S.target ? ' bad' : ' ok') : '');
+    const perlu = ng > 0 || x || f.ng.length > 0; $('ngbox').style.display = perlu ? 'flex' : 'none'; $('ngbox').hidden = !perlu;
+    if ((ng > 0 || x) && !f.ng.length) { tambahNg(); draft(); }
+    const sum = f.ng.reduce((a, n) => a + q(n.qty), 0); $('sisa').className = 'st ' + (sum === ng ? 'ok' : 'bad'); $('sisa').textContent = `Detail ${sum} dari ${ng} pcs NG`;
+    const dup = S.out.filter((o) => o.tgl === f.tgl && o.code === f.code); $('dup').hidden = !dup.length;
+    $('dup').textContent = dup.length ? `Part ini sudah tercatat di Outgoing pada tanggal ini (${fmt(dup.reduce((a, o) => a + o.check, 0))} pcs). Kalau disimpan, jumlahnya bertambah.` : '';
+    const p = part(), b = p ? p.cp.find((_, i) => !(f.hasil[i] || []).join('')) : null, n = f.ng.findIndex((g) => !g.jenis || !q(g.qty) || !g.foto);
+    const why = !S.api || S.on === false ? 'penyimpanan checksheet belum diaktifkan.' : S.on == null ? 'mengecek sambungan ke Google…' : !p ? 'pilih part.' : !f.tgl ? 'isi tanggal.' : !f.foto ? 'ambil foto part.' : b ? `isi sampel "${b.point}".` : !t ? 'isi Qty OK atau NG.' : x && !ng ? 'ada sampel X, isi Repair atau NG Scrap.' : sum !== ng ? 'jumlah detail NG harus sama dengan total NG.' : n >= 0 ? `lengkapi detail NG ke-${n + 1} (jenis, qty, foto).` : !$('pin').value.trim() ? 'isi PIN pribadi Anda.' : '';
+    $('save').disabled = !!why || S.busy; if (!S.busy && !S.pesan) { $('st').className = 'st'; $('st').textContent = why ? 'Belum bisa disimpan: ' + why : 'Siap disimpan.'; }
+    return !why;
+  }
+  const isi = () => { F.forEach((k) => { $(k).value = S.f[k]; }); $('part').value = S.f.code; gambarPart(); gambarNg(); hitung(); };
+  F.forEach((k) => $(k).addEventListener('input', () => { S.f[k] = $(k).value; ubah(); }));
+  $('pin').addEventListener('input', () => { S.pesan = false; hitung(); });
+  $('part').onchange = () => { S.f.code = $('part').value; S.f.hasil = []; S.f.foto = ''; S.f.material = (part() || {}).material || ''; $('material').value = S.f.material; gambarPart(); gambarNg(); ubah(); };
+
+  const kirim = async (b) => { let r; try { r = await fetch(S.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) }); } catch (e) { throw new Error('Tidak bisa terhubung ke Google. Isian masih ada, tekan Simpan lagi. Data tidak akan tercatat dua kali.'); } const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Gagal'); return j; };
+  $('save').onclick = async () => {
+    if (S.busy || !hitung()) return; const f = S.f, pin = $('pin').value.trim(); S.busy = true; S.pesan = true; $('save').disabled = true; $('st').className = 'st'; $('st').textContent = 'Menyimpan data dan foto… jangan tutup halaman.';
+    try {
+      const j = await kirim({ form: 'checksheet', pin, uid: f.uid, tanggal: f.tgl, code: f.code, shift: f.shift, jam: f.jam, mesin: f.mesin, material: f.material, oqcOk: q(f.ok), repair: q(f.rep), scrap: q(f.scr), remark: f.remark, foto: f.foto, hasil: f.hasil, ng: f.ng.map((n) => ({ ...n, qty: q(n.qty) })) });
+      try { localStorage.setItem('qc-pin', pin); localStorage.removeItem('oqc-cs'); } catch (e) {}
+      S.last = j.rec ? { ...j.rec, foto: f.foto, ng: j.rec.ng.map((n, i) => ({ ...n, foto: f.ng[i].foto })) } : null;
+      S.f = { ...kosong(), tgl: f.tgl, shift: f.shift, jam: jamNow() }; S.busy = false; isi();
+      $('st').className = 'st ok'; $('st').textContent = `✔ Tersimpan oleh ${j.nama}. No laporan ${j.no}. Sudah masuk ke Dashboard Outgoing.`; $('after').hidden = !S.last; muat();
+    } catch (e) { S.busy = false; $('st').className = 'st bad'; $('st').textContent = '✖ ' + e.message; $('save').disabled = false; }
+  };
+
+  function daftar() {
+    if (!S.list.length) { $('list').replaceChildren(el('p', 'info', 'Belum ada checksheet.')); return; }
+    const t = el('table', 'r'), h = t.createTHead().insertRow(); ['No laporan', 'Part', 'Check', 'NG', 'Hasil', ''].forEach((x, i) => h.append(el('th', i === 2 || i === 3 ? 'n' : '', x))); const b = t.createTBody();
+    S.list.slice(-30).reverse().forEach((r) => { const tr = b.insertRow(); tr.append(el('td', '', r.no), el('td', '', r.name), el('td', 'n', fmt(r.ok + r.rep + r.scr)), el('td', 'n', fmt(r.rep + r.scr)), el('td', '', r.rep + r.scr ? 'Ada NG' : 'OK')); const td = tr.insertCell(), bt = el('button', '', '🖨️ Cetak'); bt.type = 'button'; bt.onclick = () => buka(r, bt); td.append(bt); });
+    $('list').replaceChildren(t);
+  }
+  async function buka(r, bt) {
+    const pin = $('pin').value.trim(), s = $('st2'); if (!pin) { s.className = 'st bad'; s.textContent = 'Isi PIN dulu di bagian 3.'; $('pin').focus(); return; }
+    bt.disabled = true; s.className = 'st'; s.textContent = 'Mengambil foto…';
+    try { const j = await kirim({ form: 'foto', pin, ids: [r.foto, ...r.ng.map((n) => n.foto)] }); s.textContent = ''; await cetak({ ...r, foto: j.foto[r.foto], ng: r.ng.map((n) => ({ ...n, foto: j.foto[n.foto] })) }); } catch (e) { s.className = 'st bad'; s.textContent = '✖ ' + e.message; }
+    bt.disabled = false;
+  }
+  $('cetakbaru').onclick = () => S.last && cetak(S.last);
+
+  async function cetak(r) {
+    const tb = (c, rows) => { const t = el('table', c); rows.forEach((cs) => { const tr = t.insertRow(); cs.forEach((c) => { if (c == null) return; const o = typeof c === 'object' && !c.nodeType ? c : { x: c }, e = el(o.th ? 'th' : 'td', o.c); if (o.x && o.x.nodeType) e.append(o.x); else e.textContent = o.x ?? ''; if (o.cs) e.colSpan = o.cs; if (o.rs) e.rowSpan = o.rs; if (o.w) e.style.width = o.w; if (o.bg) e.style.background = o.bg; tr.append(e); }); }); return t; };
+    const foto = (src) => { if (!src) return el('div', '', '(foto tidak tersedia)'); const i = el('img'); i.src = src; return i; };
+    const kop = () => { const a = el('div'), lg = el('img'); lg.src = 'logo.png'; a.append(lg, el('div', '', 'PT. Kitada Manufacturing Indonesia'), el('div', '', 'Quality Control Section')); const b = el('div'), bb = el('div', 'b'); bb.append(el('span', '', '*Outgoing Quality Control'), el('span', '', 'No Doc : ' + (r.doc || '-'))); b.append(el('div', 'j', 'OQC CHECKSHEET'), bb); return tb('kop', [[{ x: a, w: '25%' }, b]]); };
+    const tot = r.ok + r.rep + r.scr, hal = el('div', 'hal'), sk = el('div'); sk.append('Foto part :', foto(r.foto));
+    const T = (x, o) => ({ x, th: 1, ...o }), K = (x) => ({ x, c: 'k' });
+    const kaki = el('div', 'kaki'), lg = el('div'); ['Remark :', 'O  : OK', 'X  : NG', '∆  : LIMIT OK', 'No laporan : ' + r.no].forEach((x) => lg.append(el('div', '', x)));
+    const tt = tb('', [[{ x: 'QC Section', th: 1, cs: 2 }], ['Signed', 'Confirmed By'], ['', ''], ['Name : ' + r.by, 'Name :']]); tt.rows[2].className = 'tt'; kaki.append(tt, lg);
+    hal.append(kop(), el('div', 'gap'),
+      tb('inf', [[K('Machine no'), ': ' + r.mesin, { x: 'Date : ' + iso2id(r.tgl), c: 'sk' }], [K('Customer'), ': ' + r.customer, { x: sk, c: 'sk', rs: 6 }], [K('Model'), ': ' + r.model], [K('Part Name'), ': ' + r.name], [K('Part Number'), ': ' + r.code], [K('Shift / Time'), ': ' + [r.shift, r.jam].filter(Boolean).join(' / ')], [K('Material'), ': ' + r.material]]), el('div', 'gap'),
+      tb('cek', [[T('No', { rs: 2, w: '5%' }), T('Check Point', { rs: 2, w: '20%' }), T('Standard', { rs: 2, w: '19%' }), T('Checking Method', { rs: 2, w: '18%' }), T('Sample', { cs: 5 }), T('Judge', { cs: 2 })], [1, 2, 3, 4, 5].map((x) => T(x)).concat(T('OK'), T('NG')),
+        ...r.check.map((c) => [c.no, { x: c.point, c: 'l' }, c.std, c.method, ...c.s.map((v) => (v === 'L' ? '∆' : v)), c.j === 'OK' ? 'O' : '', c.j === 'NG' ? 'X' : '']), ...Array.from({ length: Math.max(0, 12 - r.check.length) }, () => Array(11).fill(''))]), el('div', 'gap'),
+      tb('tot', [[T('TOTAL CHECK'), T('REPAIR'), T('OK', { bg: '#00b050' }), T('NG SCRAP', { bg: '#ff4040' }), T('NG %')], [fmt(tot), fmt(r.rep), fmt(r.ok), fmt(r.scr), pct((r.rep + r.scr) / tot)]]),
+      el('div', 'rem', [r.remark, ...r.ng.map((n, i) => `NG ${i + 1}: ${n.jenis}, ${n.qty} pcs${n.ket ? ' (' + n.ket + ')' : ''}`)].filter(Boolean).join('\n')), kaki);
+    const out = [hal];
+    if (r.ng.length) { const h2 = el('div', 'hal'), g = el('div', 'galeri'); r.ng.forEach((n, i) => { const f = el('figure'); f.append(foto(n.foto), el('figcaption', '', `NG ${i + 1}: ${n.jenis}, ${n.qty} pcs${n.ket ? ' – ' + n.ket : ''}`)); g.append(f); }); h2.append(kop(), el('p', '', `Foto NG · ${r.name} (${r.code}) · ${iso2id(r.tgl)} · ${r.no}`), g); out.push(h2); }
+    $('cetak').replaceChildren(...out);
+    await Promise.all([...$('cetak').querySelectorAll('img')].map((i) => i.decode().catch(() => {})));
+    const j = document.title; document.title = r.no; window.print(); document.title = j;
+  }
+
+  const jamNow = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+  async function muat() {
+    try {
+      const [mc, mp, jn, tg, ap, out, li] = await Promise.all([csv('700100302', 'A2:I'), csv('1464389896', 'A2:D'), csv('1059781277', 'A2:A'), csv('1242265012', 'B2:B2'), csv('1242265012', 'B3:B3'), csv('700100200', 'A2:E'), csv('700100301', 'V2:V')]);
+      const mat = new Map(mp.map((r) => [r[0].trim(), (r[3] || '').trim()])); S.parts = new Map();
+      mc.forEach((r) => { const c = (r[0] || '').trim(); if (!c || !(r[6] || '').trim()) return; if (!S.parts.has(c)) S.parts.set(c, { code: c, name: r[1], model: r[2], customer: r[3], doc: r[4], material: mat.get(c) || '', cp: [] }); const p = S.parts.get(c); p.cp.push({ no: r[5] || String(p.cp.length + 1), point: r[6], std: r[7], method: r[8] }); });
+      S.jenis = jn.map((r) => r[0].trim()).filter(Boolean);
+      const t = parseFloat(String((tg[0] || [])[0]).replace(',', '.')); if (t > 0) S.target = t / 100;
+      const u = String((ap[0] || [])[0] || '').trim(); S.api = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u) ? u : '';
+      S.out = out.map((r) => ({ tgl: id2iso(r[0]), code: (r[1] || '').trim(), name: (r[2] || '').trim(), check: +String(r[4]).replace(/[.,]/g, '') || 0 })).filter((r) => r.tgl && r.code);
+      S.list = li.map((r) => { try { return JSON.parse(r[0]); } catch (e) { return null; } }).filter((r) => r && r.no);
+      const sel = $('part'), belum = new Map(S.out.filter((o) => !S.parts.has(o.code)).map((o) => [o.code, o.name])); sel.replaceChildren(new Option('(pilih part)', ''), ...[...S.parts.values()].map((p) => new Option(`${p.name} (${p.code})`, p.code)), ...[...belum].map(([c, n]) => { const o = new Option(`${n}: check point belum ada`, ''); o.disabled = true; return o; }));
+      if (!S.parts.has(S.f.code)) S.f.code = ''; sel.value = S.f.code; daftar();
+      if (S.on == null && S.api) { try { S.on = (await (await fetch(S.api)).json()).checksheet === true; } catch (e) { S.on = null; } }
+      $('sys').hidden = S.on === true; $('sys').textContent = S.on === false ? 'Penyimpanan checksheet belum diaktifkan. Form bisa dicoba, tetapi belum bisa disimpan.' : 'Belum tersambung ke Google. Muat ulang halaman.';
+    } catch (e) { console.error(e); $('sys').hidden = false; $('sys').textContent = 'Gagal memuat data: ' + e.message + '. Muat ulang halaman.'; }
+  }
+  (async () => {
+    try { const d = JSON.parse(localStorage.getItem('oqc-cs') || 'null'); if (d && d.uid) S.f = { ...kosong(), ...d }; $('pin').value = localStorage.getItem('qc-pin') || ''; } catch (e) {}
+    const d = new Date(); S.f.tgl = S.f.tgl || `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; S.f.jam = S.f.jam || jamNow();
+    const c = S.f.code; await muat(); if (c !== S.f.code) S.f.hasil = []; isi();
+  })();
+})();
+</script>
+</body>
+</html>
