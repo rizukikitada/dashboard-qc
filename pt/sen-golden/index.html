@@ -650,6 +650,7 @@ html.kiosk .ctl,html.kiosk .acts,html.kiosk .prog,html.kiosk .pager{display:none
       <label>Karyawan <select id="lWho"></select></label>
       <label>Jumlah bulan <select id="lBln"><option value="1">1 bulan (periode dipilih)</option><option value="2">2 bulan terakhir</option><option value="3">3 bulan terakhir</option></select></label>
       <button class="pri" id="lPrint">🖨 Cetak</button>
+      <button id="lXls" title="Unduh laporan sebagai file Excel ukuran A4">⬇ Excel</button>
     </div>
     <p class="rule">Mengikuti periode dan filter bagian yang dipilih di atas. Satu karyawan per halaman A4. Pilih 3 bulan untuk mencetak 3 bulan terakhir sampai periode yang dipilih, ditambah 1 halaman rekap. Kalau tombol Cetak tidak bereaksi, tekan Ctrl+P.</p>
     <div class="kdoc" id="lDoc"></div>
@@ -703,7 +704,7 @@ html.kiosk .ctl,html.kiosk .acts,html.kiosk .prog,html.kiosk .pager{display:none
 </dialog>
 
 <dialog id="dlgRk" aria-labelledby="rkTitle">
-  <div class="dhd"><div><h2 id="rkTitle">Rekap per orang</h2><p>Ketuk judul kolom untuk mengurutkan, ketuk baris untuk detail.</p></div><button class="close" aria-label="Tutup">✕</button></div>
+  <div class="dhd"><div><h2 id="rkTitle">Rekap per orang</h2><p>Ketuk judul kolom untuk mengurutkan, ketuk baris untuk detail.</p></div><button id="rkXls" class="pri" title="Unduh rekap sebagai file Excel ukuran A4">⬇ Unduh Excel</button><button class="close" aria-label="Tutup">✕</button></div>
   <div class="dbd"><table class="rk" id="rk"></table>
   <p class="note">% hadir = hari hadir ÷ (hari hadir + alpa + izin + sakit SKD + IP). Off day dan Minggu adalah libur, tidak dihitung sebagai absen. Tanpa keterangan = hari kerja tanpa catatan absen dan tanpa kode. Sumber: file KMI per periode, dicocokkan dengan sheet Rekap Absensi.</p></div>
 </dialog>
@@ -1003,17 +1004,22 @@ function hitung(r,tipe){
   const sh=r.shift&&SHIFT[r.shift]?r.shift:shiftAuto(ci);
   const margin=tipe==='p'?40:tipe==='s'?30:0;
   let late=ci-(SHIFT[sh].m-margin); if(late<-720) late+=1440; if(late>720) late-=1440; late=Math.max(0,late);
-  let F=0;
-  if(co!=null){ const eff=ci>480?ci:480; F=(co-eff+(eff>co?1440:0))/60-(r.ist?1:0); }   // Total Jam Kerja aktual (rumus KMI)
-  const G=Math.round(F*2)/2;                                                           // pembulatan 0,5
-  let lb=0;
-  if(tipe==='p'&&G>9.5) lb=r.ist?(G<=23?G-9:5):(G<=24?G-9:6);
-  if(tipe==='s'&&G>11.5) lb=r.ist?(G<=23.5?G-11:4):(G<=24?G-11:4);
-  const auto=lb>0&&co!=null&&((co>=1140&&co<1230)||(co>=450&&co<510))?0.5:0;
+  // pulang cepat: pulang sebelum jam selesai shift (mulai shift + 9 jam = 8 jam kerja + 1 jam istirahat) ikut dihitung telat
+  let cepat=0;
+  if(co!=null){ let e=(SHIFT[sh].m+540)%1440-co; if(e<-720) e+=1440; if(e>720) e-=1440; cepat=Math.max(0,e); }
+  let Fm=0;
+  if(co!=null){ const eff=ci>480?ci:480; Fm=co-eff+(eff>co?1440:0)-(r.ist?60:0); }   // Total Jam Kerja aktual dalam menit (rumus KMI)
+  const F=Fm/60, G=Math.round(F*2)/2;                                                  // pembulatan 0,5 (kolom Pembulatan)
+  // lembur dihitung per 1 jam penuh, sisa menit dibulatkan ke BAWAH (1 jam 59 menit = 1 jam)
+  let lbm=0;
+  if(tipe==='p'&&Fm>540) lbm=r.ist?(G<=23?Fm-540:300):(G<=24?Fm-540:360);
+  if(tipe==='s'&&Fm>660) lbm=r.ist?(G<=23.5?Fm-660:240):(G<=24?Fm-660:240);
+  const auto=lbm>0&&co!=null&&((co>=1140&&co<1230)||(co>=450&&co<510))?0.5:0;
   const pot=r.potong===''||r.potong==null?auto:+r.potong;
-  lb=Math.max(0,lb-pot);
-  const d={s:late>0?'T':'H',in:r.masuk,shift:sh,pot};
-  if(r.pulang) d.out=r.pulang; if(late) d.tl=late; if(F) d.jk=Math.round(F*100)/100; if(lb) d.lb=lb;
+  const lb=Math.floor(Math.max(0,lbm-pot*60)/60);
+  const tl=late+cepat;
+  const d={s:tl>0?'T':'H',in:r.masuk,shift:sh,pot};
+  if(r.pulang) d.out=r.pulang; if(tl) d.tl=tl; if(late&&cepat){ d.tm=late; } if(cepat) d.pc=cepat; if(F) d.jk=Math.round(F*100)/100; if(lb) d.lb=lb;
   return d;
 }
 function periodOf(t){
@@ -1236,7 +1242,7 @@ async function renderInput(){
   const d=parse(t);
   $('iRule').textContent=`${HARI[d.getDay()]}, ${d.getDate()} ${BULAN_P[d.getMonth()]} ${d.getFullYear()} masuk periode ${BULAN_P[parse(P.selesai).getMonth()]} ${parse(P.selesai).getFullYear()} (${P.dlabel}). Telat, jam kerja dan lembur dihitung otomatis dengan rumus file KMI. Enter = kolom berikutnya, Ctrl+S = simpan. Status bisa diketik hurufnya: M Masuk, I Izin, S Sakit, A Alpa, O Off, C Cuti.`;
   const opt=(v,o)=>Object.entries(o).map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('');
-  iRows=ps.map(p=>({p,orig:recFromDay(p,t),had:!!HRIN[t]?.[p.nama]}));
+  iRows=ps.map(p=>({p,orig:recFromDay(p,t),had:!!HRIN[t]?.[p.nama],guess:SH.get(p)}));
   $('iBody').innerHTML=iRows.map(({p,orig:r},i)=>`<tr data-i="${i}">
     <td class="nm"><span class="av">${av(p)}</span><span><b>${esc(title(p.nama))}</b><small>${esc(p.grup)} · ${({p:'Produksi',s:'Staff',m:'Manajemen'})[tipeOf(p)]}</small></span></td>
     <td><select data-f="st">${opt(r.st,{'':'—','H':'Masuk','I':'Izin','SKD':'Sakit (SKD)','A':'Alpa','OFF':'Off day','IP':'Cuti (IP)'})}</select></td>
@@ -1264,7 +1270,9 @@ function calcRow(i){
   const r=readRow(i), row=iRows[i], c=r.st?hitung(r,tipeOf(row.p)):{};
   const on=r.st==='H'; if(canEdit()) tr.querySelectorAll('[data-f="masuk"],[data-f="pulang"],[data-f="shift"],[data-f="ist"],[data-f="potong"]').forEach(e=>{ if(r.st) e.disabled=!on; else e.disabled=false; });
   tr.querySelector('[data-f="pulang"]').classList.toggle('waitp',on&&!!r.masuk&&!r.pulang);
-  tr.querySelector('[data-c="tl"]').innerHTML=on&&c.tl?`<b style="color:#ff6b5f">${hhmm(c.tl)}</b>`:on&&r.masuk?'0:00':'';
+  tr.querySelector('[data-c="tl"]').innerHTML=on&&c.tl?`<b style="color:#ff6b5f">${hhmm(c.tl)}</b>${c.pc?`<small style="display:block;color:#ff9b93">pulang cepat ${hhmm(c.pc)}</small>`:''}`:on&&r.masuk?'0:00':'';
+  const so=tr.querySelector('[data-f="shift"] option[value=""]');
+  if(so){ const a=r.masuk?shiftAuto(toMin(r.masuk)):row.guess||'pagi'; so.textContent=SHIFT[a].l+' · otomatis'; }
   tr.querySelector('[data-c="jk"]').innerHTML=on&&c.jk?`<b>${koma(c.jk.toFixed(2))}</b> → ${koma(Math.round(c.jk*2)/2)}`:'';
   tr.querySelector('[data-c="lb"]').innerHTML=on&&r.pulang?(c.lb?`<b style="color:#f6c344">${koma(c.lb)} j</b>`:'0')+(c.pot?` <small>(−${koma(c.pot)})</small>`:''):'';
   const dirty=!same(r,row.orig); tr.classList.toggle('dirty',dirty); tr.classList.toggle('done',!dirty&&!!r.st); updSum();
@@ -1756,7 +1764,7 @@ $('iCopy').addEventListener('click',async()=>{
 // ---- laporan format KMI (siap cetak) ----
 const tglK=t=>{const d=parse(t);return pad(d.getDate())+'-'+BULAN[d.getMonth()]+'-'+String(d.getFullYear()).slice(2)};
 const n2=v=>v?koma(Math.round(v*100)/100):'';
-const lapKop=lbl=>{const logo=document.querySelector('.logo')?.getAttribute('src')||''; return `<div class="kkop">${logo?`<img src="${logo}" alt="">`:''}<div><b>PT. SEN GOLDEN JAYA</b>ABSEN PT. SEN GOLDEN JAYA · ${esc(lbl)}</div></div>`;};
+const lapKop=lbl=>{const logo=document.querySelector('.logo')?.getAttribute('src')||''; return `<div class="kkop">${logo?`<img src="${logo}" alt="">`:''}<div><b>${esc(CO())}</b><span>ABSEN PT. SEN GOLDEN JAYA · ${esc(lbl)}</span></div></div>`;};
 const LAP_CODES=['A','I','OFF','SKD','IP'];
 function lapBlok(p,D,dts){
   const CODES=LAP_CODES;
@@ -1765,7 +1773,7 @@ function lapBlok(p,D,dts){
       const g=d.jk?Math.round(d.jk*2)/2:0, hk=work?(d.hk||1):0;
       T.a+=d.jk||0; T.g+=g; if(sun) T.lm+=d.lb||0; else T.lh+=d.lb||0; T.hk+=hk; T.tl+=d.tl||0; if(CODES.includes(s)) T[s]++;
       const k=c=>s===c?'1':'';
-      return `<tr${sun?' class="kmin"':''}><td>${tglK(t)}</td><td>${esc(d.in||(CODES.includes(s)?(s==='IP'?'Cuti':s):''))}</td><td>${esc(d.out||'')}</td><td>${n2(d.jk)}</td><td>${g?koma(g):''}</td><td>${!sun&&d.lb?koma(d.lb):''}</td><td>${sun&&d.lb?koma(d.lb):''}</td><td>${hk||''}</td><td>${d.tl?hhmm(d.tl):''}</td><td>${k('A')}</td><td>${k('I')}</td><td>${k('OFF')}</td><td>${k('SKD')}</td><td>${k('IP')}</td><td class="l">${esc(d.n||'')}</td></tr>`}).join('');
+      return `<tr${sun?' class="kmin"':''}><td>${tglK(t)}</td><td>${esc(d.in||(CODES.includes(s)?(s==='IP'?'Cuti':s):''))}</td><td>${esc(d.out||'')}</td><td>${n2(d.jk)}</td><td>${g?koma(g):''}</td><td>${!sun&&d.lb?koma(d.lb):''}</td><td>${sun&&d.lb?koma(d.lb):''}</td><td>${hk||''}</td><td>${d.tl?hhmm(d.tl):''}</td><td>${k('A')}</td><td>${k('I')}</td><td>${k('OFF')}</td><td>${k('SKD')}</td><td>${k('IP')}</td><td class="l">${esc([d.pc?'Pulang cepat '+hhmm(d.pc):'',d.n||''].filter(Boolean).join(' · '))}</td></tr>`}).join('');
     return {T,html:`<div class="kblk">${lapKop('Periode '+D.label)}
       <div class="kwho"><span><b>${esc(p.nama)}</b><br>${esc(p.dept||p.grup)}</span><span style="text-align:right">Bagian: ${esc(p.grup)}<br>Jam kerja 08:00 – 17:00</span></div>
       <table><thead><tr><th rowspan="2">Tanggal</th><th rowspan="2">Jam Datang</th><th rowspan="2">Jam Pulang</th><th colspan="2">Total Jam Kerja</th><th colspan="2">Lembur</th><th rowspan="2">Hari Kerja</th><th rowspan="2">Terlambat</th><th colspan="5">Keterangan</th><th rowspan="2">Catatan</th></tr>
@@ -1808,6 +1816,121 @@ async function renderLap(){
     return list.map(x=>x.html).join('')+(per.length>1?lapRekap(p,list):'');
   }).join(''))||'<p>Tidak ada data.</p>';
 }
+
+// ---- unduh Excel (.xlsx) siap cetak A4 ----
+const CO=()=>(document.querySelector('.co')?.textContent||'').trim();
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRCT[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;};
+function zipBlob(files){
+  const enc=new TextEncoder(), parts=[], cen=[]; let off=0;
+  for(const f of files){ const nm=enc.encode(f.name), d=typeof f.data==='string'?enc.encode(f.data):f.data, c=crc32(d);
+    const h=new DataView(new ArrayBuffer(30)); h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0x0800,true); h.setUint16(12,0x21,true);
+    h.setUint32(14,c,true); h.setUint32(18,d.length,true); h.setUint32(22,d.length,true); h.setUint16(26,nm.length,true);
+    parts.push(h,nm,d);
+    const z=new DataView(new ArrayBuffer(46)); z.setUint32(0,0x02014b50,true); z.setUint16(4,20,true); z.setUint16(6,20,true); z.setUint16(8,0x0800,true); z.setUint16(14,0x21,true);
+    z.setUint32(16,c,true); z.setUint32(20,d.length,true); z.setUint32(24,d.length,true); z.setUint16(28,nm.length,true); z.setUint32(42,off,true);
+    cen.push(z,nm); off+=30+nm.length+d.length; }
+  const cs=cen.reduce((a,x)=>a+x.byteLength,0), e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true); e.setUint32(12,cs,true); e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,e],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+const xe=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'');
+const colL=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=(i-m-1)/26;}return s;};
+// gaya sel: 1 judul, 2 tebal, 3 kepala tabel, 4 isi kiri, 5 isi tengah, 6 total, 7 hari Minggu, 8 catatan kecil, 9 tengah (ttd), 10 tebal kanan
+const XSTY=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<fonts count="4"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="14"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font><font><i/><sz val="8"/><color rgb="FF555555"/><name val="Arial"/></font></fonts>
+<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8E8E8"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF1D4D4"/></patternFill></fill></fills>
+<borders count="2"><border/><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="13"><xf/><xf fontId="1" applyFont="1"/><xf fontId="2" applyFont="1"/>
+<xf fontId="2" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf borderId="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
+<xf borderId="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf fontId="2" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf fillId="3" borderId="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf fontId="3" applyFont="1"/><xf applyAlignment="1"><alignment horizontal="center"/></xf>
+<xf fontId="2" applyFont="1" applyAlignment="1"><alignment horizontal="right"/></xf>
+<xf fontId="1" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="4"/></xf><xf fontId="2" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="5"/></xf></cellXfs></styleSheet>`;
+async function logoXls(){   // logo PT dari kepala dashboard → {bytes, ext, cx, cy}
+  const im=document.querySelector('.logo'), src=im?.getAttribute('src')||''; if(!src) return null;
+  try{ const b=new Uint8Array(await (await fetch(src)).arrayBuffer()), m=/^data:image\/(png|jpe?g)/i.exec(src);
+    const ext=m?(m[1].toLowerCase()==='png'?'png':'jpeg'):(b[0]===0x89?'png':'jpeg');
+    const w=im.naturalWidth||1, h=im.naturalHeight||1, px=40, k=Math.min(px/w,px/h);
+    return {bytes:b,ext,cx:Math.round(w*k*9525),cy:Math.round(h*k*9525)}; }catch(e){ return null; } }
+function xlsxBlob(sheets,logo){
+  const M='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  const files=sheets.map((sh,si)=>{
+    const W=[]; sh.rows.forEach(r=>r.forEach((c,ci)=>{ if(!c||[1,2,8,9,10,11,12].includes(c.s)) return; const n=String(c.v??'').length; W[ci]=Math.max(W[ci]||4,Math.min(32,n+2)); }));
+    const cols=Array.from({length:sh.ncol},(_,i)=>`<col min="${i+1}" max="${i+1}" width="${(W[i]||6)*1.15}" customWidth="1"/>`).join('');
+    const rows=sh.rows.map((r,ri)=>`<row r="${ri+1}"${r.some(c=>c&&c.s===3)?' ht="30" customHeight="1"':r[0]&&r[0].s===11?' ht="22" customHeight="1"':''}>`+r.map((c,ci)=>{ if(!c) return '';
+      const a=colL(ci)+(ri+1), st=c.s?` s="${c.s}"`:'';
+      return c.v===''||c.v==null?`<c r="${a}"${st}/>`:typeof c.v==='number'?`<c r="${a}"${st}><v>${c.v}</v></c>`:`<c r="${a}"${st} t="inlineStr"><is><t xml:space="preserve">${xe(c.v)}</t></is></c>`; }).join('')+'</row>').join('');
+    const mg=sh.merges.length?`<mergeCells count="${sh.merges.length}">${sh.merges.map(([a,b,c,d])=>`<mergeCell ref="${colL(b)}${a+1}:${colL(d)}${c+1}"/>`).join('')}</mergeCells>`:'';
+    const br=sh.breaks.length?`<rowBreaks count="${sh.breaks.length}" manualBreakCount="${sh.breaks.length}">${sh.breaks.map(b=>`<brk id="${b}" max="16383" man="1"/>`).join('')}</rowBreaks>`:'';
+    return {name:`xl/worksheets/sheet${si+1}.xml`,data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${M}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="14"/><cols>${cols}</cols><sheetData>${rows}</sheetData>${mg}<printOptions horizontalCentered="1"/><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="${sh.land?'landscape':'portrait'}" fitToWidth="1" fitToHeight="0"/>${br}${logo&&sh.logos.length?'<drawing r:id="rId1"/>':''}</worksheet>`};
+  });
+  const D='http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing', A='http://schemas.openxmlformats.org/drawingml/2006/main';
+  if(logo) sheets.forEach((sh,si)=>{ if(!sh.logos.length) return;
+    files.push({name:`xl/worksheets/_rels/sheet${si+1}.xml.rels`,data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing${si+1}.xml"/></Relationships>`},
+      {name:`xl/drawings/_rels/drawing${si+1}.xml.rels`,data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/logo.${logo.ext}"/></Relationships>`},
+      {name:`xl/drawings/drawing${si+1}.xml`,data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="${D}" xmlns:a="${A}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">`+
+        sh.logos.map((r,i)=>`<xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>19050</xdr:colOff><xdr:row>${r}</xdr:row><xdr:rowOff>19050</xdr:rowOff></xdr:from><xdr:ext cx="${logo.cx}" cy="${logo.cy}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${i+2}" name="Logo ${i+1}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${logo.cx}" cy="${logo.cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`).join('')+'</xdr:wsDr>'}); });
+  if(logo&&sheets.some(sh=>sh.logos.length)) files.push({name:`xl/media/logo.${logo.ext}`,data:logo.bytes});
+  const R='http://schemas.openxmlformats.org/officeDocument/2006/relationships', n=sheets.length;
+  files.push(
+    {name:'[Content_Types].xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${logo?`<Default Extension="${logo.ext}" ContentType="image/${logo.ext}"/>`:''}<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((sh,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`+(logo&&sh.logos.length?`<Override PartName="/xl/drawings/drawing${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>`:'')).join('')}</Types>`},
+    {name:'_rels/.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+    {name:'xl/workbook.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${M}" xmlns:r="${R}"><sheets>${sheets.map((s,i)=>`<sheet name="${xe(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`},
+    {name:'xl/_rels/workbook.xml.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${R}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${n+1}" Type="${R}/styles" Target="styles.xml"/></Relationships>`},
+    {name:'xl/styles.xml',data:XSTY});
+  return zipBlob(files);
+}
+function tblCells(tb){
+  const out=[], mg=[], occ=[];
+  [...tb.rows].forEach((tr,ri)=>{ occ[ri]=occ[ri]||[]; out[ri]=out[ri]||[]; let c=0;
+    for(const td of tr.cells){ while(occ[ri][c]) c++;
+      const rs=td.rowSpan||1, cs=td.colSpan||1;
+      let v=td.textContent.replace(/[▲▼]/g,'').trim(); if(/^-?\d+(,\d+)?$/.test(v)) v=+v.replace(',','.');
+      let st=td.tagName==='TH'?3:tr.classList.contains('ktot')?6:tr.classList.contains('kmin')?7:td.classList.contains('l')?4:5;
+      if(st===5&&typeof v==='string'&&v.length>9) st=4;
+      for(let a=0;a<rs;a++) for(let b=0;b<cs;b++){ (occ[ri+a]=occ[ri+a]||[])[c+b]=1; (out[ri+a]=out[ri+a]||[])[c+b]={v:a||b?'':v,s:st}; }
+      if(rs>1||cs>1) mg.push([ri,c,ri+rs-1,c+cs-1]); c+=cs; } });
+  return {rows:out,merges:mg,ncol:Math.max(...out.map(r=>r.length))};
+}
+function lembarXls(name,blocks,land){   // blocks: [{judul,sub,kiri,kanan,tb,cat}] — tiap blok satu halaman A4
+  const rows=[], merges=[], breaks=[], logos=[]; let ncol=1;
+  for(const b of blocks){
+    const T=tblCells(b.tb), n=T.ncol; ncol=Math.max(ncol,n);
+    if(rows.length) breaks.push(rows.length);
+    let r=rows.length; logos.push(r); rows.push([{v:b.judul,s:11}],[{v:b.sub,s:12}]); merges.push([r,0,r,n-1],[r+1,0,r+1,n-1]);
+    if(b.kiri||b.kanan){ const x=[{v:b.kiri||'',s:2}]; x[n-1]={v:b.kanan||'',s:10}; rows.push(x); }
+    rows.push([]);
+    const t0=rows.length; T.rows.forEach(x=>rows.push(x)); T.merges.forEach(([a,c,d,e])=>merges.push([a+t0,c,d+t0,e]));
+    if(b.cat){ rows.push([{v:b.cat,s:8}]); }
+    rows.push([],[]);
+    const pos=[n-6,n-4,n-2].map(x=>Math.max(0,x)), lab=['Dibuat oleh,','Diperiksa oleh,','Disetujui oleh,'], nm=['( HRD )','( ............ )','( ............ )'];
+    const a=[], z=[]; pos.forEach((c,i)=>{ a[c]={v:lab[i],s:9}; z[c]={v:nm[i],s:9}; });
+    r=rows.length; rows.push(a,[],[],[],z); pos.forEach(c=>merges.push([r,c,r,c+1],[r+4,c,r+4,c+1]));
+  }
+  return {name,rows,merges,breaks,logos,ncol,land};
+}
+const namaLembar=(s,pakai)=>{ let b=String(s).replace(/[\[\]:*?\/\\']/g,'').trim().slice(0,28)||'Lembar', x=b, i=2; while(pakai.has(x.toLowerCase())) x=b.slice(0,26)+' '+(i++); pakai.add(x.toLowerCase()); return x; };
+const namaFile=s=>s.replace(/[\\\/:*?"<>|]/g,'').replace(/\s+/g,' ').trim()+'.xlsx';
+function unduh(blob,nama){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=nama; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); }
+$('rkXls').addEventListener('click',async()=>{
+  const sub='Rekap absensi per orang · Periode '+DATA.label+(grp!=='Semua'?' · Bagian '+grp:'');
+  const sh=lembarXls('Rekap',[{judul:CO(),sub,tb:$('rk'),cat:'% hadir = hari hadir ÷ (hadir + alpa + izin + sakit SKD + IP). Telat termasuk pulang cepat. Off day dan Minggu tidak dihitung sebagai absen.'}],true);
+  unduh(xlsxBlob([sh],await logoXls()),namaFile('Rekap absensi '+CO()+' '+DATA.label));
+});
+$('lXls').addEventListener('click',async()=>{
+  const bl=[...$('lDoc').querySelectorAll('.kblk')]; if(!bl.length){ toast('Laporan belum siap, tunggu sebentar.'); return; }
+  const per=new Map();
+  for(const k of bl){ const sp=k.querySelectorAll('.kwho > span'), nama=sp[0]?.querySelector('b')?.textContent||'Laporan';
+    (per.get(nama)||per.set(nama,[]).get(nama)).push({judul:k.querySelector('.kkop b')?.textContent||CO(),sub:k.querySelector('.kkop span')?.textContent||'',
+      kiri:sp[0]?sp[0].innerText.replace(/\s*\n\s*/g,' · '):'',kanan:sp[1]?sp[1].innerText.replace(/\s*\n\s*/g,' · '):'',tb:k.querySelector('table')}); }
+  const pakai=new Set(), sheets=[...per].map(([nama,b])=>lembarXls(namaLembar(title(nama),pakai),b,false));
+  const one=sheets.length===1?' '+title([...per.keys()][0]):'';
+  unduh(xlsxBlob(sheets,await logoXls()),namaFile('Laporan absen '+CO()+one+' '+DATA.label));
+});
 $('lWho').addEventListener('change',renderLap);
 $('lBln').addEventListener('change',renderLap);
 $('lPrint').addEventListener('click',()=>{ try{ window.print(); }catch(e){ toast('Tekan Ctrl+P untuk mencetak.'); } });
