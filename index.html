@@ -106,6 +106,7 @@ table.over .bad{color:var(--bad);font-weight:600}
 .seg.mini button{padding:3px 10px;font-size:12px}
 .tv .tabs{display:none}
 .tv #sheet-link{display:none}
+.tv #card-fa{display:none}.warn a,.note a,.sub a{color:var(--accent)}
 .tv #view-dash{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
 /* Mode TV */
 .wrap.tv{height:100vh;min-height:0;overflow:auto;padding:8px 16px;gap:6px}
@@ -232,6 +233,7 @@ table.over .bad{color:var(--bad);font-weight:600}
   </div>
 
   <div id="view-input" hidden>
+    <div class="warn" style="margin-bottom:14px"><b>Input harian sekarang di <a href="https://rizukikitada.github.io/layout-pabrik-kmi/dashboard.html" target="_blank" rel="noopener">layout pabrik ↗</a></b> dan masuk ke dashboard otomatis. Form ini hanya untuk koreksi: isi TOTAL satu hari untuk part itu, karena angka di sini menggantikan angka dari layout.</div>
     <div class="form">
       <section class="fcard" aria-labelledby="h-part">
         <h2 id="h-part"><span class="step">1</span>Data part</h2>
@@ -359,7 +361,12 @@ table.over .bad{color:var(--bad);font-weight:600}
       <div class="fotobox" id="c-foto"></div>
     </section>
   </div>
-  <p class="note">Cara input: buka Google Sheets → sheet "Input Harian" (Tanggal, Part Code, Total Process, Total OK, Qty NG) dan "Input NG Detail" (Tanggal, Shift, Part Code, No Mesin, Jenis NG, Qty NG). Dashboard membaca data otomatis dan refresh tiap 5 menit.</p>
+  <section class="card" id="card-fa" style="margin-top:14px">
+    <h2>IPQC First Article</h2>
+    <p class="sub">Dari layout pabrik (form KMI-CS-QC-B-001). ✔ = 3 sampel OK, ✖ = ada sampel NG. Lihat atau cetak checksheet di <a href="https://rizukikitada.github.io/layout-pabrik-kmi/dashboard.html" target="_blank" rel="noopener">layout pabrik ↗</a></p>
+    <div class="tablewrap" id="c-fa"></div>
+  </section>
+  <p class="note">Input harian tim QC: <a href="https://rizukikitada.github.io/layout-pabrik-kmi/dashboard.html" target="_blank" rel="noopener">layout pabrik</a> → ketuk mesin → isi OK / NG. Data masuk ke sini otomatis tiap 5 menit. Tab Input IPQC hanya untuk koreksi.</p>
   </div>
 </div>
 
@@ -376,7 +383,11 @@ table.over .bad{color:var(--bad);font-weight:600}
   const fmtPct = (v) => (v * 100).toFixed(2).replace('.', ',') + '%';
   const fmtDay = d3.utcFormat('%d %b');
   const fmtMonth = d3.utcFormat('%B %Y');
-  const S = { harian: null, ng: null, parts: [], jenis: [], foto: new Set(), api: '', target: 0.02, f: { bulan: '', model: '', part: '', material: '' }, metric: 'ratio', by: 'model', err: null };
+  // Data QC dari dashboard layout pabrik (tempat input harian tim QC). Dipakai mulai tanggal MULAI;
+  // kalau part + tanggal yang sama ada di sheet Input Harian, angka sheet yang dipakai (koreksi).
+  const LAY = { api: 'https://script.google.com/macros/s/AKfycbyJBSEwmPBBbJfFYi_STSoDITXYnaHjCRdEYLypeYYQ5yj1KpnRqTVZkcblPww6BdZR/exec', js: 'https://rizukikitada.github.io/layout-pabrik-kmi/api.js',
+    mulai: Date.UTC(2026, 11, 25), alias: { M087C001: 'M087C00Z', M088C001: 'M088C00Z', M085C102: 'M085C102 N' }, belum: '(jenis belum diisi)' };
+  const S = { sheetHarian: null, sheetNg: null, qclog: null, fa: null, layAt: null, layErr: false, harian: null, ng: null, parts: [], jenis: [], foto: new Set(), api: '', target: 0.02, f: { bulan: '', model: '', part: '', material: '' }, metric: 'ratio', by: 'model', err: null };
   const $ = (id) => document.getElementById(id);
 
   // ---------- parsing ----------
@@ -404,19 +415,72 @@ table.over .bad{color:var(--bad);font-weight:600}
       S.jenis = mj.map((r) => String(r[0] || '').trim()).filter(Boolean);
       const PM = new Map(S.parts.map((p) => [p.code, p]));
       const apiUrl = st3[0] ? String(st3[0][0] || '').trim() : ''; S.api = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(apiUrl) ? apiUrl : '';
-      S.harian = h.map((r) => ({ t: date(r[0]), code: String(r[1] || '').trim(), process: num(r[2]), check: num(r[3]), ng: num(r[4]), name: String(r[5] || '').trim(), model: String(r[6] || '').trim(), by: String(r[8] || '').trim() }))
+      S.sheetHarian = h.map((r) => ({ t: date(r[0]), code: String(r[1] || '').trim(), process: num(r[2]), check: num(r[3]), ng: num(r[4]), name: String(r[5] || '').trim(), model: String(r[6] || '').trim(), by: String(r[8] || '').trim() }))
         .filter((r) => r.t != null && r.code).map((r) => { const p = PM.get(r.code); if (p) { r.name = r.name && r.name !== 'KODE TIDAK ADA' ? r.name : p.name; r.model = r.model || p.model; } r.material = (p && p.material) || NOMAT; r.pw = (p && p.pw) || 0; r.gw = (p && p.gw) || 0; return r; });
-      S.ng = n.map((r) => ({ t: date(r[0]), shift: String(r[1] || '').trim(), code: String(r[2] || '').trim(), mesin: String(r[3] || '').trim(), jenis: String(r[4] || '').trim() || '(kosong)', qty: num(r[5]), name: String(r[6] || '').trim(), model: String(r[7] || '').trim() }))
+      S.sheetNg = n.map((r) => ({ t: date(r[0]), shift: String(r[1] || '').trim(), code: String(r[2] || '').trim(), mesin: String(r[3] || '').trim(), jenis: String(r[4] || '').trim() || '(kosong)', qty: num(r[5]), name: String(r[6] || '').trim(), model: String(r[7] || '').trim() }))
         .filter((r) => r.t != null && r.qty > 0).map((r) => { const p = PM.get(r.code); if (p) { r.name = r.name && r.name !== 'KODE TIDAK ADA' ? r.name : p.name; r.model = r.model || p.model; } r.material = (p && p.material) || NOMAT; return r; });
       if (st[0] && st[0][0]) { const s = String(st[0][0]); const v = num(s); S.target = /%/.test(s) ? v / 100 : (v > 1 ? v / 100 : v) || 0.02; }
       S.err = null;
-      if (!S.f.bulan) { const last = d3.max(S.harian, (r) => r.t); if (last != null) S.f.bulan = monthKey(last); }
-      $('updated').textContent = 'Data Google Sheets · update terakhir ' + d3.timeFormat('%d %b %Y %H:%M')(new Date()) + ' · refresh otomatis tiap 5 menit';
+      S.sheetAt = new Date(); gabung();
     } catch (e) {
       console.error(e); S.err = String(e.message || e);
       $('updated').textContent = 'Gagal memuat data: ' + S.err;
     }
     render(); initForm();
+  }
+
+  // ---------- data QC dari layout pabrik ----------
+  async function loadLayout() {
+    try {
+      let api = LAY.api; try { const m = (await (await fetch(LAY.js, { cache: 'no-store' })).text()).match(/https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/); if (m) api = m[0]; } catch (e) { /* pakai alamat bawaan */ }
+      const hari = Math.min(92, Math.ceil((Date.now() - LAY.mulai) / 864e5) + 1);
+      const ambil = async (q) => { const r = await fetch(api + '?' + q, { cache: 'no-store' }), j = await r.json(); if (!Array.isArray(j.log)) throw new Error(j.error || 'data layout tidak terbaca'); return j.log; };
+      const [q, fa] = await Promise.all([ambil('qclog=' + hari), ambil('ipqc=' + hari).catch(() => null)]);
+      S.qclog = q; if (fa) S.fa = fa; S.layAt = new Date(); S.layErr = false;
+    } catch (e) { console.error(e); S.layErr = true; }
+    if (S.sheetHarian) { gabung(); render(); initForm(); }
+  }
+  const mesinNo = (id) => { const m = String(id || '').match(/-([a-z])0*(\d+)$/i); return !m ? '' : m[1].toLowerCase() === 'e' ? m[2] : (m[1] + m[2].padStart(2, '0')).toUpperCase(); };
+  function gabung() {
+    const PM = new Map(S.parts.map((p) => [p.code, p])), manual = new Set(S.sheetHarian.map((r) => r.t + '|' + r.code)), G = new Map();
+    const kode = (c) => (PM.has(c) ? c : PM.has(LAY.alias[c]) ? LAY.alias[c] : c);
+    (S.qclog || []).forEach((x) => {
+      const t = date(x.day), ok = +x.ok || 0, ng = +x.ng || 0;
+      if (t == null || t < LAY.mulai || x.batal || x.trial || ok + ng <= 0) return;   // baris PLAN, batal, dan trial tidak dihitung
+      const cs = String(x.code || '').split('/').map((c) => c.trim()).filter(Boolean); if (!cs.length) return;
+      const bagi = (v, i) => Math.floor(v / cs.length) + (i < v % cs.length ? 1 : 0);
+      cs.forEach((c, i) => {
+        const sisi = cs.length === 2 && (x.rh || x.lh) ? (i ? x.lh : x.rh) || { ok: 0, ng: 0 } : { ok: bagi(ok, i), ng: bagi(ng, i) };
+        const code = kode(c), k = t + '|' + code, o = +sisi.ok || 0, n = +sisi.ng || 0; if (o + n <= 0 || manual.has(k)) return;
+        const p = PM.get(code), g = G.get(k) || { t, code, process: 0, check: 0, ng: 0, name: p ? p.name : code, model: p ? p.model : '', material: (p && p.material) || NOMAT, pw: (p && p.pw) || 0, gw: (p && p.gw) || 0, orang: new Set(), mesin: new Map(), layout: true };
+        g.check += o; g.ng += n; g.process += o + n; if (x.by) g.orang.add(String(x.by).trim()); if (n) g.mesin.set(mesinNo(x.machine), (g.mesin.get(mesinNo(x.machine)) || 0) + n); G.set(k, g);
+      });
+    });
+    const L = [...G.values()].sort((a, b) => a.t - b.t || d3.ascending(a.code, b.code)); L.forEach((r) => { r.by = [...r.orang].join(', '); });
+    S.harian = [...S.sheetHarian, ...L];
+    // NG dari layout belum punya jenis: sisa yang belum dirinci di sheet Input NG Detail tetap ditampilkan
+    const rinci = d3.rollup(S.sheetNg, (v) => d3.sum(v, (r) => r.qty), (r) => r.t + '|' + r.code), N = [];
+    L.forEach((r) => { let ada = rinci.get(r.t + '|' + r.code) || 0; r.mesin.forEach((q, mesin) => { const pakai = Math.min(ada, q); ada -= pakai; if (q > pakai) N.push({ t: r.t, shift: '', code: r.code, mesin, jenis: LAY.belum, qty: q - pakai, name: r.name, model: r.model, material: r.material }); }); });
+    S.ng = [...S.sheetNg, ...N];
+    if (!S.bulanDipilih) { const last = d3.max(S.harian, (r) => r.t); if (last != null) S.f.bulan = monthKey(last); }
+    const jam = d3.timeFormat('%d %b %Y %H:%M'), asing = [...new Set(L.filter((r) => !PM.has(r.code)).map((r) => r.code))];
+    $('updated').textContent = 'Data Google Sheets · update terakhir ' + jam(S.sheetAt) + ' · refresh otomatis tiap 5 menit · ' + (S.layAt ? 'Layout pabrik: ' + jam(S.layAt) + (S.layErr ? ' (sambungan terakhir gagal)' : '') : S.layErr ? '⚠ Data QC dari layout pabrik belum bisa dimuat, angka mulai 25 Des bisa kurang' : 'memuat data layout pabrik…')
+      + (asing.length ? ' · ⚠ Belum ada di Master Part: ' + asing.join(', ') : '');
+  }
+  function drawFa() {
+    const el = $('c-fa'); if (!S.fa) return message(el, S.layErr ? 'Data dari layout pabrik belum bisa dimuat.' : 'Memuat…', S.layErr);
+    const PM = new Map(S.parts.map((p) => [p.code, p])), kode = (c) => (PM.has(c) ? c : PM.has(LAY.alias[c]) ? LAY.alias[c] : c), G = new Map();
+    const wib = (v) => new Date(Date.parse(v) + 7 * 36e5), hari = (v) => new Date(Date.parse(v)).setUTCHours(0, 0, 0, 0);   // hari produksi mulai 07.00 WIB = 00.00 UTC
+    [...S.fa].sort((a, b) => d3.ascending(a.at, b.at)).forEach((x) => { const k = x.machine + '|' + x.code + '|' + (x.run || x.at.slice(0, 10)), g = G.get(k) || { x, t: {}, at: x.at }; g.t[x.tahap] = x; g.at = x.at; G.set(k, g); });
+    const rows = [...G.values()].filter((g) => String(g.x.code).split('/').some((c) => { const code = kode(c.trim()), p = PM.get(code); return inF({ t: hari(g.at), code, model: p ? p.model : '', material: (p && p.material) || NOMAT }); })).sort((a, b) => d3.descending(a.at, b.at)).slice(0, 30);
+    if (!rows.length) return message(el, 'Belum ada checksheet First Article pada pilihan ini.');
+    const t = document.createElement('table'), hd = t.createTHead().insertRow(), tb = t.createTBody(); t.className = 'recent';
+    ['Tanggal', 'Mesin', 'Part', 'SETTING', 'START', 'MIDLE', 'END', 'QC'].forEach((s) => { const th = document.createElement('th'); th.textContent = s; hd.append(th); });
+    rows.forEach((g) => { const tr = tb.insertRow(), sel = (v) => { const c = tr.insertCell(); c.textContent = v; return c; };
+      sel(d3.utcFormat('%d/%m/%Y')(wib(g.at))); sel(mesinNo(g.x.machine)); sel(g.x.code + (g.x.name ? ' – ' + g.x.name : ''));
+      ['set', 'start', 'mid', 'end'].forEach((k) => { const x = g.t[k], c = sel(!x ? '–' : (x.ng ? '✖ NG ' + x.ng : '✔ OK') + ' · ' + d3.utcFormat('%H:%M')(wib(x.at))); if (x) { c.style.color = x.ng ? 'var(--bad)' : 'var(--ok)'; if (x.note) c.title = x.note; } });
+      sel([...new Set(Object.values(g.t).map((x) => x.by))].join(', ')); });
+    el.replaceChildren(t);
   }
   const monthKey = (t) => { const d = new Date(t); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0'); };
 
@@ -445,14 +509,14 @@ table.over .bad{color:var(--bad);font-weight:600}
     const mi = $('f-matinfo'); mi.hidden = !S.f.part;
     if (S.f.part) { mi.replaceChildren('Material part ini: '); const b = document.createElement('b'); b.textContent = (pm && pm.material) || 'belum diisi di Master Part'; mi.append(b); }
   }
-  $('f-bulan').onchange = (e) => { S.f.bulan = e.target.value; render(); };
+  $('f-bulan').onchange = (e) => { S.bulanDipilih = true; S.f.bulan = e.target.value; render(); };
   $('f-model').onchange = (e) => { S.f.model = e.target.value; S.f.part = ''; render(); };
   $('f-part').onchange = (e) => { S.f.part = e.target.value; render(); };
   $('f-material').onchange = (e) => { S.f.material = e.target.value; render(); };
   document.querySelectorAll('#model-by button').forEach((b) => b.addEventListener('click', () => {
     S.by = b.dataset.b; document.querySelectorAll('#model-by button').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); render();
   }));
-  $('reset').onclick = () => { S.f.model = ''; S.f.part = ''; S.f.material = ''; const last = d3.max(S.harian || [], (r) => r.t); S.f.bulan = last != null ? monthKey(last) : ''; render(); };
+  $('reset').onclick = () => { S.bulanDipilih = false; S.f.model = ''; S.f.part = ''; S.f.material = ''; const last = d3.max(S.harian || [], (r) => r.t); S.f.bulan = last != null ? monthKey(last) : ''; render(); };
   document.querySelectorAll('#f-metric button').forEach((b) => b.addEventListener('click', () => {
     S.metric = b.dataset.m; document.querySelectorAll('#f-metric button').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); render();
   }));
@@ -509,7 +573,7 @@ table.over .bad{color:var(--bad);font-weight:600}
 
   // ---------- render ----------
   function render() {
-    drawFilters();
+    drawFilters(); drawFa();
     const els = ['c-trend', 'c-model', 'c-part', 'c-jenis', 'c-mesin', 'c-over', 'c-foto'].map($);
     if (S.err && !S.harian) { els.forEach((el) => message(el, 'Data gagal dimuat dari Google Sheets.', true)); return; }
     if (!S.harian) { els.forEach((el) => message(el, 'Memuat…')); return; }
@@ -874,7 +938,7 @@ table.over .bad{color:var(--bad);font-weight:600}
   $('i-pin').addEventListener('input', () => { $('i-who').textContent = ''; });
   function drawRecent() {
     const el = $('i-recent');
-    const rows = (S.harian || []).slice(-8).reverse();
+    const rows = (S.sheetHarian || []).slice(-8).reverse();
     if (!rows.length) return message(el, 'Belum ada data.');
     const t = document.createElement('table'); t.className = 'recent';
     const hd = t.createTHead().insertRow(); ['Tanggal', 'Part', 'Model', 'OK', 'NG', 'NG Ratio', 'Diinput oleh'].forEach((s, i) => { const th = document.createElement('th'); th.textContent = s; if (i > 2 && i < 6) th.style.textAlign = 'right'; hd.appendChild(th); });
@@ -892,8 +956,8 @@ table.over .bad{color:var(--bad);font-weight:600}
     if (!isi || sel.value !== old) $('p-no').value = sel.value ? 'IPQC-' + sel.value.replace(/-/g, '') : '';
     const v = S.harian.filter((r) => iso(r.t) === sel.value), a = sums(v);
     $('p-info').textContent = v.length ? v.length + ' baris · Total Process ' + fmtInt(a.process) + ' · OK ' + fmtInt(a.check) + ' · NG ' + fmtInt(a.ng) + ' · NG ratio ' + fmtPct(ratio(a)) : 'Belum ada data.';
-    const dq = d3.sum((S.ng || []).filter((r) => iso(r.t) === sel.value), (r) => r.qty), kurang = v.length > 0 && dq !== a.ng;
-    $('p-warn').hidden = !kurang; $('p-warn').textContent = kurang ? 'Detail NG yang tercatat ' + fmtInt(dq) + ' pcs, tidak sama dengan total NG ' + fmtInt(a.ng) + ' pcs. Cek sheet Input NG Detail.' : '';
+    const dq = d3.sum((S.sheetNg || []).filter((r) => iso(r.t) === sel.value), (r) => r.qty), kurang = v.length > 0 && dq !== a.ng;
+    $('p-warn').hidden = !kurang; $('p-warn').textContent = kurang ? 'Detail NG yang tercatat ' + fmtInt(dq) + ' pcs, tidak sama dengan total NG ' + fmtInt(a.ng) + ' pcs.' + (v.some((r) => r.layout) ? ' NG dari layout pabrik belum punya jenis NG.' : ' Cek sheet Input NG Detail.') : '';
     $('p-cetak').disabled = !v.length;
   }
   $('p-tgl').onchange = () => initCetak(false);
@@ -919,7 +983,7 @@ table.over .bad{color:var(--bad);font-weight:600}
     if (img.complete) go(); else img.onload = img.onerror = go;
   };
 
-  render(); load(); setInterval(() => { if (!saving) load(); }, 5 * 60 * 1000);
+  render(); load(); loadLayout(); setInterval(() => { if (!saving) { load(); loadLayout(); } }, 5 * 60 * 1000);
   if (location.hash === '#input') showTab('input');
   if (/[?&]tv=1/.test(location.search)) $('tv').click();
   // ---------- mode kiosk untuk halaman TV bergilir (tv.html) ----------
