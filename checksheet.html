@@ -30,7 +30,7 @@ button:disabled{opacity:.45;cursor:not-allowed}.main{background:var(--accent);bo
 .judge{font-weight:700;font-size:14px;min-width:34px;text-align:right}.judge.OK{color:var(--ok)}.judge.NG{color:var(--bad)}
 .sm{display:grid;grid-template-columns:repeat(5,1fr) 64px;gap:6px}.sm button{padding:0;height:50px;font-size:22px}.sm button small{display:block;font-size:10px;line-height:1;color:var(--muted);font-weight:400}
 .sm .O{color:var(--ok);border-color:var(--ok)}.sm .X{color:#fff;background:var(--bad);border-color:var(--bad)}.sm .X small{color:#fff}.sm .L{color:var(--warn);border-color:var(--warn)}
-.sm .all{font-size:13px;color:var(--ok)}
+.sm .all{font-size:13px;color:var(--ok)}.sm.nom{grid-template-columns:repeat(5,1fr)}.sm.nom.tunggal{grid-template-columns:1fr}.sm.nom.man{grid-template-columns:1.2fr 1fr 1fr}.sm.nom input{text-align:center;font-size:17px;height:46px;padding:4px}.sm.nom input.X{color:#fff}.sm.nom button{height:46px;font-size:16px}.sm.satu{grid-template-columns:repeat(3,1fr)}.sm.satu.dua{grid-template-columns:1fr 1fr}.sm.satu button{height:46px;font-size:16px}
 .foto{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.foto .pic{width:132px;height:100px;border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;text-align:center;overflow:hidden;flex:none}
 .foto .pic img{width:100%;height:100%;object-fit:contain;background:#fff}.foto.big .pic{width:100%;height:220px}
 .foto label{display:inline-flex;align-items:center}.foto input{position:absolute;opacity:0;width:1px;height:1px;padding:0}.foto input:focus-visible+span{outline:2px solid var(--accent)}
@@ -50,6 +50,7 @@ button:disabled{opacity:.45;cursor:not-allowed}.main{background:var(--accent);bo
  .kop td{height:80px}.kop img{width:42px;height:42px}.kop .j{font-size:22px;font-weight:700;text-align:center}.kop .b{display:flex;justify-content:space-between;margin-top:14px}
  .gap{height:6px}.inf td{height:23px}.inf .k{font-weight:700;width:22%}.inf .sk{width:40%;vertical-align:top;font-weight:700}.inf .sk img{display:block;width:100%;height:150px;object-fit:contain;margin-top:3px}
  .cek th{font-weight:700}.cek td{height:21px;text-align:center}.cek td.l{text-align:left;font-weight:700}
+ .padat .kop td{height:50px;padding:1px 5px}.padat .kop img{width:28px;height:28px}.padat .kop .b{margin-top:4px}.padat .inf td{height:17px;padding:1px 5px}.padat .inf .sk img{height:102px}.padat .cek td{height:15px;line-height:1.1;padding:1px 4px;font-size:10px}.padat .tot td{height:28px}.padat .rem{min-height:40px}.padat .kaki .tt td{height:28px}.padat .gap{height:4px}
  .tot th,.tot td{text-align:center}.tot td{height:42px;font-size:16px;font-weight:700}
  .rem{border:2px solid #000;min-height:64px;padding:5px;margin:6px 0;white-space:pre-wrap}
  .kaki{display:flex;justify-content:space-between;align-items:flex-start}.kaki table{width:270px!important}.kaki td{text-align:center}.kaki .tt td{height:52px}
@@ -59,8 +60,8 @@ button:disabled{opacity:.45;cursor:not-allowed}.main{background:var(--accent);bo
 </head>
 <body>
 <div class="wrap">
- <header><img class="logo" src="logo.png" alt=""><div><p class="company">PT KITADA MANUFACTURING INDONESIA</p><h1>OQC Checksheet</h1></div></header>
- <nav class="tabs"><a href="index.html">📊 Dashboard</a><a href="outgoing.html">📦 Outgoing</a><a href="outgoing.html#input">📝 Input OQC</a><a href="checksheet.html" aria-current="page">📋 Checksheet OQC</a></nav>
+ <header><img class="logo" src="logo.png" alt=""><div><p class="company">PT KITADA MANUFACTURING INDONESIA</p><h1 id="judul">OQC Checksheet</h1></div></header>
+ <nav class="tabs"><a href="index.html">📊 Dashboard</a><a href="outgoing.html">📦 Outgoing</a><a href="checksheet.html?jenis=iqc" id="t-iqc">📥 Checksheet IQC</a><a href="index.html#input">✏️ Input IPQC</a><a href="outgoing.html#input">📝 Input OQC</a><a href="checksheet.html" id="t-oqc">📋 Checksheet OQC</a></nav>
  <div class="warn" id="sys" role="status">Memuat data…</div>
 
  <section class="card"><h2>1. Data part</h2>
@@ -70,14 +71,14 @@ button:disabled{opacity:.45;cursor:not-allowed}.main{background:var(--accent);bo
    <label class="fld">Tanggal<input type="date" id="tgl"></label>
    <label class="fld">Shift<select id="shift"><option value="">–</option><option>1</option><option>2</option><option>3</option></select></label>
    <label class="fld">Jam<input type="time" id="jam"></label>
-   <label class="fld">Machine no<input id="mesin" maxlength="20" autocomplete="off"></label>
+   <label class="fld"><span id="l-mesin">Machine no</span><input id="mesin" maxlength="60" autocomplete="off"></label>
   </div>
   <label class="fld">Material<input id="material" maxlength="80" autocomplete="off"></label>
   <div class="fld">Foto part (pengganti sketch)<div id="fpart"></div></div>
  </section>
 
- <section class="card"><h2>2. Check point, 5 sampel</h2>
-  <p class="info">Ketuk kotak untuk mengganti: <b>O</b> OK → <b>X</b> NG → <b>∆</b> limit OK → kosong.</p>
+ <section class="card"><h2 id="h-cp">2. Check point</h2>
+  <p class="info" id="cara"></p>
   <div id="cps"></div>
  </section>
 
@@ -104,17 +105,21 @@ button:disabled{opacity:.45;cursor:not-allowed}.main{background:var(--accent);bo
 <script>
 (function () {
   const SHEET = '146gS0n_Yj9DZmjGtKnIi0ZqcJhNh6X5EcaKh9opIFEc';
+  const IQC = new URLSearchParams(location.search).get('jenis') === 'iqc';
+  const C = IQC ? { j: 'IQC', form: 'iqc', data: '700100303', master: '700100304', draft: 'iqc-cs', mesin: 'Supplier' } : { j: 'OQC', form: 'checksheet', data: '700100301', master: '700100302', draft: 'oqc-cs', mesin: 'Machine no' };
   const $ = (id) => document.getElementById(id), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const csv = async (g, r) => { const x = await fetch(`https://docs.google.com/spreadsheets/d/${SHEET}/gviz/tq?tqx=out:csv&headers=0&gid=${g}&range=${r}&_=${Date.now()}`, { cache: 'no-store' }); const t = await x.text(); if (!x.ok || /^\s*</.test(t)) throw new Error('Google Sheets tidak bisa dibaca'); return d3.csvParseRows(t); };
   const pad = (n) => String(n).padStart(2, '0'), id2iso = (s) => { const m = String(s).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? `${m[3]}-${pad(m[2])}-${pad(m[1])}` : ''; }, iso2id = (s) => s.split('-').reverse().join('/');
   const pct = (v) => (v * 100).toFixed(2).replace('.', ',') + '%', fmt = (n) => Number(n).toLocaleString('id-ID');
-  const kosong = () => ({ uid: 'cs-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10), code: '', hasil: [], ng: [], foto: '', shift: '', mesin: '', material: '', ok: '', rep: '', scr: '', remark: '', tgl: '', jam: '' });
+  const kosong = () => ({ uid: 'cs-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10), code: '', hasil: [], nilai: [], ng: [], foto: '', shift: '', mesin: '', material: '', ok: '', rep: '', scr: '', remark: '', tgl: '', jam: '' });
+  document.title = 'Checksheet ' + C.j + ' | PT Kitada Manufacturing Indonesia'; $('judul').textContent = C.j + ' Checksheet'; $('l-mesin').textContent = C.mesin; $(IQC ? 't-iqc' : 't-oqc').setAttribute('aria-current', 'page');
   const S = { f: kosong(), parts: new Map(), jenis: [], out: [], list: [], api: '', on: null, target: 0.02, busy: false, last: null, pesan: false };
   const F = ['tgl', 'shift', 'jam', 'mesin', 'material', 'ok', 'rep', 'scr', 'remark'];
+  const angka = (v) => { const t = String(v ?? '').trim().replace(',', '.'); return /^\d+(\.\d+)?$/.test(t) ? Number(t) : null; }, koma = (n) => String(n).replace('.', ',');
   const q = (v) => { const n = Math.floor(Number(v)); return n > 0 ? n : 0; }, part = () => S.parts.get(S.f.code);
 
   // Draft di HP: kalau browser tertutup saat membuka kamera, isian tidak hilang
-  function draft() { try { localStorage.setItem('oqc-cs', JSON.stringify(S.f)); } catch (e) { try { localStorage.setItem('oqc-cs', JSON.stringify({ ...S.f, foto: '', ng: S.f.ng.map((n) => ({ ...n, foto: '' })) })); } catch (_) {} } }
+  function draft() { try { localStorage.setItem(C.draft, JSON.stringify(S.f)); } catch (e) { try { localStorage.setItem(C.draft, JSON.stringify({ ...S.f, foto: '', ng: S.f.ng.map((n) => ({ ...n, foto: '' })) })); } catch (_) {} } }
   function ubah() { S.pesan = false; $('after').hidden = true; draft(); hitung(); }
 
   function kecilkan(file) {
@@ -133,14 +138,33 @@ button:disabled{opacity:.45;cursor:not-allowed}.main{background:var(--accent);bo
 
   function gambarPart() {
     const p = part(); $('pinfo').hidden = !p; $('pinfo').replaceChildren();
-    if (p) [['Part number', p.code], ['Model', p.model], ['Customer', p.customer], ['No Doc', p.doc]].forEach(([k, v], i) => $('pinfo').append(i ? ' · ' : '', k + ': ', el('b', '', v || '–')));
+    if (p) [['Part number', p.code === p.name ? '' : p.code], ['Model', p.model], ['Customer', p.customer], ['No Doc', p.doc]].forEach(([k, v], i) => $('pinfo').append(i ? ' · ' : '', k + ': ', el('b', '', v || '–')));
     $('fpart').replaceChildren(fotoBox(() => S.f.foto, (v) => { S.f.foto = v; }, true, 'Foto part'));
     const box = $('cps'); box.replaceChildren();
-    if (!p) { box.append(el('p', 'info', 'Pilih part dulu.')); return; }
+    if (!p) { $('h-cp').textContent = '2. Check point'; $('cara').textContent = 'Pilih part dulu.'; return; }
     if (S.f.hasil.length !== p.cp.length) S.f.hasil = p.cp.map(() => ['', '', '', '', '']);
+    if ((S.f.nilai || []).length !== p.cp.length) S.f.nilai = p.cp.map(() => ['', '', '', '', '']);
+    $('h-cp').textContent = '2. Check point' + (p.n > 1 ? ', 5 sampel' : ''); $('cara').textContent = p.n > 1 ? 'Ketuk kotak untuk mengganti: O (OK) → X (NG)' + (p.lim ? ' → ∆ (limit OK)' : '') + ' → kosong.' : 'Ketuk hasil setiap check point.';
     p.cp.forEach((c, i) => {
       const w = el('div', 'cp'), hd = el('div', 'hd'), d = el('div'), j = el('span', 'judge'), g = el('div', 'sm'); d.append(el('b', '', c.no + '. ' + c.point), el('small', '', c.std + ' · ' + c.method)); hd.append(d, j);
-      const bs = [0, 1, 2, 3, 4].map((k) => { const b = el('button'); b.type = 'button'; b.onclick = () => { const s = S.f.hasil[i]; s[k] = { '': 'O', O: 'X', X: 'L', L: '' }[s[k]]; upd(); ubah(); }; return b; });
+      if (c.tipe.startsWith('ANGKA')) {   // standar nominal: isi angka, OK/NG otomatis dari batas
+        const man = c.tipe === 'ANGKA+OX' && p.n === 1, luar = (n) => (c.lo !== null && n < c.lo) || (c.hi !== null && n > c.hi), pil = ['', ''];
+        const batas = c.lo === null && c.hi === null ? 'batas belum diisi, pilih OK/NG' : c.lo === c.hi ? 'harus ' + koma(c.lo) : koma(c.lo ?? '…') + ' – ' + koma(c.hi ?? '…');
+        g.className = 'sm nom' + (man ? ' man' : p.n === 1 ? ' tunggal' : '');
+        const inp = Array.from({ length: p.n }, (_, k) => { const a = el('input'); a.type = 'text'; a.inputMode = 'decimal'; a.maxLength = 8; a.autocomplete = 'off'; a.value = S.f.nilai[i][k]; a.placeholder = p.n > 1 ? String(k + 1) : c.sat || 'angka'; a.setAttribute('aria-label', `${c.point}, ${p.n > 1 ? 'sampel ' + (k + 1) + ', ' : ''}isi angka ${c.sat}`); a.oninput = () => { S.f.nilai[i][k] = a.value; ha(); ubah(); }; return a; });
+        const bt = man ? [['O', 'O  OK'], ['X', 'X  NG']].map(([v, t]) => { const b = el('button', '', t); b.type = 'button'; b.setAttribute('aria-label', c.point + ', ' + c.std + ': ' + t); b.onclick = () => { S.f.pilih = { ...S.f.pilih, [i]: v }; ha(); ubah(); }; return b; }) : [];
+        const ha = () => { const pl = (S.f.pilih || {})[i] || ''; S.f.hasil[i] = [0, 1, 2, 3, 4].map((k) => { const n = k < p.n ? angka(S.f.nilai[i][k]) : null; return n === null ? '' : luar(n) ? 'X' : man ? pl : 'O'; });
+          inp.forEach((a, k) => { a.className = S.f.hasil[i][k] === 'X' ? 'X' : S.f.hasil[i][k] === 'O' ? 'O' : ''; }); bt.forEach((b, k) => { const on = pl === 'OX'[k]; b.className = on ? pl : ''; b.setAttribute('aria-pressed', on); });
+          const s = S.f.hasil[i], r = !s.join('') ? '' : s.includes('X') ? 'NG' : 'OK'; j.textContent = r; j.className = 'judge ' + r; };
+        ha(); d.append(el('small', '', 'Isi angka' + (c.sat ? ' (' + c.sat + ')' : '') + ', ' + batas)); g.append(...inp, ...bt); w.append(hd, g); box.append(w); return;
+      }
+      if (p.n === 1) {
+        g.className = 'sm satu' + (p.lim ? '' : ' dua'); const pl = [['O', 'O  OK'], ...(p.lim ? [['L', '∆  Limit']] : []), ['X', 'X  NG']];
+        const b1 = pl.map(([v, t]) => { const b = el('button', '', t); b.type = 'button'; b.setAttribute('aria-label', c.point + ', ' + c.std + ': ' + t); b.onclick = () => { S.f.hasil[i] = [S.f.hasil[i][0] === v ? '' : v, '', '', '', '']; up(); ubah(); }; return b; });
+        const up = () => { const v = S.f.hasil[i][0]; b1.forEach((b, k) => { const on = pl[k][0] === v; b.className = on ? v : ''; b.setAttribute('aria-pressed', on); }); const r = !v ? '' : v === 'X' ? 'NG' : 'OK'; j.textContent = r; j.className = 'judge ' + r; };
+        up(); g.append(...b1); w.append(hd, g); box.append(w); return;
+      }
+      const bs = [0, 1, 2, 3, 4].map((k) => { const b = el('button'); b.type = 'button'; b.onclick = () => { const s = S.f.hasil[i]; s[k] = { '': 'O', O: 'X', X: p.lim ? 'L' : '', L: '' }[s[k]]; upd(); ubah(); }; return b; });
       const all = el('button', 'all', '5× O'); all.type = 'button'; all.setAttribute('aria-label', 'Semua sampel OK untuk ' + c.point); all.onclick = () => { S.f.hasil[i] = ['O', 'O', 'O', 'O', 'O']; upd(); ubah(); };
       const upd = () => { const s = S.f.hasil[i]; bs.forEach((b, k) => { const v = s[k]; b.className = v; b.replaceChildren(el('small', '', String(k + 1)), v === 'L' ? '∆' : v || '·'); b.setAttribute('aria-label', `${c.point}, sampel ${k + 1}: ${{ '': 'kosong', O: 'OK', X: 'NG', L: 'limit OK' }[v]}`); }); const r = !s.join('') ? '' : s.includes('X') ? 'NG' : 'OK'; j.textContent = r; j.className = 'judge ' + r; };
       upd(); g.append(...bs, all); w.append(hd, g); box.append(w);
@@ -168,27 +192,27 @@ button:disabled{opacity:.45;cursor:not-allowed}.main{background:var(--accent);bo
     const perlu = ng > 0 || x || f.ng.length > 0; $('ngbox').style.display = perlu ? 'flex' : 'none'; $('ngbox').hidden = !perlu;
     if ((ng > 0 || x) && !f.ng.length) { tambahNg(); draft(); }
     const sum = f.ng.reduce((a, n) => a + q(n.qty), 0); $('sisa').className = 'st ' + (sum === ng ? 'ok' : 'bad'); $('sisa').textContent = `Detail ${sum} dari ${ng} pcs NG`;
-    const dup = S.out.filter((o) => o.tgl === f.tgl && o.code === f.code); $('dup').hidden = !dup.length;
-    $('dup').textContent = dup.length ? `Part ini sudah tercatat di Outgoing pada tanggal ini (${fmt(dup.reduce((a, o) => a + o.check, 0))} pcs). Kalau disimpan, jumlahnya bertambah.` : '';
+    const dup = (IQC ? S.list.map((r) => ({ tgl: r.tgl, code: r.code, check: r.ok + r.rep + r.scr })) : S.out).filter((o) => o.tgl === f.tgl && o.code === f.code); $('dup').hidden = !dup.length;
+    $('dup').textContent = dup.length ? `Part ini sudah tercatat ${IQC ? '' : 'di Outgoing '}pada tanggal ini (${fmt(dup.reduce((a, o) => a + o.check, 0))} pcs). Kalau disimpan, jumlahnya bertambah.` : '';
     const p = part(), b = p ? p.cp.find((_, i) => !(f.hasil[i] || []).join('')) : null, n = f.ng.findIndex((g) => !g.jenis || !q(g.qty) || !g.foto);
-    const why = !S.api || S.on === false ? 'penyimpanan checksheet belum diaktifkan.' : S.on == null ? 'mengecek sambungan ke Google…' : !p ? 'pilih part.' : !f.tgl ? 'isi tanggal.' : !f.foto ? 'ambil foto part.' : b ? `isi sampel "${b.point}".` : !t ? 'isi Qty OK atau NG.' : x && !ng ? 'ada sampel X, isi Repair atau NG Scrap.' : sum !== ng ? 'jumlah detail NG harus sama dengan total NG.' : n >= 0 ? `lengkapi detail NG ke-${n + 1} (jenis, qty, foto).` : !$('pin').value.trim() ? 'isi PIN pribadi Anda.' : '';
+    const why = !S.api || S.on === false ? 'penyimpanan checksheet ' + C.j + ' belum diaktifkan.' : S.on == null ? 'mengecek sambungan ke Google…' : !p ? 'pilih part.' : !f.tgl ? 'isi tanggal.' : !f.foto ? 'ambil foto part.' : b ? `isi check point ${b.no} "${b.point}".` : !t ? 'isi Qty OK atau NG.' : x && !ng ? 'ada sampel X, isi Repair atau NG Scrap.' : sum !== ng ? 'jumlah detail NG harus sama dengan total NG.' : n >= 0 ? `lengkapi detail NG ke-${n + 1} (jenis, qty, foto).` : !$('pin').value.trim() ? 'isi PIN pribadi Anda.' : '';
     $('save').disabled = !!why || S.busy; if (!S.busy && !S.pesan) { $('st').className = 'st'; $('st').textContent = why ? 'Belum bisa disimpan: ' + why : 'Siap disimpan.'; }
     return !why;
   }
   const isi = () => { F.forEach((k) => { $(k).value = S.f[k]; }); $('part').value = S.f.code; gambarPart(); gambarNg(); hitung(); };
   F.forEach((k) => $(k).addEventListener('input', () => { S.f[k] = $(k).value; ubah(); }));
   $('pin').addEventListener('input', () => { S.pesan = false; hitung(); });
-  $('part').onchange = () => { S.f.code = $('part').value; S.f.hasil = []; S.f.foto = ''; S.f.material = (part() || {}).material || ''; $('material').value = S.f.material; gambarPart(); gambarNg(); ubah(); };
+  $('part').onchange = () => { S.f.code = $('part').value; S.f.hasil = []; S.f.nilai = []; S.f.pilih = {}; S.f.foto = ''; S.f.material = (part() || {}).material || ''; $('material').value = S.f.material; S.f.mesin = (part() || {}).mesin || ''; $('mesin').value = S.f.mesin; gambarPart(); gambarNg(); ubah(); };
 
   const kirim = async (b) => { let r; try { r = await fetch(S.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) }); } catch (e) { throw new Error('Tidak bisa terhubung ke Google. Isian masih ada, tekan Simpan lagi. Data tidak akan tercatat dua kali.'); } const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Gagal'); return j; };
   $('save').onclick = async () => {
     if (S.busy || !hitung()) return; const f = S.f, pin = $('pin').value.trim(); S.busy = true; S.pesan = true; $('save').disabled = true; $('st').className = 'st'; $('st').textContent = 'Menyimpan data dan foto… jangan tutup halaman.';
     try {
-      const j = await kirim({ form: 'checksheet', pin, uid: f.uid, tanggal: f.tgl, code: f.code, shift: f.shift, jam: f.jam, mesin: f.mesin, material: f.material, oqcOk: q(f.ok), repair: q(f.rep), scrap: q(f.scr), remark: f.remark, foto: f.foto, hasil: f.hasil, ng: f.ng.map((n) => ({ ...n, qty: q(n.qty) })) });
-      try { localStorage.setItem('qc-pin', pin); localStorage.removeItem('oqc-cs'); } catch (e) {}
+      const j = await kirim({ form: C.form, pin, uid: f.uid, tanggal: f.tgl, code: f.code, shift: f.shift, jam: f.jam, mesin: f.mesin, material: f.material, oqcOk: q(f.ok), repair: q(f.rep), scrap: q(f.scr), remark: f.remark, foto: f.foto, hasil: f.hasil, nilai: f.nilai, ng: f.ng.map((n) => ({ ...n, qty: q(n.qty) })) });
+      try { localStorage.setItem('qc-pin', pin); localStorage.removeItem(C.draft); } catch (e) {}
       S.last = j.rec ? { ...j.rec, foto: f.foto, ng: j.rec.ng.map((n, i) => ({ ...n, foto: f.ng[i].foto })) } : null;
       S.f = { ...kosong(), tgl: f.tgl, shift: f.shift, jam: jamNow() }; S.busy = false; isi();
-      $('st').className = 'st ok'; $('st').textContent = `✔ Tersimpan oleh ${j.nama}. No laporan ${j.no}. Sudah masuk ke Dashboard Outgoing.`; $('after').hidden = !S.last; muat();
+      $('st').className = 'st ok'; $('st').textContent = `✔ Tersimpan oleh ${j.nama}. No laporan ${j.no}.${IQC ? '' : ' Sudah masuk ke Dashboard Outgoing.'}`; $('after').hidden = !S.last; muat();
     } catch (e) { S.busy = false; $('st').className = 'st bad'; $('st').textContent = '✖ ' + e.message; $('save').disabled = false; }
   };
 
@@ -209,15 +233,15 @@ button:disabled{opacity:.45;cursor:not-allowed}.main{background:var(--accent);bo
   async function cetak(r) {
     const tb = (c, rows) => { const t = el('table', c); rows.forEach((cs) => { const tr = t.insertRow(); cs.forEach((c) => { if (c == null) return; const o = typeof c === 'object' && !c.nodeType ? c : { x: c }, e = el(o.th ? 'th' : 'td', o.c); if (o.x && o.x.nodeType) e.append(o.x); else e.textContent = o.x ?? ''; if (o.cs) e.colSpan = o.cs; if (o.rs) e.rowSpan = o.rs; if (o.w) e.style.width = o.w; if (o.bg) e.style.background = o.bg; tr.append(e); }); }); return t; };
     const foto = (src) => { if (!src) return el('div', '', '(foto tidak tersedia)'); const i = el('img'); i.src = src; return i; };
-    const kop = () => { const a = el('div'), lg = el('img'); lg.src = 'logo.png'; a.append(lg, el('div', '', 'PT. Kitada Manufacturing Indonesia'), el('div', '', 'Quality Control Section')); const b = el('div'), bb = el('div', 'b'); bb.append(el('span', '', '*Outgoing Quality Control'), el('span', '', 'No Doc : ' + (r.doc || '-'))); b.append(el('div', 'j', 'OQC CHECKSHEET'), bb); return tb('kop', [[{ x: a, w: '25%' }, b]]); };
-    const tot = r.ok + r.rep + r.scr, hal = el('div', 'hal'), sk = el('div'); sk.append('Foto part :', foto(r.foto));
+    const kop = () => { const a = el('div'), lg = el('img'); lg.src = 'logo.png'; a.append(lg, el('div', '', 'PT. Kitada Manufacturing Indonesia'), el('div', '', 'Quality Control Section')); const b = el('div'), bb = el('div', 'b'); bb.append(el('span', '', IQC ? '*Incoming Quality Control' : '*Outgoing Quality Control'), el('span', '', 'No Doc : ' + (r.doc || '-'))); b.append(el('div', 'j', C.j + ' CHECKSHEET'), bb); return tb('kop', [[{ x: a, w: '25%' }, b]]); };
+    const n1 = (r.n || (S.parts.get(r.code) || {}).n) === 1, tot = r.ok + r.rep + r.scr, hal = el('div', 'hal' + (r.check.length > 18 ? ' padat' : '')), sk = el('div'); sk.append('Foto part :', foto(r.foto));
     const T = (x, o) => ({ x, th: 1, ...o }), K = (x) => ({ x, c: 'k' });
-    const kaki = el('div', 'kaki'), lg = el('div'); ['Remark :', 'O  : OK', 'X  : NG', '∆  : LIMIT OK', 'No laporan : ' + r.no].forEach((x) => lg.append(el('div', '', x)));
+    const kaki = el('div', 'kaki'), lg = el('div'); ['Remark :', 'O  : OK', 'X  : NG', ...((S.parts.get(r.code) || { lim: true }).lim ? ['∆  : LIMIT OK'] : []), 'No laporan : ' + r.no].forEach((x) => lg.append(el('div', '', x)));
     const tt = tb('', [[{ x: 'QC Section', th: 1, cs: 2 }], ['Signed', 'Confirmed By'], ['', ''], ['Name : ' + r.by, 'Name :']]); tt.rows[2].className = 'tt'; kaki.append(tt, lg);
     hal.append(kop(), el('div', 'gap'),
-      tb('inf', [[K('Machine no'), ': ' + r.mesin, { x: 'Date : ' + iso2id(r.tgl), c: 'sk' }], [K('Customer'), ': ' + r.customer, { x: sk, c: 'sk', rs: 6 }], [K('Model'), ': ' + r.model], [K('Part Name'), ': ' + r.name], [K('Part Number'), ': ' + r.code], [K('Shift / Time'), ': ' + [r.shift, r.jam].filter(Boolean).join(' / ')], [K('Material'), ': ' + r.material]]), el('div', 'gap'),
-      tb('cek', [[T('No', { rs: 2, w: '5%' }), T('Check Point', { rs: 2, w: '20%' }), T('Standard', { rs: 2, w: '19%' }), T('Checking Method', { rs: 2, w: '18%' }), T('Sample', { cs: 5 }), T('Judge', { cs: 2 })], [1, 2, 3, 4, 5].map((x) => T(x)).concat(T('OK'), T('NG')),
-        ...r.check.map((c) => [c.no, { x: c.point, c: 'l' }, c.std, c.method, ...c.s.map((v) => (v === 'L' ? '∆' : v)), c.j === 'OK' ? 'O' : '', c.j === 'NG' ? 'X' : '']), ...Array.from({ length: Math.max(0, 12 - r.check.length) }, () => Array(11).fill(''))]), el('div', 'gap'),
+      tb('inf', [[K(C.mesin), ': ' + r.mesin, { x: 'Date : ' + iso2id(r.tgl), c: 'sk' }], [K('Customer'), ': ' + r.customer, { x: sk, c: 'sk', rs: 6 }], [K('Model'), ': ' + r.model], [K('Part Name'), ': ' + r.name], [K('Part Number'), ': ' + (r.code === r.name ? '' : r.code)], [K('Shift / Time'), ': ' + [r.shift, r.jam].filter(Boolean).join(' / ')], [K('Material'), ': ' + r.material]]), el('div', 'gap'),
+      tb('cek', [[T('No', { rs: 2, w: '5%' }), T('Check Point', { rs: 2, w: '20%' }), T('Standard', { rs: 2, w: '19%' }), T('Checking Method', { rs: 2, w: n1 ? '26%' : '18%' }), ...(n1 ? [] : [T('Sample', { cs: 5 })]), T('Judge', { cs: 2 })], (n1 ? [] : [1, 2, 3, 4, 5].map((x) => T(x))).concat(T('OK'), T('NG')),
+        ...r.check.map((c) => [c.no, { x: c.point, c: 'l' }, c.std, c.method, ...(n1 ? [] : c.s.map((v, k) => (c.v ? (c.v[k] == null ? '' : koma(c.v[k])) : v === 'L' ? '∆' : v))), c.j === 'OK' ? (n1 && c.v ? koma(c.v[0]) + ' ' + c.sat : n1 && c.s[0] === 'L' ? '∆' : 'O') : '', c.j === 'NG' ? (n1 && c.v ? koma(c.v[0]) + ' ' + c.sat + ' (X)' : 'X') : '']), ...Array.from({ length: Math.max(0, 12 - r.check.length) }, () => Array(n1 ? 6 : 11).fill(''))]), el('div', 'gap'),
       tb('tot', [[T('TOTAL CHECK'), T('REPAIR'), T('OK', { bg: '#00b050' }), T('NG SCRAP', { bg: '#ff4040' }), T('NG %')], [fmt(tot), fmt(r.rep), fmt(r.ok), fmt(r.scr), pct((r.rep + r.scr) / tot)]]),
       el('div', 'rem', [r.remark, ...r.ng.map((n, i) => `NG ${i + 1}: ${n.jenis}, ${n.qty} pcs${n.ket ? ' (' + n.ket + ')' : ''}`)].filter(Boolean).join('\n')), kaki);
     const out = [hal];
@@ -230,25 +254,25 @@ button:disabled{opacity:.45;cursor:not-allowed}.main{background:var(--accent);bo
   const jamNow = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
   async function muat(siap) {
     try {
-      const [mc, mp, jn, tg, ap, out, li] = await Promise.all([csv('700100302', 'A2:I'), csv('1464389896', 'A2:D'), csv('1059781277', 'A2:A'), csv('1242265012', 'B2:B2'), csv('1242265012', 'B3:B3'), csv('700100200', 'A2:E'), csv('700100301', 'V2:V')]);
+      const [mc, mp, jn, tg, ap, out, li] = await Promise.all([csv(C.master, 'A2:P'), csv('1464389896', 'A2:D'), csv('1059781277', 'A2:A'), csv('1242265012', 'B2:B2'), csv('1242265012', 'B3:B3'), csv('700100200', 'A2:E'), csv(C.data, 'V2:V')]);
       const mat = new Map(mp.map((r) => [r[0].trim(), (r[3] || '').trim()])); S.parts = new Map();
-      mc.forEach((r) => { const c = (r[0] || '').trim(); if (!c || !(r[6] || '').trim()) return; if (!S.parts.has(c)) S.parts.set(c, { code: c, name: r[1], model: r[2], customer: r[3], doc: r[4], material: mat.get(c) || '', cp: [] }); const p = S.parts.get(c); p.cp.push({ no: r[5] || String(p.cp.length + 1), point: r[6], std: r[7], method: r[8] }); });
+      mc.forEach((r) => { const c = (r[0] || '').trim(); if (!c || !(r[6] || '').trim()) return; if (!S.parts.has(c)) S.parts.set(c, { code: c, name: r[1], model: r[2], customer: r[3], doc: r[4], material: mat.get(c) || '', n: +r[9] === 1 ? 1 : 5, lim: !/^tidak$/i.test((r[10] || '').trim()), mesin: (r[11] || '').trim(), cp: [] }); const p = S.parts.get(c); p.cp.push({ no: r[5] || String(p.cp.length + 1), point: r[6], std: r[7], method: r[8], tipe: (r[12] || '').trim().toUpperCase(), lo: angka(r[13]), hi: angka(r[14]), sat: (r[15] || '').trim() }); });
       S.jenis = jn.map((r) => r[0].trim()).filter(Boolean);
       const t = parseFloat(String((tg[0] || [])[0]).replace(',', '.')); if (t > 0) S.target = t / 100;
       const u = String((ap[0] || [])[0] || '').trim(); S.api = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u) ? u : '';
       S.out = out.map((r) => ({ tgl: id2iso(r[0]), code: (r[1] || '').trim(), name: (r[2] || '').trim(), check: +String(r[4]).replace(/[.,]/g, '') || 0 })).filter((r) => r.tgl && r.code);
       S.list = li.map((r) => { try { return JSON.parse(r[0]); } catch (e) { return null; } }).filter((r) => r && r.no);
-      const sel = $('part'), belum = new Map(S.out.filter((o) => !S.parts.has(o.code)).map((o) => [o.code, o.name])); sel.replaceChildren(new Option('(pilih part)', ''), ...[...S.parts.values()].map((p) => new Option(`${p.name} (${p.code})`, p.code)), ...[...belum].map(([c, n]) => { const o = new Option(`${n}: check point belum ada`, ''); o.disabled = true; return o; }));
+      const sel = $('part'), belum = new Map((IQC ? [] : S.out).filter((o) => !S.parts.has(o.code)).map((o) => [o.code, o.name])); sel.replaceChildren(new Option('(pilih part)', ''), ...[...S.parts.values()].map((p) => new Option(p.code === p.name ? p.name : `${p.name} (${p.code})`, p.code)), ...[...belum].map(([c, n]) => { const o = new Option(`${n}: check point belum ada`, ''); o.disabled = true; return o; }));
       if (!S.parts.has(S.f.code)) S.f.code = ''; sel.value = S.f.code; daftar(); if (siap) siap();
       if (S.on !== true) $('sys').textContent = 'Menyambungkan ke Google… form sudah bisa diisi.';
-      for (let i = 0; i < 4 && S.on == null && S.api; i++) { try { S.on = (await (await fetch(S.api)).json()).checksheet === true; } catch (e) { await new Promise((ok) => setTimeout(ok, 3000)); } }
-      $('sys').hidden = S.on === true; $('sys').textContent = S.on === false ? 'Penyimpanan checksheet belum diaktifkan. Form bisa dicoba, tetapi belum bisa disimpan.' : 'Belum tersambung ke Google. Muat ulang halaman.';
+      for (let i = 0; i < 4 && S.on == null && S.api; i++) { try { S.on = (await (await fetch(S.api)).json())[IQC ? 'iqc' : 'checksheet'] === true; } catch (e) { await new Promise((ok) => setTimeout(ok, 3000)); } }
+      $('sys').hidden = S.on === true; $('sys').textContent = S.on === false ? 'Penyimpanan checksheet ' + C.j + ' belum diaktifkan. Form bisa dicoba, tetapi belum bisa disimpan.' : 'Belum tersambung ke Google. Muat ulang halaman.';
     } catch (e) { console.error(e); $('sys').hidden = false; $('sys').textContent = 'Gagal memuat data: ' + e.message + '. Muat ulang halaman.'; }
   }
   (async () => {
-    try { const d = JSON.parse(localStorage.getItem('oqc-cs') || 'null'); if (d && d.uid) S.f = { ...kosong(), ...d }; $('pin').value = localStorage.getItem('qc-pin') || ''; } catch (e) {}
+    try { const d = JSON.parse(localStorage.getItem(C.draft) || 'null'); if (d && d.uid) S.f = { ...kosong(), ...d }; $('pin').value = localStorage.getItem('qc-pin') || ''; } catch (e) {}
     const d = new Date(); S.f.tgl = S.f.tgl || `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; S.f.jam = S.f.jam || jamNow();
-    const c = S.f.code; await muat(() => { if (c !== S.f.code) S.f.hasil = []; isi(); }); hitung();
+    const c = S.f.code; await muat(() => { if (c !== S.f.code) { S.f.hasil = []; S.f.nilai = []; S.f.pilih = {}; } isi(); }); hitung();
   })();
 })();
 </script>
