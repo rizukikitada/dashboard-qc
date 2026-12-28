@@ -193,22 +193,6 @@ table.over .bad{color:var(--bad);font-weight:600}
 .tabs a:hover{color:var(--fg)}.tabs a[aria-current]{color:var(--fg);border-bottom-color:var(--accent)}
 @media (max-width:700px){.tabs{gap:0}.tabs button,.tabs a{font-size:12px;padding:8px 4px;letter-spacing:-.01em}}
 @media (max-width:700px){.tabs{flex-wrap:wrap;overflow:visible}}
-#cetak{display:none}
-@media print{
-  @page{size:A4 landscape;margin:12mm}
-  html,body{background:#fff!important}
-  .wrap{display:none!important}
-  #cetak{display:block;color:#000;font:12px var(--sans)}
-  #cetak .kop{display:flex;align-items:center;gap:12px;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px}
-  #cetak .kop img{width:52px;height:52px}#cetak .kop h1{font:700 18px var(--sans);margin:2px 0 0}
-  #cetak .dok{margin-left:auto;text-align:right;line-height:1.6}
-  #cetak table{width:100%;border-collapse:collapse}#cetak th,#cetak td{border:1px solid #000;padding:5px 7px;text-align:left}
-  #cetak th{font-weight:700}#cetak .n{text-align:right;font-variant-numeric:tabular-nums}#cetak tr{break-inside:avoid}
-  #cetak tfoot{display:table-row-group}#cetak tfoot td{font-weight:700}
-  #cetak .ttd{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;break-inside:avoid}
-  #cetak .ttd div{width:150px;border:1px solid #000;text-align:center;padding:4px;height:86px}
-}
-#cetak h2{font:700 14px var(--sans);margin:14px 0 6px}
 </style>
 </head>
 <body>
@@ -371,6 +355,7 @@ table.over .bad{color:var(--bad);font-weight:600}
 </div>
 
 <div id="cetak"></div>
+<script src="cetak.js?v=1"></script>
 <script>
 (function () {
   const SHEET = '146gS0n_Yj9DZmjGtKnIi0ZqcJhNh6X5EcaKh9opIFEc';
@@ -410,7 +395,8 @@ table.over .bad{color:var(--bad);font-weight:600}
   async function load() {
     try {
       if (!S.foto.size) { try { const fr = await fetch('foto/index.json?v=' + Date.now(), { cache: 'no-store' }); if (fr.ok) S.foto = new Set(await fr.json()); } catch (e) { /* tanpa foto */ } }
-      const [h, n, st, st3, mp, mj] = await Promise.all([csv(GID.harian, 'A2:I'), csv(GID.ng, 'A2:H'), csv(GID.setting, 'B2:B2'), csv(GID.setting, 'B3:B3'), csv(GID.part, 'A2:F'), csv(GID.jenis, 'A2:A')]);
+      const [h, n, st, st3, mp, mj, n1, n2, n3] = await Promise.all([csv(GID.harian, 'A2:I'), csv(GID.ng, 'A2:H'), csv(GID.setting, 'B2:B2'), csv(GID.setting, 'B3:B3'), csv(GID.part, 'A2:F'), csv(GID.jenis, 'A2:A'), csv(GID.setting, 'B5:B5'), csv(GID.setting, 'B6:B6'), csv(GID.setting, 'B7:B7')]);
+      const sel1 = (a) => (a[0] ? String(a[0][0] || '').trim() : ''); S.iso = { disetujui: sel1(n1), diperiksa: sel1(n2), rev: sel1(n3) };
       S.parts = mp.map((r) => ({ code: String(r[0] || '').trim(), name: String(r[1] || '').trim(), model: String(r[2] || '').trim(), material: String(r[3] || '').trim(), pw: num(r[4]), gw: num(r[5]) })).filter((p) => p.code);
       S.jenis = mj.map((r) => String(r[0] || '').trim()).filter(Boolean);
       const PM = new Map(S.parts.map((p) => [p.code, p]));
@@ -966,21 +952,15 @@ table.over .bad{color:var(--bad);font-weight:600}
     if (!v.length) return;
     if (!no) { $('p-info').textContent = 'Isi nomor dokumen dulu.'; return; }
     const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-    const tabel = (heads, nFrom, rows, foot) => { const t = mk('table'), h = t.createTHead().insertRow(), tb = t.createTBody(); heads.forEach((x, i) => h.append(mk('th', i >= nFrom ? 'n' : '', x)));
-      const isi = (tr, cells) => cells.forEach((x, i) => tr.append(mk('td', i >= nFrom ? 'n' : '', x))); rows.forEach((c) => isi(tb.insertRow(), c)); isi(t.createTFoot().insertRow(), foot); return t; };
-    const kop = mk('div', 'kop'), img = mk('img'), jd = mk('div'), dok = mk('div', 'dok'); img.src = 'logo.png'; img.alt = '';
-    jd.append(mk('div', '', 'PT KITADA MANUFACTURING INDONESIA'), mk('h1', '', 'Laporan Harian In Proses QC (IPQC)'));
-    dok.append(mk('div', '', 'No. Dokumen: ' + no), mk('div', '', 'Tanggal: ' + tglId(v[0].t)), mk('div', '', 'Target NG: ≤ ' + fmtPct(S.target))); kop.append(img, jd, dok);
-    const pr = (r) => (r.check ? fmtPct(r.ng / r.check) : '—'), out = [kop,
+    const tabel = (heads, nFrom, rows, foot) => { const t = mk('table', 'panjang'), h = t.createTHead().insertRow(), tb = t.createTBody(); heads.forEach((x, i) => h.append(mk('th', i >= nFrom ? 'n' : '', x)));
+      const isi = (tr, cells) => cells.forEach((x, i) => tr.append(mk('td', i >= nFrom ? 'n' : '', x))); rows.forEach((c) => isi(tb.insertRow(), c)); const jr = tb.insertRow(); jr.className = 'jml'; isi(jr, foot); return t; };
+    const info = mk('div', 'info'); info.append(mk('div', '', 'Tanggal : ' + tglId(v[0].t)), mk('div', '', 'Target NG : ≤ ' + fmtPct(S.target)));
+    const pr = (r) => (r.check ? fmtPct(r.ng / r.check) : '—'), out = [info,
       tabel(['No', 'Part Code', 'Part Name', 'Model', 'Total Process', 'OK', 'NG', 'NG %'], 4, v.map((r, i) => [i + 1, r.code, r.name, r.model, fmtInt(r.process), fmtInt(r.check), fmtInt(r.ng), pr(r)]), ['', 'TOTAL', '', '', fmtInt(a.process), fmtInt(a.check), fmtInt(a.ng), pr(a)])];
     if (dn.length) out.push(mk('h2', '', 'Detail NG'), tabel(['No', 'Part Code', 'Part Name', 'Shift', 'No Mesin', 'Jenis NG', 'Qty (pcs)'], 6, dn.map((r, i) => [i + 1, r.code, r.name, r.shift || '—', r.mesin || '—', r.jenis, fmtInt(r.qty)]), ['', 'TOTAL', '', '', '', '', fmtInt(d3.sum(dn, (r) => r.qty))]));
     const dq = d3.sum(dn, (r) => r.qty); if (dq !== a.ng) out.push(mk('p', '', 'Catatan: detail NG yang tercatat ' + fmtInt(dq) + ' pcs, sedangkan total NG ' + fmtInt(a.ng) + ' pcs.'));
-    const by = [...new Set(v.map((r) => r.by).filter(Boolean))].join(', '), ttd = mk('div', 'ttd'); ['Dibuat', 'Diperiksa', 'Disetujui'].forEach((x) => ttd.append(mk('div', '', x)));
-    out.push(mk('p', '', 'NG % = NG ÷ OK.' + (by ? ' Diinput oleh: ' + by + '.' : '')), ttd); $('cetak').replaceChildren(...out);
-    let pg = $('pg-css'); if (!pg) { pg = document.createElement('style'); pg.id = 'pg-css'; document.head.append(pg); }
-    pg.textContent = '@page{@bottom-left{font:10px sans-serif;content:' + JSON.stringify('No. Dokumen: ' + no.replace(/[\\<>]/g, '')) + '}@bottom-right{font:10px sans-serif;content:"Halaman " counter(page) " / " counter(pages)}}';
-    const judul = document.title; document.title = no; const go = () => { window.print(); document.title = judul; };
-    if (img.complete) go(); else img.onload = img.onerror = go;
+    const by = [...new Set(v.flatMap((r) => String(r.by || '').split(', ')).filter(Boolean))].join(', '); out.push(mk('p', '', 'NG % = NG ÷ OK.'));
+    KMI.cetak({ arah: 'landscape', judul: 'LAPORAN HARIAN IPQC', doc: no, rev: (S.iso || {}).rev, nama: no, isi: out, ttd: { ...S.iso, dibuat: by } });
   };
 
   render(); load(); loadLayout(); setInterval(() => { if (!saving) { load(); loadLayout(); } }, 5 * 60 * 1000);

@@ -197,21 +197,6 @@ table.over .bad{color:var(--bad);font-weight:600}
 @media (min-width:901px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #view-dash{display:flex;flex-direction:column;gap:14px}#view-dash[hidden]{display:none}
 .oqc{max-width:900px}
-#cetak{display:none}
-@media print{
-  @page{size:A4 landscape;margin:12mm}
-  html,body{background:#fff!important}
-  .wrap{display:none!important}
-  #cetak{display:block;color:#000;font:12px var(--sans)}
-  #cetak .kop{display:flex;align-items:center;gap:12px;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px}
-  #cetak .kop img{width:52px;height:52px}#cetak .kop h1{font:700 18px var(--sans);margin:2px 0 0}
-  #cetak .dok{margin-left:auto;text-align:right;line-height:1.6}
-  #cetak table{width:100%;border-collapse:collapse}#cetak th,#cetak td{border:1px solid #000;padding:5px 7px;text-align:left}
-  #cetak th{font-weight:700}#cetak .n{text-align:right;font-variant-numeric:tabular-nums}#cetak tr{break-inside:avoid}
-  #cetak tfoot{display:table-row-group}#cetak tfoot td{font-weight:700}
-  #cetak .ttd{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;break-inside:avoid}
-  #cetak .ttd div{width:150px;border:1px solid #000;text-align:center;padding:4px;height:86px}
-}
 .cek{border-left:4px solid var(--warn);background:var(--panel);border-radius:6px;padding:10px 12px;font-size:13px}
 .kiosk .cek,.tv #cs-card{display:none}
 @media (max-width:700px){.grid{display:grid;grid-template-columns:minmax(0,1fr);overflow:visible}}
@@ -299,6 +284,7 @@ table.over .bad{color:var(--bad);font-weight:600}
   </div>
 </div>
 <div id="cetak"></div>
+<script src="cetak.js?v=1"></script>
 <script>
 (function () {
   const SHEET = '146gS0n_Yj9DZmjGtKnIi0ZqcJhNh6X5EcaKh9opIFEc', GID = '700100200', GSET = '1242265012', GPART = '1464389896';
@@ -314,7 +300,7 @@ table.over .bad{color:var(--bad);font-weight:600}
   async function csv(g, r) { const x = await fetch(url(g, r), { cache: 'no-store' }); if (!x.ok) throw new Error('HTTP ' + x.status); const t = await x.text(); if (/^\s*</.test(t)) throw new Error('Google Sheets tidak bisa dibaca'); return d3.csvParseRows(t); }
   async function load() {
     try {
-      const [a, b, api, mp] = await Promise.all([csv(GID, 'A2:M'), csv(GSET, 'B2:B2'), csv(GSET, 'B3:B3'), csv(GPART, 'A2:C')]);
+      const [a, b, api, mp, n1, n2, n3] = await Promise.all([csv(GID, 'A2:M'), csv(GSET, 'B2:B2'), csv(GSET, 'B3:B3'), csv(GPART, 'A2:C'), csv(GSET, 'B5:B5'), csv(GSET, 'B6:B6'), csv(GSET, 'B7:B7')]); const sel1 = (a) => (a[0] ? String(a[0][0] || '').trim() : ''); S.iso = { disetujui: sel1(n1), diperiksa: sel1(n2), rev: sel1(n3) };
       const au = String((api[0] || [])[0] || '').trim(); S.api = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(au) ? au : '';
       S.master = mp.map((r) => ({ code: String(r[0] || '').trim(), name: String(r[1] || '').trim(), model: String(r[2] || '').trim() })).filter((r) => r.code);
       S.rows = a.map((r) => ({ t: date(r[0]), code: String(r[1] || '').trim(), name: String(r[2] || '').trim(), model: String(r[3] || '').trim(), check: num(r[4]), ok: num(r[5]), rep: num(r[6]), scr: num(r[7]), by: String(r[11] || '').trim() })).filter((r) => r.t != null && (r.code || r.name) && (r.check || r.ok || r.rep || r.scr));
@@ -480,20 +466,14 @@ table.over .bad{color:var(--bad);font-weight:600}
     if (!v.length) return;
     if (!no) { $('p-info').textContent = 'Isi nomor dokumen dulu.'; return; }
     const mk1 = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-    const kop = mk1('div', 'kop'), img = mk1('img'), jd = mk1('div'), dok = mk1('div', 'dok'); img.src = 'logo.png'; img.alt = '';
-    jd.append(mk1('div', '', 'PT KITADA MANUFACTURING INDONESIA'), mk1('h1', '', 'Laporan Harian Outgoing QC (OQC)'));
-    dok.append(mk1('div', '', 'No. Dokumen: ' + no), mk1('div', '', 'Tanggal: ' + tglId(v[0].t)), mk1('div', '', 'Target NG: ≤ ' + pct(S.target))); kop.append(img, jd, dok);
-    const t = mk1('table'), hr = t.createTHead().insertRow();
+    const info = mk1('div', 'info'); info.append(mk1('div', '', 'Tanggal : ' + tglId(v[0].t)), mk1('div', '', 'Target NG : ≤ ' + pct(S.target)));
+    const t = mk1('table', 'panjang'), hr = t.createTHead().insertRow();
     ['No', 'Part Code', 'Part Name', 'Model', 'Total Check', 'OK', 'NG Repair', 'NG Scrap', 'Total NG', 'NG %'].forEach((x, i) => hr.append(mk1('th', i > 3 ? 'n' : '', x)));
     const row = (tr, pre, o) => { pre.forEach((x) => tr.append(mk1('td', '', x))); [o.check, o.ok, o.rep, o.scr, o.rep + o.scr].forEach((x) => tr.append(mk1('td', 'n', fmt(x)))); tr.append(mk1('td', 'n', o.check ? pct((o.rep + o.scr) / o.check) : '—')); };
     const tb = t.createTBody(); v.forEach((r, i) => row(tb.insertRow(), [i + 1, r.code, r.name, r.model], r));
-    row(t.createTFoot().insertRow(), ['', 'TOTAL', '', ''], a);
-    const by = [...new Set(v.map((r) => r.by).filter(Boolean))].join(', '), ttd = mk1('div', 'ttd'); ['Dibuat', 'Diperiksa', 'Disetujui'].forEach((x) => ttd.append(mk1('div', '', x)));
-    $('cetak').replaceChildren(kop, t, mk1('p', '', by ? 'Diinput oleh: ' + by : ''), ttd);
-    let pg = $('pg-css'); if (!pg) { pg = document.createElement('style'); pg.id = 'pg-css'; document.head.append(pg); }
-    pg.textContent = '@page{@bottom-left{font:10px sans-serif;content:' + JSON.stringify('No. Dokumen: ' + no.replace(/[\\<>]/g, '')) + '}@bottom-right{font:10px sans-serif;content:"Halaman " counter(page) " / " counter(pages)}}';
-    const judul = document.title; document.title = no; const go = () => { window.print(); document.title = judul; };
-    if (img.complete) go(); else img.onload = img.onerror = go;
+    const jr = tb.insertRow(); jr.className = 'jml'; row(jr, ['', 'TOTAL', '', ''], a);
+    const by = [...new Set(v.map((r) => r.by).filter(Boolean))].join(', ');
+    KMI.cetak({ arah: 'landscape', judul: 'LAPORAN HARIAN OQC', doc: no, rev: (S.iso || {}).rev, nama: no, isi: [info, t], ttd: { ...S.iso, dibuat: by } });
   };
   function showTab() {
     const inp = location.hash === '#input'; $('view-input').hidden = !inp; $('view-dash').hidden = inp;

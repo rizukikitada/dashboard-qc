@@ -39,23 +39,13 @@ button:disabled{opacity:.45;cursor:not-allowed}.main{background:var(--accent);bo
 .warn{border-left:4px solid var(--warn);background:var(--bg);padding:9px 11px;font-size:14px;border-radius:6px}
 .tw{overflow-x:auto}table.r{width:100%;border-collapse:collapse;font-size:14px}.r th,.r td{text-align:left;padding:7px 5px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.r th{font-size:12px;color:var(--muted)}.r .n{text-align:right}.r button{min-height:36px;padding:5px 10px;font-size:13px;white-space:nowrap}
 @media (max-width:600px){h1{font-size:20px}.tabs a{font-size:12px;padding:8px 5px}.tabs{flex-wrap:wrap}}
-#cetak{display:none}
-@media print{
- @page{size:A4 portrait;margin:9mm}
- html,body{background:#fff}.wrap{display:none}
- #cetak{display:block;color:#000;font:11px "Century Gothic",Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- #cetak .hal{border:2px solid #000;padding:5px;break-after:page}#cetak .hal:last-child{break-after:auto}
- #cetak table{width:100%;border-collapse:collapse;table-layout:fixed}#cetak td,#cetak th{border:1px solid #000;padding:3px 5px;overflow-wrap:anywhere}
- #cetak tr,#cetak figure{break-inside:avoid}
- .kop td{height:80px}.kop img{width:42px;height:42px}.kop .j{font-size:22px;font-weight:700;text-align:center}.kop .b{display:flex;justify-content:space-between;margin-top:14px}
- .gap{height:6px}.inf td{height:23px}.inf .k{font-weight:700;width:22%}.inf .sk{width:40%;vertical-align:top;font-weight:700}.inf .sk img{display:block;width:100%;height:150px;object-fit:contain;margin-top:3px}
- .cek th{font-weight:700}.cek td{height:21px;text-align:center}.cek td.l{text-align:left;font-weight:700}
- .padat .kop td{height:50px;padding:1px 5px}.padat .kop img{width:28px;height:28px}.padat .kop .b{margin-top:4px}.padat .inf td{height:17px;padding:1px 5px}.padat .inf .sk img{height:102px}.padat .cek td{height:15px;line-height:1.1;padding:1px 4px;font-size:10px}.padat .tot td{height:28px}.padat .rem{min-height:40px}.padat .kaki .tt td{height:28px}.padat .gap{height:4px}
- .tot th,.tot td{text-align:center}.tot td{height:42px;font-size:16px;font-weight:700}
- .rem{border:2px solid #000;min-height:64px;padding:5px;margin:6px 0;white-space:pre-wrap}
- .kaki{display:flex;justify-content:space-between;align-items:flex-start}.kaki table{width:270px!important}.kaki td{text-align:center}.kaki .tt td{height:52px}
- .galeri{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.galeri figure{margin:0;border:1px solid #000;padding:5px}.galeri img{width:100%;height:215px;object-fit:contain}.galeri figcaption{font-size:12px;margin-top:4px}
-}
+#cetak .gap{height:6px}#cetak .inf td{height:23px}#cetak .inf .k{font-weight:700;width:22%}#cetak .inf .sk{width:40%;vertical-align:top;font-weight:700}#cetak .inf .sk img{display:block;width:100%;height:150px;object-fit:contain;margin-top:3px}
+#cetak .cek td{height:21px;text-align:center}#cetak .cek td.l{text-align:left;font-weight:700}
+#cetak .tot th,#cetak .tot td{text-align:center}#cetak .tot td{height:38px;font-size:16px;font-weight:700}
+#cetak .rem{border:1px solid #000;min-height:60px;padding:5px;margin:6px 0;white-space:pre-wrap}
+#cetak .kaki{display:flex;justify-content:space-between;align-items:flex-start}#cetak .kaki .ttd{margin-top:0}
+#cetak .galeri{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}#cetak .galeri figure{margin:0;border:1px solid #000;padding:5px}#cetak .galeri img{width:100%;height:215px;object-fit:contain}#cetak .galeri figcaption{font-size:12px;margin-top:4px}
+#cetak .padat .gap{height:4px}#cetak .padat .inf td{height:17px;padding:1px 5px}#cetak .padat .inf .sk img{height:102px}#cetak .padat .cek td{height:15px;line-height:1.1;padding:1px 4px;font-size:10px}#cetak .padat .tot td{height:26px}#cetak .padat .rem{min-height:36px}
 </style>
 </head>
 <body>
@@ -101,6 +91,7 @@ button:disabled{opacity:.45;cursor:not-allowed}.main{background:var(--accent);bo
  <section class="card"><h2>Checksheet tersimpan</h2><p class="info">Foto hanya bisa dibuka dengan PIN. Isi PIN di atas, lalu ketuk Cetak.</p><p class="st" id="st2" role="status"></p><div class="tw" id="list"></div></section>
 </div>
 <div id="cetak"></div>
+<script src="cetak.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3-dsv@3.0.1/dist/d3-dsv.min.js"></script>
 <script>
 (function () {
@@ -233,30 +224,26 @@ button:disabled{opacity:.45;cursor:not-allowed}.main{background:var(--accent);bo
   async function cetak(r) {
     const tb = (c, rows) => { const t = el('table', c); rows.forEach((cs) => { const tr = t.insertRow(); cs.forEach((c) => { if (c == null) return; const o = typeof c === 'object' && !c.nodeType ? c : { x: c }, e = el(o.th ? 'th' : 'td', o.c); if (o.x && o.x.nodeType) e.append(o.x); else e.textContent = o.x ?? ''; if (o.cs) e.colSpan = o.cs; if (o.rs) e.rowSpan = o.rs; if (o.w) e.style.width = o.w; if (o.bg) e.style.background = o.bg; tr.append(e); }); }); return t; };
     const foto = (src) => { if (!src) return el('div', '', '(foto tidak tersedia)'); const i = el('img'); i.src = src; return i; };
-    const kop = () => { const a = el('div'), lg = el('img'); lg.src = 'logo.png'; a.append(lg, el('div', '', 'PT. Kitada Manufacturing Indonesia'), el('div', '', 'Quality Control Section')); const b = el('div'), bb = el('div', 'b'); bb.append(el('span', '', IQC ? '*Incoming Quality Control' : '*Outgoing Quality Control'), el('span', '', 'No Doc : ' + (r.doc || '-'))); b.append(el('div', 'j', C.j + ' CHECKSHEET'), bb); return tb('kop', [[{ x: a, w: '25%' }, b]]); };
-    const n1 = (r.n || (S.parts.get(r.code) || {}).n) === 1, tot = r.ok + r.rep + r.scr, hal = el('div', 'hal' + (r.check.length > 18 ? ' padat' : '')), sk = el('div'); sk.append('Foto part :', foto(r.foto));
+    const n1 = (r.n || (S.parts.get(r.code) || {}).n) === 1, tot = r.ok + r.rep + r.scr, P = S.parts.get(r.code) || {}, isi = el('div'), sk = el('div'); sk.append('Foto part :', foto(r.foto));
     const T = (x, o) => ({ x, th: 1, ...o }), K = (x) => ({ x, c: 'k' });
-    const kaki = el('div', 'kaki'), lg = el('div'); ['Remark :', 'O  : OK', 'X  : NG', ...((S.parts.get(r.code) || { lim: true }).lim ? ['∆  : LIMIT OK'] : []), 'No laporan : ' + r.no].forEach((x) => lg.append(el('div', '', x)));
-    const tt = tb('', [[{ x: 'QC Section', th: 1, cs: 2 }], ['Signed', 'Confirmed By'], ['', ''], ['Name : ' + r.by, 'Name :']]); tt.rows[2].className = 'tt'; kaki.append(tt, lg);
-    hal.append(kop(), el('div', 'gap'),
+    const lg = el('div', '', ['Remark :  O = OK', 'X = NG', ...((S.parts.get(r.code) || { lim: true }).lim ? ['∆ = LIMIT OK'] : [])].join(',  ') + '      No laporan : ' + r.no); lg.style.whiteSpace = 'pre-wrap';
+    isi.append(
       tb('inf', [[K(C.mesin), ': ' + r.mesin, { x: 'Date : ' + iso2id(r.tgl), c: 'sk' }], [K('Customer'), ': ' + r.customer, { x: sk, c: 'sk', rs: 6 }], [K('Model'), ': ' + r.model], [K('Part Name'), ': ' + r.name], [K('Part Number'), ': ' + (r.code === r.name ? '' : r.code)], [K('Shift / Time'), ': ' + [r.shift, r.jam].filter(Boolean).join(' / ')], [K('Material'), ': ' + r.material]]), el('div', 'gap'),
       tb('cek', [[T('No', { rs: 2, w: '5%' }), T('Check Point', { rs: 2, w: '20%' }), T('Standard', { rs: 2, w: '19%' }), T('Checking Method', { rs: 2, w: n1 ? '26%' : '18%' }), ...(n1 ? [] : [T('Sample', { cs: 5 })]), T('Judge', { cs: 2 })], (n1 ? [] : [1, 2, 3, 4, 5].map((x) => T(x))).concat(T('OK'), T('NG')),
         ...r.check.map((c) => [c.no, { x: c.point, c: 'l' }, c.std, c.method, ...(n1 ? [] : c.s.map((v, k) => (c.v ? (c.v[k] == null ? '' : koma(c.v[k])) : v === 'L' ? '∆' : v))), c.j === 'OK' ? (n1 && c.v ? koma(c.v[0]) + ' ' + c.sat : n1 && c.s[0] === 'L' ? '∆' : 'O') : '', c.j === 'NG' ? (n1 && c.v ? koma(c.v[0]) + ' ' + c.sat + ' (X)' : 'X') : '']), ...Array.from({ length: Math.max(0, 12 - r.check.length) }, () => Array(n1 ? 6 : 11).fill(''))]), el('div', 'gap'),
       tb('tot', [[T('TOTAL CHECK'), T('REPAIR'), T('OK', { bg: '#00b050' }), T('NG SCRAP', { bg: '#ff4040' }), T('NG %')], [fmt(tot), fmt(r.rep), fmt(r.ok), fmt(r.scr), pct((r.rep + r.scr) / tot)]]),
-      el('div', 'rem', [r.remark, ...r.ng.map((n, i) => `NG ${i + 1}: ${n.jenis}, ${n.qty} pcs${n.ket ? ' (' + n.ket + ')' : ''}`)].filter(Boolean).join('\n')), kaki);
-    const out = [hal];
-    if (r.ng.length) { const h2 = el('div', 'hal'), g = el('div', 'galeri'); r.ng.forEach((n, i) => { const f = el('figure'); f.append(foto(n.foto), el('figcaption', '', `NG ${i + 1}: ${n.jenis}, ${n.qty} pcs${n.ket ? ' – ' + n.ket : ''}`)); g.append(f); }); h2.append(kop(), el('p', '', `Foto NG · ${r.name} (${r.code}) · ${iso2id(r.tgl)} · ${r.no}`), g); out.push(h2); }
-    $('cetak').replaceChildren(...out);
-    await Promise.all([...$('cetak').querySelectorAll('img')].map((i) => i.decode().catch(() => {})));
-    const j = document.title; document.title = r.no; window.print(); document.title = j;
+      el('div', 'rem', [r.remark, ...r.ng.map((n, i) => `NG ${i + 1}: ${n.jenis}, ${n.qty} pcs${n.ket ? ' (' + n.ket + ')' : ''}`)].filter(Boolean).join('\n')), lg);
+    // foto NG: 6 foto per halaman, tiap halaman pakai kop yang sama
+    const baru = []; for (let i = 0; i < r.ng.length; i += 6) { const h2 = el('div'), g = el('div', 'galeri'); r.ng.slice(i, i + 6).forEach((n, k) => { const f = el('figure'); f.append(foto(n.foto), el('figcaption', '', `NG ${i + k + 1}: ${n.jenis}, ${n.qty} pcs${n.ket ? ' – ' + n.ket : ''}`)); g.append(f); }); h2.append(el('p', '', `Foto NG · ${r.name} (${r.code}) · ${iso2id(r.tgl)} · ${r.no}`), g); baru.push(h2); }
+    await KMI.cetak({ arah: 'portrait', judul: 'CHECKSHEET ' + C.j, doc: r.doc, rev: P.rev, nama: r.no, kelas: r.check.length > 18 ? 'padat' : '', isi: [isi], baru, ttd: { ...S.iso, dibuat: r.by } });
   }
 
   const jamNow = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
   async function muat(siap) {
     try {
-      const [mc, mp, jn, tg, ap, out, li] = await Promise.all([csv(C.master, 'A2:P'), csv('1464389896', 'A2:D'), csv('1059781277', 'A2:A'), csv('1242265012', 'B2:B2'), csv('1242265012', 'B3:B3'), csv('700100200', 'A2:E'), csv(C.data, 'V2:V')]);
+      const [mc, mp, jn, tg, ap, out, li, n1, n2, n3] = await Promise.all([csv(C.master, 'A2:Q'), csv('1464389896', 'A2:D'), csv('1059781277', 'A2:A'), csv('1242265012', 'B2:B2'), csv('1242265012', 'B3:B3'), csv('700100200', 'A2:E'), csv(C.data, 'V2:V'), csv('1242265012', 'B5:B5'), csv('1242265012', 'B6:B6'), csv('1242265012', 'B7:B7')]); const sel1 = (a) => (a[0] ? String(a[0][0] || '').trim() : ''); S.iso = { disetujui: sel1(n1), diperiksa: sel1(n2), rev: sel1(n3) };
       const mat = new Map(mp.map((r) => [r[0].trim(), (r[3] || '').trim()])); S.parts = new Map();
-      mc.forEach((r) => { const c = (r[0] || '').trim(); if (!c || !(r[6] || '').trim()) return; if (!S.parts.has(c)) S.parts.set(c, { code: c, name: r[1], model: r[2], customer: r[3], doc: r[4], material: mat.get(c) || '', n: +r[9] === 1 ? 1 : 5, lim: !/^tidak$/i.test((r[10] || '').trim()), mesin: (r[11] || '').trim(), cp: [] }); const p = S.parts.get(c); p.cp.push({ no: r[5] || String(p.cp.length + 1), point: r[6], std: r[7], method: r[8], tipe: (r[12] || '').trim().toUpperCase(), lo: angka(r[13]), hi: angka(r[14]), sat: (r[15] || '').trim() }); });
+      mc.forEach((r) => { const c = (r[0] || '').trim(); if (!c || !(r[6] || '').trim()) return; if (!S.parts.has(c)) S.parts.set(c, { code: c, name: r[1], model: r[2], customer: r[3], doc: r[4], material: mat.get(c) || '', n: +r[9] === 1 ? 1 : 5, lim: !/^tidak$/i.test((r[10] || '').trim()), mesin: (r[11] || '').trim(), rev: (r[16] || '').trim(), cp: [] }); const p = S.parts.get(c); p.cp.push({ no: r[5] || String(p.cp.length + 1), point: r[6], std: r[7], method: r[8], tipe: (r[12] || '').trim().toUpperCase(), lo: angka(r[13]), hi: angka(r[14]), sat: (r[15] || '').trim() }); });
       S.jenis = jn.map((r) => r[0].trim()).filter(Boolean);
       const t = parseFloat(String((tg[0] || [])[0]).replace(',', '.')); if (t > 0) S.target = t / 100;
       const u = String((ap[0] || [])[0] || '').trim(); S.api = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u) ? u : '';
