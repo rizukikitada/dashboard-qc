@@ -191,6 +191,7 @@ table.over .bad{color:var(--bad);font-weight:600}
 .tabs{overflow-x:auto;scrollbar-width:none}.tabs button,.tabs a{white-space:nowrap;flex:none}
 .tabs a:hover{color:var(--fg)}.tabs a[aria-current]{color:var(--fg);border-bottom-color:var(--accent)}
 @media (max-width:700px){.tabs{gap:0}.tabs button,.tabs a{font-size:12px;padding:8px 4px;letter-spacing:-.01em}}
+@media (max-width:700px){.tabs{flex-wrap:wrap;overflow:visible}}
 #cetak{display:none}
 @media print{
   @page{size:A4 landscape;margin:12mm}
@@ -226,6 +227,7 @@ table.over .bad{color:var(--bad);font-weight:600}
     <a href="outgoing.html">📦 Outgoing</a>
     <button type="button" role="tab" id="tab-input" aria-selected="false">✏️ Input IPQC</button>
     <a href="outgoing.html#input">📝 Input OQC</a>
+    <a href="checksheet.html">📋 Checksheet OQC</a>
   </div>
 
   <div id="view-input" hidden>
