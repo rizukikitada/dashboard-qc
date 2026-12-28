@@ -157,7 +157,7 @@ button:disabled{opacity:.45;cursor:not-allowed}.main{background:var(--accent);bo
     [['TOTAL PROCESS', (k) => (A ? fmt(A[k][0] + A[k][1]) : '')], ['OK', (k) => (A ? fmt(A[k][0]) : '')], ['NG', (k) => (A ? fmt(A[k][1]) : '')], ['NG SETTING', (k) => (g.t.set && g.t.set[k] ? g.t.set[k].ng : '')]].forEach(([n, f]) => { const r = tb.insertRow(); r.insertCell().textContent = n; r.cells[0].className = 'cpt'; ks.forEach((k) => { r.insertCell().textContent = f(k); }); }); bw.append(nt, tt);
     const kk = el('div', 'kk'); kk.append(el('span', '', 'Remark : O = OK,  X = NG,  ∆ = LIMIT OK'), el('span', '', 'Ref : FR/STI-PR-05/001/03, KMI-FR-QA-003'));
     const rv = el('div', 'kk'); rv.append(el('span', '', 'Rev 1 30/07/2026, Rev 2 14/08/2026, Rev 3 07/09/2026, Rev 4 15/10/2026'));
-    await KMI.cetak({ arah: 'portrait', judul: 'CHECKSHEET IPQC', doc: 'KMI-CS-QC-B-001', rev: '4 - 15/10/2026', nama: 'IPQC ' + no(g.id) + ' ' + g.code.replace('/', '-') + ' ' + tgl(g.t0).replace(/\//g, '-'), isi: [inf, ...ks.map(tabel), bw, kk, rv], ttd: { disetujui: d1, diperiksa: d2, dibuat: uniq(X.map((x) => x.by)).join(', ') } });
+    await KMI.cetak({ arah: 'portrait', judul: 'CHECKSHEET IPQC FIRST ARTICLE', doc: 'KMI-CS-QC-B-001', rev: '4 - 15/10/2026', nama: 'IPQC ' + no(g.id) + ' ' + g.code.replace('/', '-') + ' ' + tgl(g.t0).replace(/\//g, '-'), isi: [inf, ...ks.map(tabel), bw, kk, rv], ttd: { disetujui: d1, diperiksa: d2, dibuat: uniq(X.map((x) => x.by)).join(', ') } });
   }
   ['hari', 'f-mc', 'f-hs'].forEach((i) => $(i).addEventListener('change', daftar)); $('f-pt').addEventListener('input', daftar);
   let sibuk = false; const putar = async () => { if (sibuk || document.hidden) return; sibuk = true; try { await muat(); } finally { sibuk = false; } };
