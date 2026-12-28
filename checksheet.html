@@ -228,7 +228,7 @@ button:disabled{opacity:.45;cursor:not-allowed}.main{background:var(--accent);bo
   }
 
   const jamNow = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
-  async function muat() {
+  async function muat(siap) {
     try {
       const [mc, mp, jn, tg, ap, out, li] = await Promise.all([csv('700100302', 'A2:I'), csv('1464389896', 'A2:D'), csv('1059781277', 'A2:A'), csv('1242265012', 'B2:B2'), csv('1242265012', 'B3:B3'), csv('700100200', 'A2:E'), csv('700100301', 'V2:V')]);
       const mat = new Map(mp.map((r) => [r[0].trim(), (r[3] || '').trim()])); S.parts = new Map();
@@ -239,15 +239,16 @@ button:disabled{opacity:.45;cursor:not-allowed}.main{background:var(--accent);bo
       S.out = out.map((r) => ({ tgl: id2iso(r[0]), code: (r[1] || '').trim(), name: (r[2] || '').trim(), check: +String(r[4]).replace(/[.,]/g, '') || 0 })).filter((r) => r.tgl && r.code);
       S.list = li.map((r) => { try { return JSON.parse(r[0]); } catch (e) { return null; } }).filter((r) => r && r.no);
       const sel = $('part'), belum = new Map(S.out.filter((o) => !S.parts.has(o.code)).map((o) => [o.code, o.name])); sel.replaceChildren(new Option('(pilih part)', ''), ...[...S.parts.values()].map((p) => new Option(`${p.name} (${p.code})`, p.code)), ...[...belum].map(([c, n]) => { const o = new Option(`${n}: check point belum ada`, ''); o.disabled = true; return o; }));
-      if (!S.parts.has(S.f.code)) S.f.code = ''; sel.value = S.f.code; daftar();
-      if (S.on == null && S.api) { try { S.on = (await (await fetch(S.api)).json()).checksheet === true; } catch (e) { S.on = null; } }
+      if (!S.parts.has(S.f.code)) S.f.code = ''; sel.value = S.f.code; daftar(); if (siap) siap();
+      if (S.on !== true) $('sys').textContent = 'Menyambungkan ke Google… form sudah bisa diisi.';
+      for (let i = 0; i < 4 && S.on == null && S.api; i++) { try { S.on = (await (await fetch(S.api)).json()).checksheet === true; } catch (e) { await new Promise((ok) => setTimeout(ok, 3000)); } }
       $('sys').hidden = S.on === true; $('sys').textContent = S.on === false ? 'Penyimpanan checksheet belum diaktifkan. Form bisa dicoba, tetapi belum bisa disimpan.' : 'Belum tersambung ke Google. Muat ulang halaman.';
     } catch (e) { console.error(e); $('sys').hidden = false; $('sys').textContent = 'Gagal memuat data: ' + e.message + '. Muat ulang halaman.'; }
   }
   (async () => {
     try { const d = JSON.parse(localStorage.getItem('oqc-cs') || 'null'); if (d && d.uid) S.f = { ...kosong(), ...d }; $('pin').value = localStorage.getItem('qc-pin') || ''; } catch (e) {}
     const d = new Date(); S.f.tgl = S.f.tgl || `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; S.f.jam = S.f.jam || jamNow();
-    const c = S.f.code; await muat(); if (c !== S.f.code) S.f.hasil = []; isi();
+    const c = S.f.code; await muat(() => { if (c !== S.f.code) S.f.hasil = []; isi(); }); hitung();
   })();
 })();
 </script>
