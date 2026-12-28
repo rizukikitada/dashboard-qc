@@ -49,6 +49,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 .hero .tamu em{display:block;margin-top:1vh;font-style:normal;font-size:min(2.6vh,1.5vw);color:#e3eaf5}
 @media (max-aspect-ratio:8/5){.hero .teks{top:5vh}}
 .ctl{display:flex;gap:8px}
+#baru{position:fixed;right:16px;bottom:16px;z-index:50;height:44px;padding:0 16px;border:0;border-radius:22px;background:#ffd21f;color:#14213d;font:700 16px system-ui,"Segoe UI",sans-serif;cursor:pointer;box-shadow:0 4px 16px #0008}
+#baru[hidden]{display:none}
 .ctl button{height:40px;min-width:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:700 16px system-ui,"Segoe UI",sans-serif;cursor:pointer;white-space:nowrap}
 .ctl button:hover{background:#232833}
 .ctl button:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
@@ -74,6 +76,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 </style>
 </head>
 <body>
+<button type="button" id="baru" hidden>🔄 Ada versi baru, klik di sini</button>
 <div class="top">
   <img src="https://rizukikitada.github.io/dashboard-qc/logo.png" alt="Logo PT Kitada Manufacturing Indonesia">
   <div class="brand"><small>PT KITADA MANUFACTURING INDONESIA</small><b>Company Profile &amp; Monitoring</b></div>
@@ -344,6 +347,20 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
   // selama Stop atau musik menyala tidak dimuat ulang (musik bisa diblokir browser setelah reload)
   const mulai = Date.now();
   setInterval(() => { if (!paused && !fD.open && audio.paused && Date.now() - mulai >= 60 * 60 * 1000) location.reload(); }, 5000);
+  // Cek versi baru tiap menit. Naikkan VERSI setiap kali halaman ini diubah.
+  // Musik mati: muat ulang sendiri. Musik menyala: tampilkan tombol, supaya musik tidak terputus tiba-tiba.
+  const VERSI = '2026-12-28-3';
+  const bBaru = document.getElementById('baru');
+  bBaru.addEventListener('click', () => location.reload());
+  async function cekVersi() {
+    try {
+      const r = await fetch(location.pathname, { cache: 'no-store' });
+      const m = r.ok && (await r.text()).match(/const VERSI = '([^']+)'/);
+      if (!m || m[1] === VERSI) return;
+      if (audio.paused && !paused && !fD.open) location.reload(); else bBaru.hidden = false;
+    } catch (e) { /* internet putus: coba lagi menit depan */ }
+  }
+  setInterval(cekVersi, 60000);
 })();
 </script>
 </body>
