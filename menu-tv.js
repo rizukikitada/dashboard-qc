@@ -5,6 +5,7 @@
   const QC = 'https://rizukikitada.github.io/dashboard-qc/';
   const LAYOUT = 'https://rizukikitada.github.io/layout-pabrik-kmi/';
   const GUDANG = 'https://script.google.com/macros/s/AKfycbwurbcMGGrbOAYa05NFbi-Z-6r5fOFiHVncZXTvFMvvYgGlkY2QpdKOR-lB9j63gOI-_Q/exec';
+  // internal: true = tidak ada di TV tamu (data karyawan)
   const MENU = [
     ['✏️ Tempat input', [
       { id: 'input-ipqc', nama: 'Input IPQC', ket: 'Data NG In Proses QC', url: QC + 'index.html#input', w: '#3b82f6' },
@@ -14,13 +15,13 @@
       { id: 'checksheet-iqc', nama: 'Checksheet IQC', ket: 'Pemeriksaan barang masuk', url: QC + 'checksheet.html?jenis=iqc', w: '#14b8a6' },
       { id: 'produksi', nama: 'Produksi', ket: 'Dandori, material, hasil QC, label', url: LAYOUT + 'dashboard.html?view=map', w: '#22c55e' },
       { id: 'gudang', nama: 'Gudang material', ket: 'Material masuk / keluar', url: GUDANG, w: '#a855f7' },
-      { id: 'input-hadir', nama: 'Input kehadiran', ket: 'Khusus HRD, pakai PIN', url: QC + 'kehadiran/#input', w: '#f6c344' },
+      { id: 'input-hadir', nama: 'Input kehadiran', ket: 'Khusus HRD, pakai PIN', url: QC + 'kehadiran/#input', w: '#f6c344', internal: true },
     ]],
     ['📊 Lihat data', [
       { id: 'dash-ipqc', nama: 'Dashboard IPQC', ket: 'NG In Proses QC lengkap', url: QC + 'index.html', w: '#3b82f6' },
       { id: 'dash-outgoing', nama: 'Dashboard Outgoing', ket: 'Hasil Outgoing QC lengkap', url: QC + 'outgoing.html', w: '#14b8a6' },
       { id: 'dash-customer', nama: 'NG Customer', ket: 'Kasus NG dari customer', url: QC + 'ng-customer.html', w: '#f59e0b' },
-      { id: 'dash-hadir', nama: 'Kehadiran', ket: 'Ringkasan, laporan, ranking', url: QC + 'kehadiran/#ringkasan', w: '#f6c344' },
+      { id: 'dash-hadir', nama: 'Kehadiran', ket: 'Ringkasan, laporan, ranking', url: QC + 'kehadiran/#ringkasan', w: '#f6c344', internal: true },
       { id: 'layout', nama: 'Layout & QR mesin', ket: 'Daftar mesin dan label QR', url: LAYOUT + 'index.html', w: '#22c55e' },
       // pindah: berganti ke TV yang satunya, bukan dibuka di dalam TV ini
       { id: 'tv-tamu', nama: 'TV Tamu', ket: 'Company profile, isi nama tamu', pindah: 'tv-tamu.html', w: '#ef4444' },
@@ -63,9 +64,10 @@
     const terbuka = {}; // tetap disimpan, supaya isian yang belum disimpan tidak hilang saat ke HOME
     let buka = null;
     const sini = location.pathname.split('/').pop();
+    const boleh = (m) => m.pindah !== sini && !(m.internal && sini === 'tv-tamu.html');
     MENU.forEach(([nama, isi]) => {
       const kotak = buat('div', { className: 'kotak' });
-      isi.filter((m) => m.pindah !== sini).forEach((m) => {
+      isi.filter(boleh).forEach((m) => {
         const b = buat('button', { type: 'button' }); b.style.setProperty('--w', m.w);
         b.append(buat('b', { textContent: m.nama }), buat('small', { textContent: m.ket }));
         b.addEventListener('click', () => {
@@ -82,7 +84,7 @@
       if (v) { pilih.scrollTop = 0; pilih.querySelector('button').focus(); }
     }
     function ikutiAlamat() {
-      const m = MENU.flatMap((x) => x[1]).find((x) => x.url && '#' + x.id === location.hash) || null;
+      const m = MENU.flatMap((x) => x[1]).find((x) => x.url && boleh(x) && '#' + x.id === location.hash) || null;
       const dari = buka; buka = m; tampilMenu(false);
       document.body.classList.toggle('buka', !!m); hal.hidden = !m;
       if (!m) { if (dari) pulang(); return; }

@@ -116,7 +116,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
   <img class="bg" src="compro/selamat-datang.webp?v=2" alt="Gedung PT Kitada Manufacturing Indonesia">
   <div class="teks"><small>WELCOME TO</small><h1>Selamat<br>Datang di</h1><div class="umum"><b>PT Kitada Manufacturing Indonesia</b><span>Automotive Plastic Injection Parts</span></div><div class="tamu" hidden></div></div>
 </div>
-<script src="menu-tv.js?v=2"></script>
+<script src="menu-tv.js?v=3"></script>
 <script>
 (function () {
   // Setiap tampilan memuat halaman aslinya, jadi data tetap dari sumber masing-masing.
@@ -352,7 +352,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
   setInterval(() => { if (!paused && !menuTv.adaIsi() && !menuTv.sibuk() && !fD.open && audio.paused && Date.now() - mulai >= 60 * 60 * 1000) location.reload(); }, 5000);
   // Cek versi baru tiap menit. Naikkan VERSI setiap kali halaman ini diubah.
   // Musik mati: muat ulang sendiri. Musik menyala: tampilkan tombol, supaya musik tidak terputus tiba-tiba.
-  const VERSI = '2026-12-28-5';
+  const VERSI = '2026-12-28-6';
   const bBaru = document.getElementById('baru');
   bBaru.addEventListener('click', () => location.reload());
   async function cekVersi() {
