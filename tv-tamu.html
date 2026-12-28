@@ -104,7 +104,6 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
       <label>Layar<select id="fLayar"></select></label>
       <label>Musik<select id="fMusik"><option>NYALA</option><option>MATI</option></select></label>
     </div>
-    <label>PIN<input id="fPin" type="password" autocapitalize="off" autocomplete="off" required></label>
     <div id="fStatus" role="status"></div>
     <div class="aksi"><button type="button" id="fTutup">Tutup</button><button type="submit" id="fSimpan">Simpan ke TV</button></div>
   </form>
@@ -311,7 +310,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
       if (!HP && isi[5] !== lama.musik) { lama.musik = isi[5]; if (isi[5] === 'MATI') setMusik(false); else if (!awal) setMusik(true); }
     } catch (e) { /* Sheet belum bisa dibaca: pakai keadaan terakhir */ }
   }
-  // Formulir tamu: menyimpan ke Sheet lewat Apps Script (alamatnya di kotak B10). PIN diperiksa oleh Apps Script.
+  // Formulir tamu: menyimpan ke Sheet lewat Apps Script (alamatnya di kotak B10). Tanpa PIN atas permintaan pemilik.
   const el = (id) => document.getElementById(id), fD = el('fTamu');
   ['BERPUTAR OTOMATIS', 'STOP DI SLIDE INI', ...SLIDES.map((x) => x.kode || x.title)].forEach((v) => el('fLayar').add(new Option(v, v)));
   const apiTamu = () => { const u = (lama.isi && lama.isi[6]) || ''; return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u) ? u : ''; };
@@ -321,7 +320,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
     const i = lama.isi || [];
     el('fTampil').checked = (i[0] || '').toUpperCase() === 'YA'; el('fPt').value = i[1] || '';
     el('fNama').value = (i[2] || '').split(/[,;\n]+/).map((x) => x.trim()).filter(Boolean).join('\n');
-    el('fPesan').value = i[3] || ''; el('fLayar').value = i[4] || 'BERPUTAR OTOMATIS'; el('fMusik').value = i[5] || 'NYALA'; el('fPin').value = '';
+    el('fPesan').value = i[3] || ''; el('fLayar').value = i[4] || 'BERPUTAR OTOMATIS'; el('fMusik').value = i[5] || 'NYALA';
     const ada = !!apiTamu(); el('fSimpan').disabled = !ada;
     fPesanStatus(ada ? '' : 'Formulir belum tersambung ke Google Sheet.', ada ? '' : 'bad');
     if (!fD.open) fD.showModal();
@@ -333,11 +332,11 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
     if (nama.length > 8) return fPesanStatus('Paling banyak 8 nama.', 'bad');
     el('fSimpan').disabled = true; fPesanStatus('Menyimpan…');
     try {
-      const body = { pin: el('fPin').value.trim(), tampil: el('fTampil').checked, perusahaan: el('fPt').value.trim(), nama: nama.join(', '), pesan: el('fPesan').value.trim(), layar: el('fLayar').value, musik: el('fMusik').value };
+      const body = { tampil: el('fTampil').checked, perusahaan: el('fPt').value.trim(), nama: nama.join(', '), pesan: el('fPesan').value.trim(), layar: el('fLayar').value, musik: el('fMusik').value };
       const r = await fetch(apiTamu(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
       const j = await r.json();
       if (!j.ok) throw new Error(j.error || 'Gagal menyimpan');
-      el('fPin').value = ''; fPesanStatus('✔ Tersimpan. TV berubah dalam sekitar 15 detik.', 'ok'); bacaKontrol();
+      fPesanStatus('✔ Tersimpan. TV berubah dalam sekitar 15 detik.', 'ok'); bacaKontrol();
     } catch (x) { fPesanStatus('✖ ' + (x instanceof TypeError || x instanceof SyntaxError ? 'Tidak bisa terhubung ke Google. Coba lagi.' : x.message), 'bad'); }
     el('fSimpan').disabled = false;
   });
@@ -349,7 +348,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
   setInterval(() => { if (!paused && !fD.open && audio.paused && Date.now() - mulai >= 60 * 60 * 1000) location.reload(); }, 5000);
   // Cek versi baru tiap menit. Naikkan VERSI setiap kali halaman ini diubah.
   // Musik mati: muat ulang sendiri. Musik menyala: tampilkan tombol, supaya musik tidak terputus tiba-tiba.
-  const VERSI = '2026-12-28-3';
+  const VERSI = '2026-12-28-4';
   const bBaru = document.getElementById('baru');
   bBaru.addEventListener('click', () => location.reload());
   async function cekVersi() {
