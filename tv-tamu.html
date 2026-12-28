@@ -27,15 +27,18 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 .stage iframe.on{opacity:1}
 .stage>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .8s;background:linear-gradient(#fff,#e3f6fd 45%,#53d8fb)}
 .stage>img.on{opacity:1}
-.hero{position:absolute;inset:0;opacity:0;transition:opacity .8s;overflow:hidden;background:#c4cfdc;color:#14213d}
+.hero{position:absolute;inset:0;opacity:0;transition:opacity .8s;overflow:hidden;background:#0d1424;color:#fff}
 .hero.on{opacity:1}
-.hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:85% 0}
-.hero .teks{position:absolute;left:4vw;top:9vh;}
-.hero .teks small{display:block;font-size:2.6vh;letter-spacing:.14em;font-weight:700;color:#c41c1c}
+.hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:0 0}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#071022d9,#07102299 34%,#07102200 66%)}
+#thanks::after{background:radial-gradient(ellipse 62vw 78vh at 0 12vh,#071022d9,#07102299 50%,#07102200)}
+#thanks .bg{object-position:70% 50%}
+.hero .teks{position:absolute;left:4vw;top:9vh;z-index:1;text-shadow:0 2px 16px #000a}
+.hero .teks small{display:block;font-size:2.6vh;letter-spacing:.14em;font-weight:700;color:#ffd21f}
 .hero .teks h1{margin:1vh 0 1.6vh;font-size:min(11vh,6.2vw);line-height:1.02;font-weight:800}
 .hero .teks b{display:block;font-size:min(3.4vh,1.9vw)}
-.hero .teks span{display:block;margin-top:.8vh;font-size:min(2.6vh,1.5vw);color:#44536f}
-.hero .part{position:absolute;left:4vw;right:4vw;bottom:3.5vh;display:grid;grid-template-columns:repeat(5,1fr);gap:1.2vw}
+.hero .teks span{display:block;margin-top:.8vh;font-size:min(2.6vh,1.5vw);color:#e3eaf5}
+.hero .part{position:absolute;z-index:1;left:4vw;right:4vw;bottom:3.5vh;display:grid;grid-template-columns:repeat(5,1fr);gap:1.2vw}
 .hero figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:.8vh;background:#fff;color:#14213d;border-radius:1.4vh;padding:1.4vh 1vw 1vh;box-shadow:0 .8vh 2.4vh #14213d33}
 .hero figure img{height:11.5vh;width:100%;object-fit:contain}
 .hero figcaption{font-weight:700;font-size:min(2.4vh,1.5vw)}
@@ -65,8 +68,12 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
   <div class="prog" id="prog"></div>
 </div>
 <div class="stage" id="stage"></div>
+<div class="hero" id="thanks">
+  <img class="bg" src="compro/terima-kasih.webp" alt="Papan nama PT Kitada Manufacturing Indonesia">
+  <div class="teks"><small>THANK YOU</small><h1>Terima<br>Kasih</h1><b>Atas kunjungan Anda</b></div>
+</div>
 <div class="hero" id="hero">
-  <img class="bg" src="compro/selamat-datang.webp" alt="Foto jok mobil baris 1 sampai baris 3">
+  <img class="bg" src="compro/selamat-datang.webp" alt="Gedung PT Kitada Manufacturing Indonesia baris 1 sampai baris 3">
   <div class="teks"><small>WELCOME</small><h1>Selamat<br>Datang</h1><b>PT Kitada Manufacturing Indonesia</b><span>Automotive Plastic Injection Parts</span></div>
   <div class="part">
     <figure><img src="compro/part-belt-guide.webp" alt=""><figcaption>Belt Guide</figcaption></figure>
@@ -95,14 +102,14 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
   const compro = (no, judul) => ({ tag: 'COMPANY PROFILE', cls: 'compro', title: judul, img: 'compro/' + String(no).padStart(2, '0') + '.webp', detik: DETIK_COMPRO });
 
   const SLIDES = [
-    { tag: 'SELAMAT DATANG', cls: 'compro', title: 'PT Kitada Manufacturing Indonesia', hero: true, detik: DETIK_COMPRO },
+    { tag: 'SELAMAT DATANG', cls: 'compro', title: 'PT Kitada Manufacturing Indonesia', hero: 'hero', detik: DETIK_COMPRO },
     ...['Vision, Mission & Policy', 'Company Overview', 'Main Product – 4L45', 'Main Product – 5H45', 'Main Product – 5J45', 'Factory Layout', 'Factory View', 'Production Facility', 'Production Facility – Machine List', 'Equipment Facility', 'Equipment Facility – List', 'Measuring Facility'].map((j, i) => compro(i < 2 ? i + 2 : i + 3, j)),
     { tag: 'IPQC', cls: 'ipqc', title: 'In Proses QC – Ringkasan & tren harian', src: qc('index.html', 'tiles,card-trend,card-model,card-over'), detik: DETIK },
     { tag: 'IPQC', cls: 'ipqc', title: 'In Proses QC – Part & jenis NG terbanyak', src: qc('index.html', 'card-part,card-foto,card-jenis'), detik: DETIK },
     { tag: 'PRODUKSI', cls: 'prod', title: 'Monitor produksi injeksi – Mesin lama & baru bergantian', src: PROD + '?view=tv&slide=auto&detik=' + Math.max(5, Math.round(DETIK_PROD / 2)), detik: DETIK_PROD, tvPanel: true },
     { tag: 'UTILISASI', cls: 'prod', title: 'Utilisasi mesin' + (UTIL_STOP === 'tidak' ? ' (tanpa waktu stop)' : '') + ' – ' + UTIL[UTIL_HARI], src: PROD + '?view=tv', detik: DETIK_UTIL, util: true },
     { tag: 'OUTGOING', cls: 'outg', title: 'Outgoing QC – Ringkasan & NG per part', src: qc('outgoing.html', 'tiles,o-trend,o-part,o-check'), detik: DETIK },
-    compro(15, 'Thank You'),
+    { tag: 'TERIMA KASIH', cls: 'compro', title: 'PT Kitada Manufacturing Indonesia', hero: 'thanks', detik: DETIK_COMPRO },
   ];
 
   // Dashboard produksi tidak punya mode kiosk: panel "Lampu mesin (TV)" dibesarkan memenuhi bingkai.
@@ -151,7 +158,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 
   const stage = document.getElementById('stage');
   const frames = SLIDES.map((s) => {
-    if (s.hero) { const h = document.getElementById('hero'); stage.appendChild(h); return h; }
+    if (s.hero) { const h = document.getElementById(s.hero); stage.appendChild(h); return h; }
     if (s.img) { const g = document.createElement('img'); g.src = s.img; g.alt = s.title; stage.appendChild(g); return g; }
     const f = document.createElement('iframe');
     f.title = s.title; f.src = s.src; f.inert = true; // tamu hanya melihat, isi tidak bisa diklik
