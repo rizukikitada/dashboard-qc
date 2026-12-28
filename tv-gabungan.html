@@ -33,6 +33,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 #stop{min-width:112px}
 #stop.on{background:#f59e0b;border-color:#f59e0b;color:#111}
 @media (max-width:1100px){.brand{display:none}.top{gap:12px;padding:0 12px}#title{font-size:18px}.clock{min-width:0}.clock small{font-size:11px}}
+@media (max-width:760px){.top{gap:8px;padding:0 8px}.now,.clock,.top>img{display:none}.ctl{flex:1;justify-content:space-between;gap:6px}.ctl button{padding:0 8px;font-size:14px}#stop{min-width:0}}
 </style>
 </head>
 <body>
@@ -50,6 +51,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
   <div class="prog" id="prog"></div>
 </div>
 <div class="stage" id="stage"></div>
+<script src="menu-tv.js?v=2"></script>
 <script>
 (function () {
   // Setiap tampilan memuat halaman aslinya, jadi data tetap dari sumber masing-masing.
@@ -113,6 +115,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
     return f;
   });
 
+  let menuTv = { sibuk: () => false, adaIsi: () => false };
   let cur = -1, t0 = 0, paused = false, dur = 0;
   // Kehadiran: mulai lagi dari bulan terlama tiap tampil; lama slot = jumlah bulan x detikhadir
   function showHadir(f) {
@@ -133,6 +136,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
     if (s.tvPanel) { fitTv(frames[cur]); restartAuto(frames[cur]); if (paused) holdAuto(frames[cur]); }
   }
   function tick() {
+    if (menuTv.sibuk()) t0 = Date.now(); // slide menunggu selama menu atau halaman lain terbuka
     const el = paused ? 0 : (Date.now() - t0) / 1000;
     if (!paused && el >= dur) go(cur + 1);
     document.getElementById('prog').style.width = paused ? '0' : Math.min(100, el / dur * 100) + '%';
@@ -152,6 +156,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
   document.getElementById('prev').addEventListener('click', () => go(cur - 1));
   document.getElementById('next').addEventListener('click', () => go(cur + 1));
   function onKey(e) {
+    if (menuTv.sibuk()) return;
     const el = e.target;
     if (el.closest && el.closest('input,select,textarea,dialog')) return;
     if (e.key === 'ArrowRight') go(cur + 1);
@@ -173,11 +178,11 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
   audio.addEventListener('play', drawMusik); audio.addEventListener('pause', drawMusik);
   mBtn.addEventListener('click', () => setMusik(audio.paused));
   document.addEventListener('keydown', onKey);
-  go(0); tick(); setInterval(tick, 250);
+  go(0); menuTv = pasangMenuTv(() => go(cur)); tick(); setInterval(tick, 250);
   // muat ulang tiap 60 menit supaya tampilan selalu versi terbaru (data masing-masing dashboard refresh sendiri)
   // selama Stop atau musik menyala tidak dimuat ulang (musik bisa diblokir browser setelah reload)
   const mulai = Date.now();
-  setInterval(() => { if (!paused && audio.paused && Date.now() - mulai >= 60 * 60 * 1000) location.reload(); }, 5000);
+  setInterval(() => { if (!paused && !menuTv.adaIsi() && !menuTv.sibuk() && audio.paused && Date.now() - mulai >= 60 * 60 * 1000) location.reload(); }, 5000);
 })();
 </script>
 </body>

@@ -72,7 +72,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 #fTamu .aksi button[type=submit]{background:#c41c1c;border-color:#c41c1c;color:#fff}
 #fTamu button:disabled{opacity:.5}
 #fStatus{min-height:1.3em;font-size:15px;font-weight:600}#fStatus.ok{color:#15803d}#fStatus.bad{color:#b91c1c}
-@media (max-width:760px){.top{gap:8px;padding:0 8px}.now,.clock,.top>img{display:none}.ctl{flex:1;justify-content:space-between;gap:6px}.ctl button{padding:0 8px;font-size:14px}#stop{min-width:0}}
+@media (max-width:760px){.top{gap:8px;padding:0 8px}.now,.clock,.top>img{display:none}.ctl{flex:1;justify-content:space-between;gap:6px}.ctl button{padding:0 6px;font-size:13px;min-width:32px}#stop{min-width:0}}
 </style>
 </head>
 <body>
@@ -116,6 +116,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
   <img class="bg" src="compro/selamat-datang.webp?v=2" alt="Gedung PT Kitada Manufacturing Indonesia">
   <div class="teks"><small>WELCOME TO</small><h1>Selamat<br>Datang di</h1><div class="umum"><b>PT Kitada Manufacturing Indonesia</b><span>Automotive Plastic Injection Parts</span></div><div class="tamu" hidden></div></div>
 </div>
+<script src="menu-tv.js?v=2"></script>
 <script>
 (function () {
   // Setiap tampilan memuat halaman aslinya, jadi data tetap dari sumber masing-masing.
@@ -205,6 +206,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
     return f;
   });
 
+  let menuTv = { sibuk: () => false, adaIsi: () => false };
   let cur = -1, t0 = 0, paused = false, dur = 0;
   function go(i) {
     cur = (i + SLIDES.length) % SLIDES.length; t0 = Date.now();
@@ -217,6 +219,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
     if (s.tvPanel) { fitTv(frames[cur]); restartAuto(frames[cur]); if (paused) holdAuto(frames[cur]); }
   }
   function tick() {
+    if (menuTv.sibuk()) t0 = Date.now(); // slide menunggu selama menu atau halaman lain terbuka
     const el = paused ? 0 : (Date.now() - t0) / 1000;
     if (!paused && el >= dur) go(cur + 1);
     drawGrup();
@@ -245,6 +248,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
   document.getElementById('prev').addEventListener('click', () => go(cur - 1));
   document.getElementById('next').addEventListener('click', () => go(cur + 1));
   function onKey(e) {
+    if (menuTv.sibuk()) return;
     const el = e.target;
     if (el.closest && el.closest('input,select,textarea,dialog')) return;
     if (e.key === 'ArrowRight') go(cur + 1);
@@ -341,14 +345,14 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
     el('fSimpan').disabled = false;
   });
   setTimeout(bacaKontrol, 0); setInterval(bacaKontrol, 10000);
-  go(0); tick(); setInterval(tick, 250);
+  go(0); menuTv = pasangMenuTv(() => go(cur)); tick(); setInterval(tick, 250);
   // muat ulang tiap 60 menit supaya tampilan selalu versi terbaru (data masing-masing dashboard refresh sendiri)
   // selama Stop atau musik menyala tidak dimuat ulang (musik bisa diblokir browser setelah reload)
   const mulai = Date.now();
-  setInterval(() => { if (!paused && !fD.open && audio.paused && Date.now() - mulai >= 60 * 60 * 1000) location.reload(); }, 5000);
+  setInterval(() => { if (!paused && !menuTv.adaIsi() && !menuTv.sibuk() && !fD.open && audio.paused && Date.now() - mulai >= 60 * 60 * 1000) location.reload(); }, 5000);
   // Cek versi baru tiap menit. Naikkan VERSI setiap kali halaman ini diubah.
   // Musik mati: muat ulang sendiri. Musik menyala: tampilkan tombol, supaya musik tidak terputus tiba-tiba.
-  const VERSI = '2026-12-28-4';
+  const VERSI = '2026-12-28-5';
   const bBaru = document.getElementById('baru');
   bBaru.addEventListener('click', () => location.reload());
   async function cekVersi() {
@@ -356,7 +360,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
       const r = await fetch(location.pathname, { cache: 'no-store' });
       const m = r.ok && (await r.text()).match(/const VERSI = '([^']+)'/);
       if (!m || m[1] === VERSI) return;
-      if (audio.paused && !paused && !fD.open) location.reload(); else bBaru.hidden = false;
+      if (audio.paused && !paused && !fD.open && !menuTv.sibuk() && !menuTv.adaIsi()) location.reload(); else bBaru.hidden = false;
     } catch (e) { /* internet putus: coba lagi menit depan */ }
   }
   setInterval(cekVersi, 60000);
