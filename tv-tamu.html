@@ -38,8 +38,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 .hero .teks h1{margin:1vh 0 1.6vh;font-size:min(11vh,6.2vw);line-height:1.02;font-weight:800}
 .hero .teks b{display:block;font-size:min(3.4vh,1.9vw)}
 .hero .teks span{display:block;margin-top:.8vh;font-size:min(2.6vh,1.5vw);color:#e3eaf5}
-.hero .tamu{margin-top:1.4vh;max-width:46vw}
-.hero .tamu[hidden],.hero .umum[hidden]{display:none}
+.hero .tamu{margin-top:2.4vh;padding-top:2vh;border-top:2px solid #ffffff40;max-width:46vw}
+.hero .tamu[hidden]{display:none}
 .hero .tamu strong{display:block;font-size:min(4.4vh,2.5vw);line-height:1.15;font-weight:800;color:#ffd21f}
 .hero .tamu ul{list-style:none;margin:1vh 0 0;padding:0;display:grid;grid-template-columns:max-content;gap:.2vh 2.4vw}
 .hero .tamu ul.dua{grid-template-columns:repeat(2,max-content)}
@@ -285,7 +285,6 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
       if (daftar.length) { const u = tambah('ul', ''); u.className = daftar.length > 3 ? 'dua' : ''; daftar.forEach((n) => { const l = document.createElement('li'); l.textContent = n; u.appendChild(l); }); }
       if (pesan && k.closest('#hero')) tambah('em', pesan);
     });
-    document.querySelector('.hero .umum').hidden = ada;
     SLIDES.forEach((x) => { if (x.hero) x.detik = ada ? Math.max(12, DETIK_COMPRO) : DETIK_COMPRO; });
     if (SLIDES[cur].hero) dur = SLIDES[cur].detik;
   }
