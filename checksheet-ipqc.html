@@ -93,7 +93,7 @@ button:disabled{opacity:.45;cursor:not-allowed}.main{background:var(--accent);bo
     if (a.status === 'fulfilled' && a.value.machines) S.st = a.value;
     if (b.status === 'fulfilled' && Array.isArray(b.value.log)) { S.log = b.value.log; grup(); }
     const gagal = !(a.status === 'fulfilled' && a.value.machines) || !(b.status === 'fulfilled' && Array.isArray(b.value.log));
-    $('sys').textContent = gagal ? 'Data layout pabrik belum bisa dimuat' + (S.st ? '. Yang tampil adalah data terakhir.' : '. Dicoba lagi otomatis tiap 1 menit.') : 'Data dari layout pabrik, diperbarui ' + jam(new Date().toISOString()) + ' WIB. Isi checksheet lewat tombol di tiap mesin (perlu PIN QC).';
+    $('sys').textContent = gagal ? 'Data layout pabrik belum bisa dimuat' + (S.st ? '. Yang tampil adalah data terakhir.' : '. Dicoba lagi otomatis tiap 1 menit.') : 'Data dari layout pabrik, diperbarui ' + jam(new Date().toISOString()) + ' WIB. Cara isi: ketuk Isi checksheet di mesinnya, pilih QC, lalu IPQC FIRST ARTICLE (perlu PIN QC).';
     mesin(); daftar();
   }
   function grup() {
