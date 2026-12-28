@@ -642,9 +642,10 @@ html.kiosk .ctl,html.kiosk .acts,html.kiosk .prog,html.kiosk .pager{display:none
     <div class="lhead">
       <h3>Laporan absensi (format KMI)</h3>
       <label>Karyawan <select id="lWho"></select></label>
+      <label>Jumlah bulan <select id="lBln"><option value="1">1 bulan (periode dipilih)</option><option value="2">2 bulan terakhir</option><option value="3">3 bulan terakhir</option></select></label>
       <button class="pri" id="lPrint">🖨 Cetak</button>
     </div>
-    <p class="rule">Mengikuti periode dan filter bagian yang dipilih di atas. Satu karyawan per halaman A4. Kalau tombol Cetak tidak bereaksi, tekan Ctrl+P.</p>
+    <p class="rule">Mengikuti periode dan filter bagian yang dipilih di atas. Satu karyawan per halaman A4. Pilih 3 bulan untuk mencetak 3 bulan terakhir sampai periode yang dipilih, ditambah 1 halaman rekap. Kalau tombol Cetak tidak bereaksi, tekan Ctrl+P.</p>
     <div class="kdoc" id="lDoc"></div>
   </section>
 </main>
@@ -1705,29 +1706,60 @@ $('iCopy').addEventListener('click',async()=>{
 // ---- laporan format KMI (siap cetak) ----
 const tglK=t=>{const d=parse(t);return pad(d.getDate())+'-'+BULAN[d.getMonth()]+'-'+String(d.getFullYear()).slice(2)};
 const n2=v=>v?koma(Math.round(v*100)/100):'';
-function renderLap(){
-  if(!DATA) return;
-  const ps=DATA.people.filter(inGrp).sort((a,b)=>GROUPS.indexOf(a.grup)-GROUPS.indexOf(b.grup)||a.nama.localeCompare(b.nama));
-  const cur=$('lWho').value;
-  $('lWho').innerHTML='<option value="">Semua ('+ps.length+')</option>'+ps.map(p=>`<option value="${esc(p.nama)}">${esc(title(p.nama))}</option>`).join('');
-  if(ps.some(p=>p.nama===cur)) $('lWho').value=cur;
-  const sel=$('lWho').value, logo=document.querySelector('.logo')?.getAttribute('src')||'';
-  const CODES=['A','I','OFF','SKD','IP'];
-  $('lDoc').innerHTML=ps.filter(p=>!sel||p.nama===sel).map(p=>{
+const lapKop=lbl=>{const logo=document.querySelector('.logo')?.getAttribute('src')||''; return `<div class="kkop">${logo?`<img src="${logo}" alt="">`:''}<div><b>PT KITADA MANUFACTURING INDONESIA</b>ABSEN GAJI PT. KITADA · ${esc(lbl)}</div></div>`;};
+const LAP_CODES=['A','I','OFF','SKD','IP'];
+function lapBlok(p,D,dts){
+  const CODES=LAP_CODES;
     const T={a:0,g:0,lh:0,lm:0,hk:0,tl:0,A:0,I:0,OFF:0,SKD:0,IP:0};
-    const rows=dates.map(t=>{const d=p.days[t]||{}, s=stOf(p,t), sun=parse(t).getDay()===0, work=s==='H'||s==='T';
+    const rows=dts.map(t=>{const d=p.days[t]||{}, s=stOf(p,t), sun=parse(t).getDay()===0, work=s==='H'||s==='T';
       const g=d.jk?Math.round(d.jk*2)/2:0, hk=work?(d.hk||1):0;
       T.a+=d.jk||0; T.g+=g; if(sun) T.lm+=d.lb||0; else T.lh+=d.lb||0; T.hk+=hk; T.tl+=d.tl||0; if(CODES.includes(s)) T[s]++;
       const k=c=>s===c?'1':'';
       return `<tr${sun?' class="kmin"':''}><td>${tglK(t)}</td><td>${esc(d.in||(CODES.includes(s)?(s==='IP'?'Cuti':s):''))}</td><td>${esc(d.out||'')}</td><td>${n2(d.jk)}</td><td>${g?koma(g):''}</td><td>${!sun&&d.lb?koma(d.lb):''}</td><td>${sun&&d.lb?koma(d.lb):''}</td><td>${hk||''}</td><td>${d.tl?hhmm(d.tl):''}</td><td>${k('A')}</td><td>${k('I')}</td><td>${k('OFF')}</td><td>${k('SKD')}</td><td>${k('IP')}</td><td class="l">${esc(d.n||'')}</td></tr>`}).join('');
-    return `<div class="kblk"><div class="kkop">${logo?`<img src="${logo}" alt="">`:''}<div><b>PT KITADA MANUFACTURING INDONESIA</b>ABSEN GAJI PT. KITADA · Periode ${esc(DATA.label)}</div></div>
+    return {T,html:`<div class="kblk">${lapKop('Periode '+D.label)}
       <div class="kwho"><span><b>${esc(p.nama)}</b><br>${esc(p.dept||p.grup)}</span><span style="text-align:right">Bagian: ${esc(p.grup)}<br>Jam kerja 08:00 – 17:00</span></div>
       <table><thead><tr><th rowspan="2">Tanggal</th><th rowspan="2">Jam Datang</th><th rowspan="2">Jam Pulang</th><th colspan="2">Total Jam Kerja</th><th colspan="2">Lembur</th><th rowspan="2">Hari Kerja</th><th rowspan="2">Terlambat</th><th colspan="5">Keterangan</th><th rowspan="2">Catatan</th></tr>
       <tr><th>Aktual</th><th>Pembulatan</th><th>Harian</th><th>Minggu</th><th>A</th><th>I</th><th>OFF</th><th>SKD</th><th>IP</th></tr></thead>
       <tbody>${rows}<tr class="ktot"><td>Total</td><td></td><td></td><td>${n2(T.a)}</td><td>${koma(T.g)}</td><td>${koma(T.lh)}</td><td>${koma(T.lm)}</td><td>${koma(T.hk)}</td><td>${hhmm(T.tl)}</td><td>${T.A}</td><td>${T.I}</td><td>${T.OFF}</td><td>${T.SKD}</td><td>${T.IP}</td><td></td></tr></tbody></table>
-      <div class="kttd"><div>Dibuat oleh,<span>( HRD )</span></div><div>Diperiksa oleh,<span>( ............ )</span></div><div>Disetujui oleh,<span>( ............ )</span></div></div></div>`}).join('')||'<p>Tidak ada data.</p>';
+      <div class="kttd"><div>Dibuat oleh,<span>( HRD )</span></div><div>Diperiksa oleh,<span>( ............ )</span></div><div>Disetujui oleh,<span>( ............ )</span></div></div></div>`};
+}
+function lapRekap(p,list){   // list: [{D,T}] urut dari bulan terlama
+  const S={a:0,g:0,lh:0,lm:0,hk:0,tl:0,A:0,I:0,OFF:0,SKD:0,IP:0};
+  const rows=list.map(({D,T})=>{ for(const k in S) S[k]+=T?T[k]:0;
+    return T?`<tr><td class="l">${esc(D.label)}</td><td>${n2(T.a)}</td><td>${koma(T.g)}</td><td>${koma(T.lh)}</td><td>${koma(T.lm)}</td><td>${koma(T.hk)}</td><td>${hhmm(T.tl)}</td><td>${T.A}</td><td>${T.I}</td><td>${T.OFF}</td><td>${T.SKD}</td><td>${T.IP}</td></tr>`
+      :`<tr><td class="l">${esc(D.label)}</td><td colspan="11">Belum ada data / belum bekerja</td></tr>`; }).join('');
+  return `<div class="kblk">${lapKop('Rekap '+list.length+' bulan · '+tglP(list[0].D.mulai)+' – '+tglP(list[list.length-1].D.selesai))}
+    <div class="kwho"><span><b>${esc(p.nama)}</b><br>${esc(p.dept||p.grup)}</span><span style="text-align:right">Bagian: ${esc(p.grup)}<br>Rekap ${list.length} bulan</span></div>
+    <table><thead><tr><th rowspan="2">Periode</th><th colspan="2">Total Jam Kerja</th><th colspan="2">Lembur</th><th rowspan="2">Hari Kerja</th><th rowspan="2">Terlambat</th><th colspan="5">Keterangan</th></tr>
+    <tr><th>Aktual</th><th>Pembulatan</th><th>Harian</th><th>Minggu</th><th>A</th><th>I</th><th>OFF</th><th>SKD</th><th>IP</th></tr></thead>
+    <tbody>${rows}<tr class="ktot"><td>Total</td><td>${n2(S.a)}</td><td>${koma(S.g)}</td><td>${koma(S.lh)}</td><td>${koma(S.lm)}</td><td>${koma(S.hk)}</td><td>${hhmm(S.tl)}</td><td>${S.A}</td><td>${S.I}</td><td>${S.OFF}</td><td>${S.SKD}</td><td>${S.IP}</td></tr></tbody></table>
+    <div class="kttd"><div>Dibuat oleh,<span>( HRD )</span></div><div>Diperiksa oleh,<span>( ............ )</span></div><div>Disetujui oleh,<span>( ............ )</span></div></div></div>`;
+}
+let lapTok=0;
+async function renderLap(){
+  if(!DATA) return;
+  const tok=++lapTok;
+  const ps=DATA.people.filter(inGrp).sort((a,b)=>GROUPS.indexOf(a.grup)-GROUPS.indexOf(b.grup)||a.nama.localeCompare(b.nama));
+  const cur=$('lWho').value;
+  $('lWho').innerHTML='<option value="">Semua ('+ps.length+')</option>'+ps.map(p=>`<option value="${esc(p.nama)}">${esc(title(p.nama))}</option>`).join('');
+  if(ps.some(p=>p.nama===cur)) $('lWho').value=cur;
+  const sel=$('lWho').value, n=Math.max(1,+$('lBln').value||1);
+  const idx=PERIODS.findIndex(x=>x.id===curPer), ids=PERIODS.slice(Math.max(0,idx-n+1),idx+1).map(x=>x.id);
+  let per=[{D:DATA,dts:dates}];
+  if(ids.length>1){
+    $('lDoc').innerHTML='<p>Memuat data '+ids.length+' bulan…</p>';
+    try{ per=await Promise.all(ids.map(async id=>{ const D=id===curPer?DATA:await getPer(id); return {D,dts:id===curPer?dates:datesOf(D)}; })); }
+    catch(e){ if(tok===lapTok) $('lDoc').innerHTML='<p>Data bulan sebelumnya tidak bisa dimuat.</p>'; return; }
+    if(tok!==lapTok) return;
+  }
+  const kurang=n>ids.length?`<p class="rule">Data yang tersedia baru ${ids.length} bulan, jadi yang dicetak ${ids.length} bulan.</p>`:'';
+  $('lDoc').innerHTML=(kurang+ps.filter(p=>!sel||p.nama===sel).map(p=>{
+    const list=per.map(({D,dts})=>{ const q=D===DATA?p:D.people.find(x=>x.nama===p.nama); return q?{D,...lapBlok(q,D,dts)}:{D,T:null,html:''}; });
+    return list.map(x=>x.html).join('')+(per.length>1?lapRekap(p,list):'');
+  }).join(''))||'<p>Tidak ada data.</p>';
 }
 $('lWho').addEventListener('change',renderLap);
+$('lBln').addEventListener('change',renderLap);
 $('lPrint').addEventListener('click',()=>{ try{ window.print(); }catch(e){ toast('Tekan Ctrl+P untuk mencetak.'); } });
 
 async function load(id){
