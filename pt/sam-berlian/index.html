@@ -518,6 +518,16 @@ table.rk{width:100%;border-collapse:collapse}
 .idc .ibc svg{width:100%;height:7mm;display:block}.idc .ibc span{font-size:1.8mm;color:#111;letter-spacing:.35mm;font-weight:700}
 .idc .iad{margin-top:1.8mm;text-align:center;font-size:1.75mm;color:#ddd;line-height:1.35}
 .idc.kosong{visibility:hidden}
+.idc.kal{padding:5.6mm 2.6mm 2.2mm}
+.idc .kjd{text-align:center;font-size:2.9mm;font-weight:800;color:var(--a);letter-spacing:.4mm;margin-bottom:1.1mm}
+.idc .kgr{display:grid;grid-template-columns:repeat(3,1fr);gap:1.3mm 1.6mm}
+.idc .kbl b{display:block;text-align:center;font-size:1.65mm;color:var(--a);letter-spacing:.15mm;margin-bottom:.3mm}
+.idc .kbl table{width:100%;border-collapse:collapse;table-layout:fixed}
+.idc .kbl td{font-size:1.2mm;line-height:1.46mm;text-align:center;padding:0;color:#e6e6e6;font-variant-numeric:tabular-nums}
+.idc .kbl tr:first-child td{font-weight:700;color:#aaa}
+.idc .kbl td.mg{color:#ff8a80}
+.idc.kal .ibc{padding:.6mm 2mm .3mm}.idc.kal .ibc svg{height:4.6mm}
+.idc.kal .iad{margin-top:1mm}
 @page idk{size:54mm 85.6mm;margin:0}
 @media print{
   body.cetakID>*:not(#idPrint){display:none!important}
@@ -707,6 +717,8 @@ html.kiosk .ctl,html.kiosk .acts,html.kiosk .prog,html.kiosk .pager{display:none
       <div class="idset">
         <label>Warna<span class="idsw" id="idWarna"></span></label>
         <label>Kertas<select id="idKertas"><option value="a4">A4 bolak-balik (9 kartu/lembar, digunting)</option><option value="kartu">Ukuran kartu 54×85,6 mm (printer ID card)</option></select></label>
+        <label>Bagian belakang<select id="idBlk"><option value="kalender">Kalender setahun</option><option value="ketentuan">Ketentuan + data</option></select></label>
+        <label>Tahun kalender<input id="idThn" type="number" min="2020" max="2099" style="width:90px"></label>
         <label>Teks di bawah nama PT<input id="idSub" maxlength="40"></label>
         <label>Telepon perusahaan<input id="idTelp" maxlength="30"></label>
         <label class="lebar">Alamat perusahaan<input id="idAlamat" maxlength="160"></label>
@@ -1553,7 +1565,7 @@ $('hkCari').addEventListener('input',()=>renderKarHR());
 let idList=[];
 const ID_KEY='idcard:'+(PT?PT.kode:'kmi');
 const ID_TEMA=[['#111111','#ffffff','#555555'],['#0f1e33','#f2a516','#c88a0f'],['#7a0f1a','#ffd166','#7a0f1a'],['#0b5d3b','#a8e6b8','#0b5d3b'],['#1f4fbf','#bcd2ff','#1f4fbf'],['#4a2a7a','#e0c8ff','#4a2a7a']];
-const ID_DEF={warna:0,kertas:'a4',sub:'EMPLOYEE ID CARD',telp:'',alamat:'',ket:'Kartu ini milik perusahaan dan wajib dipakai selama berada di area kerja. Jika menemukan kartu ini, harap kembalikan ke alamat di bawah.'};
+const ID_DEF={warna:0,kertas:'a4',blk:'kalender',thn:0,sub:'EMPLOYEE ID CARD',telp:'',alamat:'',ket:'Kartu ini milik perusahaan dan wajib dipakai selama berada di area kerja. Jika menemukan kartu ini, harap kembalikan ke alamat di bawah.'};
 let idSet; try{ idSet={...ID_DEF,...JSON.parse(localStorage.getItem(ID_KEY)||'{}')}; }catch(e){ idSet={...ID_DEF}; }
 const C39={"0":"nnnwwnwnn","1":"wnnwnnnnw","2":"nnwwnnnnw","3":"wnwwnnnnn","4":"nnnwwnnnw","5":"wnnwwnnnn","6":"nnwwwnnnn","7":"nnnwnnwnw","8":"wnnwnnwnn","9":"nnwwnnwnn","A":"wnnnnwnnw","B":"nnwnnwnnw","C":"wnwnnwnnn","D":"nnnnwwnnw","E":"wnnnwwnnn","F":"nnwnwwnnn","G":"nnnnnwwnw","H":"wnnnnwwnn","I":"nnwnnwwnn","J":"nnnnwwwnn","K":"wnnnnnnww","L":"nnwnnnnww","M":"wnwnnnnwn","N":"nnnnwnnww","O":"wnnnwnnwn","P":"nnwnwnnwn","Q":"nnnnnnwww","R":"wnnnnnwwn","S":"nnwnnnwwn","T":"nnnnwnwwn","U":"wwnnnnnnw","V":"nwwnnnnnw","W":"wwwnnnnnn","X":"nwnnwnnnw","Y":"wwnnwnnnn","Z":"nwwnwnnnn","-":"nwnnnnwnw",".":"wwnnnnwnn"," ":"nwwnnnwnn","*":"nwnnwnwnn"};
 function idBarcode(teks){
@@ -1562,6 +1574,22 @@ function idBarcode(teks){
   ('*'+s+'*').split('').forEach((c,ci,a)=>{ C39[c].split('').forEach((w,i)=>{ const l=w==='w'?3:1; if(i%2===0) r+=`<rect x="${x}" y="0" width="${l}" height="10"/>`; x+=l; }); if(ci<a.length-1) x+=1; });
   return `<svg viewBox="0 0 ${x} 10" preserveAspectRatio="none">${r}</svg><span>${esc(s)}</span>`;
 }
+const ID_BLN=['JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER'];
+// tahun kalender: isian HRD, atau otomatis (Desember -> tahun depan)
+const idTahun=()=>{ const n=+idSet.thn; if(n>=2020&&n<=2099) return n; const d=new Date(); return d.getFullYear()+(d.getMonth()===11?1:0); };
+let idKalC={};
+function idKalender(th){
+  if(idKalC[th]) return idKalC[th];
+  return idKalC[th]=ID_BLN.map((nm,b)=>{
+    const awal=new Date(th,b,1).getDay(), jml=new Date(th,b+1,0).getDate(), sel=[];
+    for(let i=0;i<awal;i++) sel.push('<td></td>');
+    for(let d=1;d<=jml;d++) sel.push(`<td${(awal+d-1)%7===0?' class="mg"':''}>${d}</td>`);
+    while(sel.length<42) sel.push('<td>&nbsp;</td>');
+    let rows='<tr><td class="mg">M</td><td>S</td><td>S</td><td>R</td><td>K</td><td>J</td><td>S</td></tr>';
+    for(let i=0;i<42;i+=7) rows+='<tr>'+sel.slice(i,i+7).join('')+'</tr>';
+    return `<div class="kbl"><b>${nm}</b><table>${rows}</table></div>`;
+  }).join('');
+}
 function idKartu(x){
   const o=x.o||{}, f=fotoOf(x), t=ID_TEMA[idSet.warna]||ID_TEMA[0], st=`--m:${t[0]};--a:${t[1]};--s:${t[2]}`;
   const logo=document.querySelector('.logo')?.getAttribute('src')||'', pt=document.querySelector('.co')?.textContent.trim()||'';
@@ -1569,6 +1597,9 @@ function idKartu(x){
   const dep=`<div class="idc" style="${st}"><div class="hole"></div><div class="ih">${logo?`<img src="${logo}" alt="">`:''}<div class="ico">${esc(pt)}</div><div class="idsb">${esc(idSet.sub)}</div></div>
     <div class="iph" style="${f?`background-image:url('${f}')`:''}">${f?'':esc(ini)}</div>
     <div class="iin"><div class="inm${nm.length>22?' pjg':''}">${esc(nm)}</div><div class="irl">${esc(x.dept||x.grup||'')}</div>${x.nik?`<div class="ino">${esc(x.nik)}</div>`:''}</div><div class="ift"></div></div>`;
+  if(idSet.blk!=='ketentuan'){ const th=idTahun();
+    return [dep,`<div class="idc bk kal" style="${st}"><div class="hole"></div><div class="kjd">KALENDER ${th}</div><div class="kgr">${idKalender(th)}</div>
+      <div class="ibc">${idBarcode(x.nik)}</div><div class="iad">${esc(pt)}${idSet.telp?' · '+esc(idSet.telp):''}</div></div>`]; }
   const bel=`<div class="idc bk" style="${st}"><div class="hole"></div><h4>KETENTUAN</h4><p>${esc(idSet.ket)}</p>
     <div class="idt"><div><b>No. NIK</b>:&nbsp;<span>${esc(x.nik||'-')}</span></div><div><b>Bagian</b>:&nbsp;<span>${esc(x.grup||'-')}</span></div><div><b>Tgl masuk</b>:&nbsp;<span>${o.masuk?esc(tglP(o.masuk)):'-'}</span></div>${idSet.telp?`<div><b>Telepon</b>:&nbsp;<span>${esc(idSet.telp)}</span></div>`:''}</div>
     <div class="ibc">${idBarcode(x.nik)}</div><div class="iad">${esc(pt)}${idSet.alamat?'<br>'+esc(idSet.alamat):''}</div></div>`;
@@ -1583,11 +1614,11 @@ function idRender(){
 function idBuka(list){
   idList=list; if(!list.length){ toast('Tidak ada karyawan aktif di daftar ini.'); return; }
   $('idJudul').textContent=list.length===1?'ID Card — '+title(list[0].nama):`ID Card — ${list.length} karyawan`;
-  $('idKertas').value=idSet.kertas; $('idSub').value=idSet.sub; $('idTelp').value=idSet.telp; $('idAlamat').value=idSet.alamat; $('idKet').value=idSet.ket;
+  $('idKertas').value=idSet.kertas; $('idBlk').value=idSet.blk; $('idThn').value=idTahun(); $('idSub').value=idSet.sub; $('idTelp').value=idSet.telp; $('idAlamat').value=idSet.alamat; $('idKet').value=idSet.ket;
   idRender(); $('idDlg').showModal();
 }
 const idSimpan=()=>{ try{ localStorage.setItem(ID_KEY,JSON.stringify(idSet)); }catch(e){} };
-[['idKertas','kertas'],['idSub','sub'],['idTelp','telp'],['idAlamat','alamat'],['idKet','ket']].forEach(([id,k])=>$(id).addEventListener('input',()=>{ idSet[k]=$(id).value; idSimpan(); if(k!=='kertas') idRender(); }));
+[['idBlk','blk'],['idThn','thn'],['idKertas','kertas'],['idSub','sub'],['idTelp','telp'],['idAlamat','alamat'],['idKet','ket']].forEach(([id,k])=>$(id).addEventListener('input',()=>{ idSet[k]=$(id).value; idSimpan(); if(k!=='kertas') idRender(); }));
 $('idWarna').addEventListener('click',e=>{ const b=e.target.closest('button[data-w]'); if(b){ idSet.warna=+b.dataset.w; idSimpan(); idRender(); } });
 $('idTutup').addEventListener('click',()=>$('idDlg').close());
 $('idCetak').addEventListener('click',()=>{
