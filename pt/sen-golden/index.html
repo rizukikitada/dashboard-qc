@@ -1493,7 +1493,7 @@ async function hkBuka(nama){
   const all=await hkRoster(), x=nama?all.find(y=>y.nama===nama):null, o=x?.o||{};
   const v={nik:x?.nik||'',nama:x?.nama||'',panggilan:o.panggilan||'',bagian:x?.grup||GROUPS[0],jabatan:x?.dept||'',lahir:o.lahir||'',hp:o.hp||'',masuk:o.masuk||(x?.mulai&&/^\d{4}-\d\d-\d\d$/.test(x.mulai)?x.mulai:''),kmulai:o.kmulai||'',kakhir:o.kakhir||'',dnama:o.dnama||'',dhub:o.dhub||'',dhp:o.dhp||'',catatan:o.catatan||''};
   HKFLD.forEach(f=>$('hk_'+f).value=v[f]);
-  if(!PT) $('hk_nik').value=nikKmi($('hk_masuk').value);
+  hkNikAwal={masuk:v.masuk,nik:v.nik}; if(!PT) hkNikKmi();
   $('hk_aktif').value=o.aktif===false?'0':'1';
   $('hkJudul').textContent=nama?'Edit data karyawan':'Tambah karyawan baru';
   $('hkInfo').textContent=o.diubah?`Terakhir diubah ${o.diubah} oleh ${o.oleh||'-'}`:'';
@@ -1502,9 +1502,12 @@ async function hkBuka(nama){
 }
 $('hkTambah').addEventListener('click',()=>hkBuka(null));
 const nikKmi=t=>{ const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(t||''); return m?m[3]+m[2]+m[1].slice(2):''; };
-$('hk_masuk').addEventListener('input',()=>{ if(!PT) $('hk_nik').value=nikKmi($('hk_masuk').value); });
-if(!PT){ $('hk_nik').readOnly=true; $('hk_nik').maxLength=6; $('hk_nik').placeholder='otomatis dari Tanggal masuk';
-  $('hk_nik').parentNode.firstChild.textContent='No. NIK (otomatis: tgl-bln-thn masuk)'; }
+let hkNikAwal={};
+// KMI: NIK = ddmmyy masuk + huruf pembeda dari server (A, B, ...); tanggal baru -> huruf diberi saat disimpan
+function hkNikKmi(){ const m=$('hk_masuk').value, d=nikKmi(m); $('hk_nik').value=m===hkNikAwal.masuk&&hkNikAwal.nik?hkNikAwal.nik:d?d+'?':''; }
+$('hk_masuk').addEventListener('input',()=>{ if(!PT) hkNikKmi(); });
+if(!PT){ $('hk_nik').readOnly=true; $('hk_nik').maxLength=8; $('hk_nik').placeholder='otomatis dari Tanggal masuk';
+  $('hk_nik').parentNode.firstChild.textContent='No. NIK (otomatis: tgl-bln-thn masuk + huruf)'; }
 $('hk_nik').addEventListener('input',e=>{ const v=e.target.value.replace(/\D/g,'').slice(0,4); if(v!==e.target.value) e.target.value=v; });
 $('hkBody').addEventListener('click',e=>{ const b=e.target.closest('button[data-hk]'); if(b) hkBuka(b.dataset.hk);
   const r=e.target.closest('button[data-hkres],button[data-hkon]'); if(r) hkStatus(r.dataset.hkres||r.dataset.hkon,!!r.dataset.hkres);
@@ -1561,7 +1564,7 @@ async function hkKirim(body,pesan){
 $('hkForm').addEventListener('submit',e=>{ e.preventDefault(); if(!canEdit()) return;
   const k={}; HKFLD.forEach(f=>k[f]=$('hk_'+f).value.trim()); k.nama=k.nama.toUpperCase(); k.aktif=$('hk_aktif').value==='1';
   if(!k.nama){ $('hkErr').textContent='Nama wajib diisi.'; return; }
-  if(!PT) k.nik=nikKmi(k.masuk);
+  if(!PT) k.nik='';
   else if(k.nik&&!/^\d{4}$/.test(k.nik)){ $('hkErr').textContent='No. NIK harus 4 angka, contoh 0123.'; $('hk_nik').focus(); return; }
   const kembar=PT&&k.nik&&[...(HK||[]).map(o=>[o.nama,o.nik]),...Object.entries(NIKA)].find(([n,v])=>v===k.nik&&n!==hkEdit&&n!==k.nama);
   if(kembar){ $('hkErr').textContent=`No. NIK ${k.nik} sudah dipakai ${title(kembar[0])}.`; $('hk_nik').focus(); return; }
