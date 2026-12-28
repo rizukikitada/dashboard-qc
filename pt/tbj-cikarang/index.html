@@ -498,12 +498,16 @@ table.rk{width:100%;border-collapse:collapse}
 .idc{--m:#111;--a:#fff;--s:#555;width:54mm;height:85.6mm;border-radius:3mm;overflow:hidden;position:relative;background:#fff;color:#222;font-family:"Segoe UI",Helvetica,Arial,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.25);flex:none;-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box}
 .idc *{box-sizing:border-box}
 .idc .hole{position:absolute;top:2.6mm;left:50%;transform:translateX(-50%);width:10mm;height:2mm;border-radius:1mm;background:#eef0f3;z-index:2}
-.idc .ih{background:var(--m);color:#fff;height:31mm;text-align:center;padding:5.6mm 3mm 0;clip-path:polygon(0 0,100% 0,100% 78%,50% 100%,0 78%)}
+.idc .ih{background:var(--m);color:#fff;height:29mm;text-align:center;padding:5.6mm 3mm 0;clip-path:polygon(0 0,100% 0,100% 78%,50% 100%,0 78%)}
 .idc .ih img{height:7mm;max-width:36mm;object-fit:contain;display:block;margin:0 auto 1.2mm;background:#fff;border-radius:1mm;padding:.5mm 1mm}
 .idc .ico{font-size:2.5mm;font-weight:800;line-height:1.15;letter-spacing:.15mm}
 .idc .idsb{font-size:1.8mm;color:var(--a);margin-top:.6mm;letter-spacing:.35mm}
-.idc .iph{width:24mm;height:30mm;margin:-11mm auto 0;border:.8mm solid var(--m);border-radius:2mm;background:#e3e3e3 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:8mm;font-weight:800;color:#aaa;position:relative}
-.idc .iin{text-align:center;margin-top:2.6mm;padding:0 2.5mm}
+.idc .iph{width:22mm;height:27.5mm;margin:-10mm auto 0;border:.8mm solid var(--m);border-radius:2mm;background:#e3e3e3 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:8mm;font-weight:800;color:#aaa;position:relative}
+.idc .iin{text-align:center;margin-top:2mm;padding:0 2.5mm}
+.idc .iqr{display:flex;align-items:center;justify-content:center;gap:2.4mm;margin-top:1.6mm}
+.idc .iqr svg{width:15.5mm;height:15.5mm;display:block}
+.idc .iqr .ino{margin-top:0}
+.idc .inl{display:block;font-size:1.6mm;color:var(--s);font-weight:700;letter-spacing:.2mm;margin-bottom:.4mm;text-align:center}
 .idc .inm{font-size:3.3mm;font-weight:800;color:var(--m);line-height:1.15}
 .idc .inm.pjg{font-size:2.7mm}
 .idc .irl{font-size:2.1mm;color:var(--s);font-weight:700;text-transform:uppercase;letter-spacing:.2mm;margin-top:.8mm;line-height:1.2}
@@ -523,11 +527,10 @@ table.rk{width:100%;border-collapse:collapse}
 .idc .kgr{display:grid;grid-template-columns:repeat(3,1fr);gap:1.3mm 1.6mm}
 .idc .kbl b{display:block;text-align:center;font-size:1.65mm;color:var(--a);letter-spacing:.15mm;margin-bottom:.3mm}
 .idc .kbl table{width:100%;border-collapse:collapse;table-layout:fixed}
-.idc .kbl td{font-size:1.2mm;line-height:1.46mm;text-align:center;padding:0;color:#e6e6e6;font-variant-numeric:tabular-nums}
+.idc .kbl td{font-size:1.3mm;line-height:1.66mm;text-align:center;padding:0;color:#e6e6e6;font-variant-numeric:tabular-nums}
 .idc .kbl tr:first-child td{font-weight:700;color:#aaa}
 .idc .kbl td.mg{color:#ff8a80}
-.idc.kal .ibc{padding:.6mm 2mm .3mm}.idc.kal .ibc svg{height:4.6mm}
-.idc.kal .iad{margin-top:1mm}
+.idc.kal .iad{margin-top:auto}
 @page idk{size:54mm 85.6mm;margin:0}
 @media print{
   body.cetakID>*:not(#idPrint){display:none!important}
@@ -695,6 +698,7 @@ html.kiosk .ctl,html.kiosk .acts,html.kiosk .prog,html.kiosk .pager{display:none
         <label>Jabatan<input id="hk_jabatan" maxlength="80"></label>
         <label>Status<select id="hk_aktif"><option value="1">Aktif</option><option value="0">Keluar</option></select></label>
         <label>Tanggal lahir<input type="date" id="hk_lahir"></label>
+        <label>Gol. darah<select id="hk_darah"><option value="">—</option><option>A</option><option>B</option><option>AB</option><option>O</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></label>
         <label>No. HP<input type="tel" id="hk_hp" maxlength="30"></label>
       </div></fieldset>
       <fieldset><legend>Kerja &amp; kontrak</legend><div class="hkgrid">
@@ -1567,12 +1571,65 @@ const ID_KEY='idcard:'+(PT?PT.kode:'kmi');
 const ID_TEMA=[['#111111','#ffffff','#555555'],['#0f1e33','#f2a516','#c88a0f'],['#7a0f1a','#ffd166','#7a0f1a'],['#0b5d3b','#a8e6b8','#0b5d3b'],['#1f4fbf','#bcd2ff','#1f4fbf'],['#4a2a7a','#e0c8ff','#4a2a7a']];
 const ID_DEF={warna:0,kertas:'a4',blk:'kalender',thn:0,sub:'EMPLOYEE ID CARD',telp:'',alamat:'',ket:'Kartu ini milik perusahaan dan wajib dipakai selama berada di area kerja. Jika menemukan kartu ini, harap kembalikan ke alamat di bawah.'};
 let idSet; try{ idSet={...ID_DEF,...JSON.parse(localStorage.getItem(ID_KEY)||'{}')}; }catch(e){ idSet={...ID_DEF}; }
-const C39={"0":"nnnwwnwnn","1":"wnnwnnnnw","2":"nnwwnnnnw","3":"wnwwnnnnn","4":"nnnwwnnnw","5":"wnnwwnnnn","6":"nnwwwnnnn","7":"nnnwnnwnw","8":"wnnwnnwnn","9":"nnwwnnwnn","A":"wnnnnwnnw","B":"nnwnnwnnw","C":"wnwnnwnnn","D":"nnnnwwnnw","E":"wnnnwwnnn","F":"nnwnwwnnn","G":"nnnnnwwnw","H":"wnnnnwwnn","I":"nnwnnwwnn","J":"nnnnwwwnn","K":"wnnnnnnww","L":"nnwnnnnww","M":"wnwnnnnwn","N":"nnnnwnnww","O":"wnnnwnnwn","P":"nnwnwnnwn","Q":"nnnnnnwww","R":"wnnnnnwwn","S":"nnwnnnwwn","T":"nnnnwnwwn","U":"wwnnnnnnw","V":"nwwnnnnnw","W":"wwwnnnnnn","X":"nwnnwnnnw","Y":"wwnnwnnnn","Z":"nwwnwnnnn","-":"nwnnnnwnw",".":"wwnnnnwnn"," ":"nwwnnnwnn","*":"nwnnwnwnn"};
-function idBarcode(teks){
-  const s=String(teks||'').toUpperCase().split('').filter(c=>C39[c]&&c!=='*').join(''); if(!s) return '';
-  let x=0, r='';
-  ('*'+s+'*').split('').forEach((c,ci,a)=>{ C39[c].split('').forEach((w,i)=>{ const l=w==='w'?3:1; if(i%2===0) r+=`<rect x="${x}" y="0" width="${l}" height="10"/>`; x+=l; }); if(ci<a.length-1) x+=1; });
-  return `<svg viewBox="0 0 ${x} 10" preserveAspectRatio="none">${r}</svg><span>${esc(s)}</span>`;
+// QR code (byte mode, ECC M, versi 1-15), dibuat di browser tanpa internet.
+function qrMatrix(text){
+  const bytes=[...new TextEncoder().encode(text)];
+  const ECW=[-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24], NB=[-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10];
+  const raw=v=>{ let r=(16*v+128)*v+64; if(v>=2){ const a=Math.floor(v/7)+2; r-=(25*a-10)*a-55; if(v>=7) r-=36; } return r; };
+  let ver=1;
+  for(;ver<=15;ver++){ const cap=Math.floor(raw(ver)/8)-ECW[ver]*NB[ver]; if(4+(ver<10?8:16)+bytes.length*8<=cap*8) break; }
+  if(ver>15) throw new Error('Teks QR terlalu panjang');
+  const cap=Math.floor(raw(ver)/8)-ECW[ver]*NB[ver];
+  const bits=[]; const put=(v,n)=>{ for(let i=n-1;i>=0;i--) bits.push((v>>>i)&1); };
+  put(4,4); put(bytes.length,ver<10?8:16); bytes.forEach(b=>put(b,8));
+  put(0,Math.min(4,cap*8-bits.length)); while(bits.length%8) bits.push(0);
+  const data=[]; for(let i=0;i<bits.length;i+=8) data.push(bits.slice(i,i+8).reduce((a,b)=>a<<1|b,0));
+  for(let p=0xEC;data.length<cap;p^=0xEC^0x11) data.push(p);
+  // Reed-Solomon
+  const mul=(x,y)=>{ let z=0; for(let i=7;i>=0;i--){ z=(z<<1)^((z>>>7)*0x11D); z^=((y>>>i)&1)*x; } return z&255; };
+  const deg=ECW[ver], div=new Array(deg).fill(0); div[deg-1]=1;
+  for(let i=0,root=1;i<deg;i++){ for(let j=0;j<deg;j++){ div[j]=mul(div[j],root); if(j+1<deg) div[j]^=div[j+1]; } root=mul(root,2); }
+  const rem=d=>{ const r=new Array(deg).fill(0); for(const b of d){ const f=b^r.shift(); r.push(0); div.forEach((c,i)=>r[i]^=mul(c,f)); } return r; };
+  const nb=NB[ver], rc=Math.floor(raw(ver)/8), ns=nb-rc%nb, sl=Math.floor(rc/nb), blocks=[];
+  for(let i=0,k=0;i<nb;i++){ const d=data.slice(k,k+sl-deg+(i<ns?0:1)); k+=d.length; const e=rem(d); if(i<ns) d.push(0); blocks.push(d.concat(e)); }
+  const cw=[]; for(let i=0;i<blocks[0].length;i++) blocks.forEach((b,j)=>{ if(i!==sl-deg||j>=ns) cw.push(b[i]); });
+  // modul
+  const n=ver*4+17, M=[...Array(n)].map(()=>new Array(n).fill(false)), F=[...Array(n)].map(()=>new Array(n).fill(false));
+  const set=(x,y,d)=>{ M[y][x]=d; F[y][x]=true; };
+  for(let i=0;i<n;i++){ set(6,i,i%2===0); set(i,6,i%2===0); }
+  const finder=(x,y)=>{ for(let dy=-4;dy<=4;dy++) for(let dx=-4;dx<=4;dx++){ const d=Math.max(Math.abs(dx),Math.abs(dy)), xx=x+dx, yy=y+dy; if(xx>=0&&xx<n&&yy>=0&&yy<n) set(xx,yy,d!==2&&d!==4); } };
+  finder(3,3); finder(n-4,3); finder(3,n-4);
+  if(ver>1){ const na=Math.floor(ver/7)+2, step=Math.ceil((ver*4+4)/(na*2-2))*2, pos=[6];
+    for(let p=n-7;pos.length<na;p-=step) pos.splice(1,0,p);
+    pos.forEach((a,i)=>pos.forEach((b,j)=>{ if((i===0&&j===0)||(i===0&&j===na-1)||(i===na-1&&j===0)) return;
+      for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++) set(a+dx,b+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1); })); }
+  const format=mask=>{ const d=(0<<3)|mask; let r=d; for(let i=0;i<10;i++) r=(r<<1)^((r>>>9)*0x537); const b=((d<<10)|r)^0x5412, g=i=>((b>>>i)&1)===1;
+    for(let i=0;i<=5;i++) set(8,i,g(i)); set(8,7,g(6)); set(8,8,g(7)); set(7,8,g(8)); for(let i=9;i<15;i++) set(14-i,8,g(i));
+    for(let i=0;i<8;i++) set(n-1-i,8,g(i)); for(let i=8;i<15;i++) set(8,n-15+i,g(i)); set(8,n-8,true); };
+  format(0);
+  if(ver>=7){ let r=ver; for(let i=0;i<12;i++) r=(r<<1)^((r>>>11)*0x1F25); const b=(ver<<12)|r;
+    for(let i=0;i<18;i++){ const v=((b>>>i)&1)===1, a=n-11+i%3, c=Math.floor(i/3); set(a,c,v); set(c,a,v); } }
+  let i=0;
+  for(let right=n-1;right>=1;right-=2){ if(right===6) right=5;
+    for(let v=0;v<n;v++) for(let j=0;j<2;j++){ const x=right-j, up=((right+1)&2)===0, y=up?n-1-v:v;
+      if(!F[y][x]&&i<cw.length*8){ M[y][x]=((cw[i>>>3]>>>(7-(i&7)))&1)===1; i++; } } }
+  const MASK=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,
+    (x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+  const apply=k=>{ for(let y=0;y<n;y++) for(let x=0;x<n;x++) if(!F[y][x]&&MASK[k](x,y)) M[y][x]=!M[y][x]; };
+  const nilai=()=>{ let p=0, dark=0;   // skor penalti (aturan 1, 2, 4)
+    for(let a=0;a<n;a++){ for(const row of [0,1]){ let run=1; for(let b=1;b<n;b++){ const c=row?M[a][b]:M[b][a], d=row?M[a][b-1]:M[b-1][a];
+      if(c===d){ run++; if(run===5) p+=3; else if(run>5) p++; } else run=1; } } }
+    for(let y=0;y<n-1;y++) for(let x=0;x<n-1;x++){ const c=M[y][x]; if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1]) p+=3; }
+    M.forEach(r=>r.forEach(c=>dark+=c)); p+=Math.floor(Math.abs(dark*20-n*n*10)/(n*n))*10; return p; };
+  let best=0, min=Infinity;
+  for(let k=0;k<8;k++){ apply(k); format(k); const s=nilai(); if(s<min){ min=s; best=k; } apply(k); }
+  apply(best); format(best);
+  return M;
+}
+function qrSvg(text){
+  const M=qrMatrix(text), n=M.length, q=2; let d='';
+  M.forEach((r,y)=>r.forEach((c,x)=>{ if(c) d+=`M${x+q} ${y+q}h1v1h-1z`; }));
+  return `<svg viewBox="0 0 ${n+q*2} ${n+q*2}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
 }
 const ID_BLN=['JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER'];
 // tahun kalender: isian HRD, atau otomatis (Desember -> tahun depan)
@@ -1590,26 +1647,31 @@ function idKalender(th){
     return `<div class="kbl"><b>${nm}</b><table>${rows}</table></div>`;
   }).join('');
 }
+// isi QR (bisa di-scan HP): NIK, nama, HP, departemen, gol. darah, kontrak
+function idQrTeks(x,pt){ const o=x.o||{};
+  return [`NIK: ${x.nik||'-'}`,`Nama: ${title(x.nama)}`,`HP: ${o.hp||'-'}`,`Departemen: ${x.grup||'-'}${x.dept?' / '+title(x.dept):''}`,
+    `Gol. darah: ${o.darah||'-'}`,`Kontrak s/d: ${o.kakhir?tglP(o.kakhir):'-'}`,pt].join('\n'); }
 function idKartu(x){
   const o=x.o||{}, f=fotoOf(x), t=ID_TEMA[idSet.warna]||ID_TEMA[0], st=`--m:${t[0]};--a:${t[1]};--s:${t[2]}`;
   const logo=document.querySelector('.logo')?.getAttribute('src')||'', pt=document.querySelector('.co')?.textContent.trim()||'';
   const nm=title(x.nama), ini=x.nama.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('');
   const dep=`<div class="idc" style="${st}"><div class="hole"></div><div class="ih">${logo?`<img src="${logo}" alt="">`:''}<div class="ico">${esc(pt)}</div><div class="idsb">${esc(idSet.sub)}</div></div>
     <div class="iph" style="${f?`background-image:url('${f}')`:''}">${f?'':esc(ini)}</div>
-    <div class="iin"><div class="inm${nm.length>22?' pjg':''}">${esc(nm)}</div><div class="irl">${esc(x.dept||x.grup||'')}</div>${x.nik?`<div class="ino">${esc(x.nik)}</div>`:''}</div><div class="ift"></div></div>`;
+    <div class="iin"><div class="inm${nm.length>22?' pjg':''}">${esc(nm)}</div><div class="irl">${esc(x.dept||x.grup||'')}</div>
+    <div class="iqr"><div><span class="inl">NO. NIK</span><div class="ino">${esc(x.nik||'-')}</div></div>${qrSvg(idQrTeks(x,pt))}</div></div><div class="ift"></div></div>`;
   if(idSet.blk!=='ketentuan'){ const th=idTahun();
     return [dep,`<div class="idc bk kal" style="${st}"><div class="hole"></div><div class="kjd">KALENDER ${th}</div><div class="kgr">${idKalender(th)}</div>
-      <div class="ibc">${idBarcode(x.nik)}</div><div class="iad">${esc(pt)}${idSet.telp?' · '+esc(idSet.telp):''}</div></div>`]; }
+      <div class="iad">${esc(pt)}${idSet.telp?' · '+esc(idSet.telp):''}</div></div>`]; }
   const bel=`<div class="idc bk" style="${st}"><div class="hole"></div><h4>KETENTUAN</h4><p>${esc(idSet.ket)}</p>
-    <div class="idt"><div><b>No. NIK</b>:&nbsp;<span>${esc(x.nik||'-')}</span></div><div><b>Bagian</b>:&nbsp;<span>${esc(x.grup||'-')}</span></div><div><b>Tgl masuk</b>:&nbsp;<span>${o.masuk?esc(tglP(o.masuk)):'-'}</span></div>${idSet.telp?`<div><b>Telepon</b>:&nbsp;<span>${esc(idSet.telp)}</span></div>`:''}</div>
-    <div class="ibc">${idBarcode(x.nik)}</div><div class="iad">${esc(pt)}${idSet.alamat?'<br>'+esc(idSet.alamat):''}</div></div>`;
+    <div class="idt"><div><b>No. NIK</b>:&nbsp;<span>${esc(x.nik||'-')}</span></div><div><b>Bagian</b>:&nbsp;<span>${esc(x.grup||'-')}</span></div><div><b>Gol. darah</b>:&nbsp;<span>${esc(o.darah||'-')}</span></div><div><b>Kontrak s/d</b>:&nbsp;<span>${o.kakhir?esc(tglP(o.kakhir)):'-'}</span></div>${idSet.telp?`<div><b>Telepon</b>:&nbsp;<span>${esc(idSet.telp)}</span></div>`:''}</div>
+    <div class="iad" style="margin-top:auto">${esc(pt)}${idSet.alamat?'<br>'+esc(idSet.alamat):''}</div></div>`;
   return [dep,bel];
 }
 function idRender(){
   $('idWarna').innerHTML=ID_TEMA.map((t,i)=>`<button type="button" data-w="${i}" aria-pressed="${i===idSet.warna}" style="background:linear-gradient(135deg,${t[0]} 60%,${t[1]} 60%)" title="Warna ${i+1}"></button>`).join('');
   $('idPrev').innerHTML=idList.map(x=>{ const [a,b]=idKartu(x); return `<div class="idpair">${a}${b}</div>`; }).join('');
-  const tanpa=idList.filter(x=>!x.nik).length, nofoto=idList.filter(x=>!fotoOf(x)).length;
-  $('idInfo').textContent=`${idList.length} kartu`+(tanpa?` · ${tanpa} belum punya No. NIK (isi Tanggal masuk / NIK dulu lewat Edit)`:'')+(nofoto?` · ${nofoto} belum ada foto`:'');
+  const tanpa=idList.filter(x=>!x.nik).length, nofoto=idList.filter(x=>!fotoOf(x)).length, nodar=idList.filter(x=>!x.o?.darah).length;
+  $('idInfo').textContent=`${idList.length} kartu`+(tanpa?` · ${tanpa} belum punya No. NIK (isi Tanggal masuk / NIK dulu lewat Edit)`:'')+(nofoto?` · ${nofoto} belum ada foto`:'')+(nodar?` · ${nodar} belum isi Gol. darah`:'');
 }
 function idBuka(list){
   idList=list; if(!list.length){ toast('Tidak ada karyawan aktif di daftar ini.'); return; }
@@ -1638,12 +1700,12 @@ $('idCetak').addEventListener('click',()=>{
 $('hkIdAll').addEventListener('click',async()=>{ if(!canEdit()) return; await renderKarHR(); idBuka(hkTampil.filter(x=>x.o?.aktif!==false)); });
 $('hkBody').addEventListener('click',async e=>{ const b=e.target.closest('button[data-hkid]'); if(!b) return; const x=(await hkRoster()).find(y=>y.nama===b.dataset.hkid); if(x) idBuka([x]); });
 $('hk_bagian').innerHTML=GROUPS.map(g=>`<option>${g}</option>`).join('');
-const HKFLD=['nik','nama','panggilan','bagian','jabatan','lahir','hp','masuk','kmulai','kakhir','dnama','dhub','dhp','catatan'];
+const HKFLD=['nik','nama','panggilan','bagian','jabatan','lahir','darah','hp','masuk','kmulai','kakhir','dnama','dhub','dhp','catatan'];
 function hkPv(){ const f=hkFoto!==undefined?hkFoto:(hkEdit&&fotoOf({nama:hkEdit})); $('hkPv').innerHTML=f?`<img src="${f}" alt="">`:'👤'; }
 async function hkBuka(nama){
   hkEdit=nama||null; hkFoto=undefined; hkStop();
   const all=await hkRoster(), x=nama?all.find(y=>y.nama===nama):null, o=x?.o||{};
-  const v={nik:x?.nik||'',nama:x?.nama||'',panggilan:o.panggilan||'',bagian:x?.grup||GROUPS[0],jabatan:x?.dept||'',lahir:o.lahir||'',hp:o.hp||'',masuk:o.masuk||(x?.mulai&&/^\d{4}-\d\d-\d\d$/.test(x.mulai)?x.mulai:''),kmulai:o.kmulai||'',kakhir:o.kakhir||'',dnama:o.dnama||'',dhub:o.dhub||'',dhp:o.dhp||'',catatan:o.catatan||''};
+  const v={nik:x?.nik||'',nama:x?.nama||'',panggilan:o.panggilan||'',bagian:x?.grup||GROUPS[0],jabatan:x?.dept||'',lahir:o.lahir||'',darah:o.darah||'',hp:o.hp||'',masuk:o.masuk||(x?.mulai&&/^\d{4}-\d\d-\d\d$/.test(x.mulai)?x.mulai:''),kmulai:o.kmulai||'',kakhir:o.kakhir||'',dnama:o.dnama||'',dhub:o.dhub||'',dhp:o.dhp||'',catatan:o.catatan||''};
   HKFLD.forEach(f=>$('hk_'+f).value=v[f]);
   hkNikAwal={masuk:v.masuk,nik:v.nik}; if(!PT) hkNikKmi();
   $('hk_aktif').value=o.aktif===false?'0':'1';
@@ -1676,7 +1738,7 @@ async function hkStatus(nama,resign){   // resign = tandai keluar; selain itu = 
     const m=t.trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/); if(!m){ toast('Format tanggal: 31/12/2026'); return; }
     cat=(`Resign ${pad(+m[1])}/${pad(+m[2])}/${m[3]}`+(cat?' · '+cat.replace(/^Resign \d\d\/\d\d\/\d{4}( · )?/,''):'')).slice(0,300);
   } else { if(!confirm(`Aktifkan lagi ${title(nama)} di daftar karyawan?`)) return; cat=cat.replace(/^Resign \d\d\/\d\d\/\d{4}( · )?/,''); }
-  const k={nik:PT?x.nik||'':'',nama:x.nama,panggilan:o.panggilan||'',bagian:x.grup||GROUPS[0],jabatan:x.dept||'',lahir:o.lahir||'',hp:o.hp||'',masuk:o.masuk||(x.mulai&&/^\d{4}-\d\d-\d\d$/.test(x.mulai)?x.mulai:''),
+  const k={nik:PT?x.nik||'':'',nama:x.nama,panggilan:o.panggilan||'',bagian:x.grup||GROUPS[0],jabatan:x.dept||'',lahir:o.lahir||'',darah:o.darah||'',hp:o.hp||'',masuk:o.masuk||(x.mulai&&/^\d{4}-\d\d-\d\d$/.test(x.mulai)?x.mulai:''),
     kmulai:o.kmulai||'',kakhir:o.kakhir||'',dnama:o.dnama||'',dhub:o.dhub||'',dhp:o.dhp||'',catatan:cat,aktif:!resign};
   if(!x.o){ const f=fotoOf({nama}); if(f&&/^data:image\//.test(f)&&f.length<49000) k.foto=f; }
   hkKirim({action:'kar_save',asal:nama,kar:k},resign?`${title(nama)} ditandai resign. Lihat di tab "Sudah keluar".`:`${title(nama)} aktif lagi.`);
