@@ -38,6 +38,14 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 .hero .teks h1{margin:1vh 0 1.6vh;font-size:min(11vh,6.2vw);line-height:1.02;font-weight:800}
 .hero .teks b{display:block;font-size:min(3.4vh,1.9vw)}
 .hero .teks span{display:block;margin-top:.8vh;font-size:min(2.6vh,1.5vw);color:#e3eaf5}
+.hero .tamu{margin-top:1.4vh;max-width:46vw}
+.hero .tamu[hidden],.hero .umum[hidden]{display:none}
+.hero .tamu strong{display:block;font-size:min(4.4vh,2.5vw);line-height:1.15;font-weight:800;color:#ffd21f}
+.hero .tamu ul{list-style:none;margin:1vh 0 0;padding:0;display:grid;grid-template-columns:max-content;gap:.2vh 2.4vw}
+.hero .tamu ul.dua{grid-template-columns:repeat(2,max-content)}
+.hero .tamu li{font-size:min(3vh,1.7vw);font-weight:600;max-width:22vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero .tamu ul:not(.dua) li{max-width:46vw}
+.hero .tamu em{display:block;margin-top:1vh;font-style:normal;font-size:min(2.6vh,1.5vw);color:#e3eaf5}
 .hero .part{position:absolute;z-index:1;left:4vw;right:4vw;bottom:3.5vh;display:grid;grid-template-columns:repeat(5,1fr);gap:1.2vw}
 .hero figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:.8vh;background:#fff;color:#14213d;border-radius:1.4vh;padding:1.4vh 1vw 1vh;box-shadow:0 .8vh 2.4vh #14213d33}
 .hero figure img{height:11.5vh;width:100%;object-fit:contain}
@@ -70,11 +78,11 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 <div class="stage" id="stage"></div>
 <div class="hero" id="thanks">
   <img class="bg" src="compro/terima-kasih.webp" alt="Papan nama PT Kitada Manufacturing Indonesia">
-  <div class="teks"><small>THANK YOU</small><h1>Terima<br>Kasih</h1><b>Atas kunjungan Anda</b></div>
+  <div class="teks"><small>THANK YOU</small><h1>Terima<br>Kasih</h1><b>Atas kunjungan Anda</b><div class="tamu" hidden></div></div>
 </div>
 <div class="hero" id="hero">
-  <img class="bg" src="compro/selamat-datang.webp" alt="Gedung PT Kitada Manufacturing Indonesia baris 1 sampai baris 3">
-  <div class="teks"><small>WELCOME</small><h1>Selamat<br>Datang</h1><b>PT Kitada Manufacturing Indonesia</b><span>Automotive Plastic Injection Parts</span></div>
+  <img class="bg" src="compro/selamat-datang.webp" alt="Gedung PT Kitada Manufacturing Indonesia">
+  <div class="teks"><small>WELCOME</small><h1>Selamat<br>Datang</h1><div class="umum"><b>PT Kitada Manufacturing Indonesia</b><span>Automotive Plastic Injection Parts</span></div><div class="tamu" hidden></div></div>
   <div class="part">
     <figure><img src="compro/part-belt-guide.webp" alt=""><figcaption>Belt Guide</figcaption></figure>
     <figure><img src="compro/part-back-table.webp" alt=""><figcaption>Back Table</figcaption></figure>
@@ -102,14 +110,14 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
   const compro = (no, judul) => ({ tag: 'COMPANY PROFILE', cls: 'compro', title: judul, img: 'compro/' + String(no).padStart(2, '0') + '.webp', detik: DETIK_COMPRO });
 
   const SLIDES = [
-    { tag: 'SELAMAT DATANG', cls: 'compro', title: 'PT Kitada Manufacturing Indonesia', hero: 'hero', detik: DETIK_COMPRO },
+    { tag: 'SELAMAT DATANG', cls: 'compro', title: 'PT Kitada Manufacturing Indonesia', hero: 'hero', kode: 'Selamat Datang', detik: DETIK_COMPRO },
     ...['Vision, Mission & Policy', 'Company Overview', 'Main Product – 4L45', 'Main Product – 5H45', 'Main Product – 5J45', 'Factory Layout', 'Factory View', 'Production Facility', 'Production Facility – Machine List', 'Equipment Facility', 'Equipment Facility – List', 'Measuring Facility'].map((j, i) => compro(i < 2 ? i + 2 : i + 3, j)),
-    { tag: 'IPQC', cls: 'ipqc', title: 'In Proses QC – Ringkasan & tren harian', src: qc('index.html', 'tiles,card-trend,card-model,card-over'), detik: DETIK },
-    { tag: 'IPQC', cls: 'ipqc', title: 'In Proses QC – Part & jenis NG terbanyak', src: qc('index.html', 'card-part,card-foto,card-jenis'), detik: DETIK },
-    { tag: 'PRODUKSI', cls: 'prod', title: 'Monitor produksi injeksi – Mesin lama & baru bergantian', src: PROD + '?view=tv&slide=auto&detik=' + Math.max(5, Math.round(DETIK_PROD / 2)), detik: DETIK_PROD, tvPanel: true },
-    { tag: 'UTILISASI', cls: 'prod', title: 'Utilisasi mesin' + (UTIL_STOP === 'tidak' ? ' (tanpa waktu stop)' : '') + ' – ' + UTIL[UTIL_HARI], src: PROD + '?view=tv', detik: DETIK_UTIL, util: true },
-    { tag: 'OUTGOING', cls: 'outg', title: 'Outgoing QC – Ringkasan & NG per part', src: qc('outgoing.html', 'tiles,o-trend,o-part,o-check'), detik: DETIK },
-    { tag: 'TERIMA KASIH', cls: 'compro', title: 'PT Kitada Manufacturing Indonesia', hero: 'thanks', detik: DETIK_COMPRO },
+    { tag: 'IPQC', cls: 'ipqc', title: 'In Proses QC – Ringkasan & tren harian', kode: 'IPQC – Tren harian', src: qc('index.html', 'tiles,card-trend,card-model,card-over'), detik: DETIK },
+    { tag: 'IPQC', cls: 'ipqc', title: 'In Proses QC – Part & jenis NG terbanyak', kode: 'IPQC – NG terbanyak', src: qc('index.html', 'card-part,card-foto,card-jenis'), detik: DETIK },
+    { tag: 'PRODUKSI', cls: 'prod', title: 'Monitor produksi injeksi – Mesin lama & baru bergantian', src: PROD + '?view=tv&slide=auto&detik=' + Math.max(5, Math.round(DETIK_PROD / 2)), kode: 'Produksi', detik: DETIK_PROD, tvPanel: true },
+    { tag: 'UTILISASI', cls: 'prod', title: 'Utilisasi mesin' + (UTIL_STOP === 'tidak' ? ' (tanpa waktu stop)' : '') + ' – ' + UTIL[UTIL_HARI], src: PROD + '?view=tv', kode: 'Utilisasi mesin', detik: DETIK_UTIL, util: true },
+    { tag: 'OUTGOING', cls: 'outg', title: 'Outgoing QC – Ringkasan & NG per part', kode: 'Outgoing', src: qc('outgoing.html', 'tiles,o-trend,o-part,o-check'), detik: DETIK },
+    { tag: 'TERIMA KASIH', cls: 'compro', title: 'PT Kitada Manufacturing Indonesia', hero: 'thanks', kode: 'Terima Kasih', detik: DETIK_COMPRO },
   ];
 
   // Dashboard produksi tidak punya mode kiosk: panel "Lampu mesin (TV)" dibesarkan memenuhi bingkai.
@@ -235,6 +243,45 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
   document.addEventListener('keydown', (e) => { if (mau && audio.paused && !/^[mM]$/.test(e.key) && !mBtn.contains(e.target)) setMusik(true); });
   setMusik(true);
   document.addEventListener('keydown', onKey);
+
+  // Kontrol jarak jauh: Google Sheet "KONTROL TAMU - TV KMI", kolom B baris 4-9. Dibaca tiap 10 detik.
+  // Perintah layar dan musik hanya dijalankan saat isinya berubah, jadi tombol di TV tetap bisa dipakai.
+  // Kalau Sheet tidak bisa dibaca, layar tetap berjalan dengan keadaan terakhir.
+  const KONTROL = '1IAo78YzjVyonz-wynHRbtPikKn9lBYBQ5SCxnyBmFpI';
+  const lama = {};
+  function isiTamu(tampil, pt, nama, pesan) {
+    const daftar = nama.split(/[,;\n]+/).map((x) => x.trim()).filter(Boolean).slice(0, 8);
+    const ada = tampil && !!(pt || daftar.length || pesan);
+    document.querySelectorAll('.hero .tamu').forEach((k) => {
+      k.replaceChildren(); k.hidden = !ada;
+      const tambah = (jenis, teks) => { const e = document.createElement(jenis); e.textContent = teks; k.appendChild(e); return e; };
+      if (pt) tambah('strong', pt);
+      if (daftar.length) { const u = tambah('ul', ''); u.className = daftar.length > 3 ? 'dua' : ''; daftar.forEach((n) => { const l = document.createElement('li'); l.textContent = n; u.appendChild(l); }); }
+      if (pesan && k.closest('#hero')) tambah('em', pesan);
+    });
+    document.querySelector('.hero .umum').hidden = ada;
+    SLIDES.forEach((x) => { if (x.hero) x.detik = ada ? Math.max(12, DETIK_COMPRO) : DETIK_COMPRO; });
+    if (SLIDES[cur].hero) dur = SLIDES[cur].detik;
+  }
+  function perintahLayar(v, awal) {
+    if (v === 'BERPUTAR OTOMATIS') { if (!awal) setPaused(false); return; }
+    if (v === 'STOP DI SLIDE INI') { setPaused(true); return; }
+    const i = SLIDES.findIndex((x) => (x.kode || x.title) === v);
+    if (i >= 0) { go(i); setPaused(true); }
+  }
+  async function bacaKontrol() {
+    try {
+      const r = await fetch('https://docs.google.com/spreadsheets/d/' + KONTROL + '/gviz/tq?tqx=out:json&headers=0&sheet=KONTROL&range=A4:B9&_=' + Date.now(), { cache: 'no-store' });
+      const t = await r.text(), j = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
+      const isi = j.table.rows.map((x) => { const c = x.c && x.c[1]; return c && c.v != null ? String(c.v).trim() : ''; });
+      if (isi.length !== 6) return;
+      const tamu = isi.slice(0, 4).join('\u0001'), awal = lama.tamu === undefined;
+      if (tamu !== lama.tamu) { isiTamu(isi[0].toUpperCase() === 'YA', isi[1], isi[2], isi[3]); lama.tamu = tamu; }
+      if (isi[4] !== lama.layar) { lama.layar = isi[4]; perintahLayar(isi[4], awal); }
+      if (isi[5] !== lama.musik) { lama.musik = isi[5]; if (isi[5] === 'MATI') setMusik(false); else if (!awal) setMusik(true); }
+    } catch (e) { /* Sheet belum bisa dibaca: pakai keadaan terakhir */ }
+  }
+  setTimeout(bacaKontrol, 0); setInterval(bacaKontrol, 10000);
   go(0); tick(); setInterval(tick, 250);
   // muat ulang tiap 60 menit supaya tampilan selalu versi terbaru (data masing-masing dashboard refresh sendiri)
   // selama Stop atau musik menyala tidak dimuat ulang (musik bisa diblokir browser setelah reload)
