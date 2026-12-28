@@ -415,6 +415,17 @@ table.rk{width:100%;border-collapse:collapse}
 #vInp .itbl input.waitp{border:2px solid #f6c344!important;animation:blinkKuning 1.2s infinite}
 @media (prefers-reduced-motion:reduce){#vInp .itbl input.waitp{animation:none;background:#f6c34433}}
 .dwait{color:#f6c344;font-weight:700}
+.doleh{font-size:.85em;color:var(--mute);line-height:1.3}.doleh b{color:var(--ink,#e8edf5);font-weight:600;display:block}
+.pend{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:9px;background:#f6c34422;color:#f6c344;font-size:.78em;font-weight:700;white-space:nowrap}
+#dAntre{margin:0 0 12px}#dAntre:empty{display:none}
+.antre{border:1px solid #f6c34466;border-radius:12px;background:#f6c3440d;padding:10px 12px}
+.antre h4{margin:0 0 8px;color:#f6c344;font-size:1em}
+.antre .ai{display:grid;grid-template-columns:minmax(150px,1.1fr) 2.4fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #ffffff14}
+.antre .ai:first-of-type{border-top:0}.antre .ai small{display:block;color:var(--mute)}
+.antre .lb{color:#ff8a80;text-decoration:line-through}.antre .br{color:#7ee2a8;font-weight:700}
+.antre .ai button{min-height:34px;padding:0 12px;margin-left:6px}.antre .ai button.ya{background:#1f8f55;border-color:#1f8f55;color:#fff}
+.antre .ai button.tidak{color:#ff7a70;border-color:#ff4b3e66}
+.antre .sel{opacity:.65}.isub .cnt{display:inline-block;min-width:1.4em;margin-left:6px;padding:0 6px;border-radius:9px;background:#ff4b3e;color:#fff;font-size:.8em}
 .iday{display:flex;gap:4px;align-items:center}
 #vInp .iday button{min-height:calc(var(--fs)*2.3);padding:0 10px;font-size:calc(var(--fs)*.85)}
 .ifil{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
@@ -572,7 +583,8 @@ html.kiosk .ctl,html.kiosk .acts,html.kiosk .prog,html.kiosk .pager{display:none
         <label>Cari <input type="search" id="dCari" placeholder="Nama…"></label>
         <span class="isum" id="dSum"></span>
       </div>
-      <div class="dwrap"><table class="itbl"><thead><tr><th>Tanggal</th><th>Nama</th><th>Status</th><th>Masuk</th><th>Pulang</th><th>Telat</th><th>Jam kerja</th><th>Lembur</th><th>Catatan</th><th></th></tr></thead><tbody id="dBody"></tbody></table></div>
+      <div id="dAntre"></div>
+      <div class="dwrap"><table class="itbl"><thead><tr><th>Tanggal</th><th>Nama</th><th>Status</th><th>Masuk</th><th>Pulang</th><th>Telat</th><th>Jam kerja</th><th>Lembur</th><th>Catatan</th><th>Diinput oleh</th><th></th></tr></thead><tbody id="dBody"></tbody></table></div>
     </div>
     <div id="iKar">
       <div class="dhead">
@@ -1063,7 +1075,7 @@ async function sheetPost(body){
   const r=await fetch(SHEET,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(PT?{...body,pt:PT.kode}:body)});
   return r.json();
 }
-const PIN_ERR={pin:'PIN salah.',ptpin:'PIN ini tidak berlaku untuk PT ini.',pt:'Kode PT tidak dikenal oleh Google Sheet.',kunci:'Terlalu banyak PIN salah. Coba lagi 10 menit lagi.',format:'Data tidak valid.'};
+const PIN_ERR={pin:'PIN salah.',admin:'Hanya Admin yang bisa menyetujui.',ptpin:'PIN ini tidak berlaku untuk PT ini.',pt:'Kode PT tidak dikenal oleh Google Sheet.',kunci:'Terlalu banyak PIN salah. Coba lagi 10 menit lagi.',format:'Data tidak valid.'};
 async function startSheet(){
   let url=null;
   try{ const r=await fetch('config.json',{cache:'no-store'}); if(r.ok){ const c=await r.json(); url=c&&c.sheetUrl; } }catch(e){}
@@ -1088,13 +1100,13 @@ $('vInp').addEventListener('submit',async e=>{ if(!e.target.classList.contains('
   e.preventDefault(); const pin=$('iPin').value.trim(); if(!pin) return;
   const b=e.target.querySelector('button'); b.disabled=true;
   try{ const j=await sheetPost({action:'check',pin});
-    if(j&&j.ok&&/^(HRD|Admin)$/.test(j.role)){ AUTH={pin,role:j.role,nama:typeof j.nama==='string'?j.nama.slice(0,40):''}; toast('Berhasil masuk sebagai '+j.role+(AUTH.nama?' ('+AUTH.nama+')':'')+'.'); renderInput(); }
+    if(j&&j.ok&&/^(HRD|Admin)$/.test(j.role)){ AUTH={pin,role:j.role,nama:typeof j.nama==='string'?j.nama.slice(0,40):''}; toast('Berhasil masuk sebagai '+j.role+(AUTH.nama?' ('+AUTH.nama+')':'')+'.'); renderInput(); riwLoad(); }
     else{ toast(PIN_ERR[j&&j.err]||'Gagal masuk.'); b.disabled=false; }
   }catch(err){ toast('Tidak tersambung ke Google Sheet: '+(err?.message||err)); b.disabled=false; }
 });
 $('iAuth').addEventListener('click',e=>{ if(e.target.id!=='iOut') return;
   if(document.querySelector('#iBody tr.dirty')&&!confirm('Ada perubahan yang belum disimpan. Tetap keluar?')) return;
-  AUTH=null; sessionStorage.removeItem(AUTH_KEY); renderInput(); });
+  AUTH=null; RIW=null; paintAntre(); sessionStorage.removeItem(AUTH_KEY); renderInput(); });
 const canEdit=()=>SHEET?!!AUTH:!!db;
 
 // ---- ranking (3 periode terakhir) ----
@@ -1247,6 +1259,7 @@ function calcRow(i){
   const dirty=!same(r,row.orig); tr.classList.toggle('dirty',dirty); tr.classList.toggle('done',!dirty&&!!r.st); updSum();
 }
 function updSum(){
+  if(RIW) markAntre();
   const n=$('iBody').querySelectorAll('tr.dirty').length; $('iSave').disabled=!n||!canEdit();
   $('iSave').textContent=n?`Simpan ${n} perubahan`:'Simpan'; $('iSave').classList.toggle('wait',!!n&&canEdit());
   const filled=iRows.filter((x,i)=>$('iBody').querySelector(`tr[data-i="${i}"] [data-f="st"]`)?.value).length;
@@ -1310,7 +1323,7 @@ $('iTgl').addEventListener('change',()=>{ if(document.querySelector('#iBody tr.d
 $('iCari').addEventListener('input',()=>{ if(!document.querySelector('#iBody tr.dirty')) renderInput(); });
 $('iSave').addEventListener('click',async()=>{
   const t=$('iTgl').value, rows=[...$('iBody').querySelectorAll('tr.dirty')]; if(!rows.length||!canEdit()) return;
-  $('iSave').disabled=true; let ok=0, fail=null;
+  $('iSave').disabled=true; let ok=0, fail=null, tunda=0;
   let items=rows.map(tr=>{const i=+tr.dataset.i; return {tr,i,r:readRow(i),p:iRows[i].p};});
   const kurang=items.filter(({r})=>r.st==='H'&&!r.masuk);
   kurang.forEach(({tr})=>tr.querySelector('[data-f=masuk]').classList.add('bad'));
@@ -1324,7 +1337,7 @@ $('iSave').addEventListener('click',async()=>{
     try{
       const j=await sheetPost({action:'save',pin:AUTH.pin,rows:items.map(({r,p})=>{ const c=r.st?hitung(r,tipeOf(p)):{};
         return {tanggal:t,nama:p.nama,hapus:!r.st&&!r.n,st:r.st||'H',masuk:r.masuk,pulang:r.pulang,shift:r.shift,ist:r.ist,potong:r.potong===''?null:r.potong,n:r.n,tl:c.tl||0,jk:c.jk||0,lb:c.lb||0}; })});
-      if(j&&j.ok){ items.forEach(mark); sheetLoad().catch(()=>{}); }
+      if(j&&j.ok){ items.forEach(mark); tunda=+j.tunda||0; sheetLoad().catch(()=>{}).then(()=>riwLoad()); }
       else{ fail={message:PIN_ERR[j&&j.err]||'ditolak'}; if(j&&(j.err==='pin')){ AUTH=null; sessionStorage.removeItem(AUTH_KEY); renderAuth(); } }
     }catch(err){ fail=err; }
   } else {
@@ -1338,6 +1351,7 @@ $('iSave').addEventListener('click',async()=>{
   }
   updSum();
   if(kurang.length&&!fail){ toast(`${ok} tersimpan. ${kurang.length} belum: status Masuk tapi jam masuk kosong (kotak merah).`); return; }
+  if(tunda&&!fail){ toast(`${ok-tunda} tersimpan. ${tunda} perubahan data yang sudah ada dikirim ke Admin untuk disetujui (data lama tetap dipakai dulu).`); return; }
   toast(fail?`Tersimpan ${ok}, gagal: ${fail?.message||fail}.`+(SHEET?'':' Menyimpan butuh akses Contributor atau Editor.'):`${ok} absen tersimpan untuk ${t}.`);
 });
 
@@ -1478,11 +1492,74 @@ function pOf(nama){
 function setMode(m){
   $('vInp').classList.toggle('mode-data',m==='data'); $('vInp').classList.toggle('mode-kar',m==='kar'); $('vInp').classList.toggle('mode-lain',m!=='harian');
   document.querySelectorAll('#vInp .isub button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
-  if(m==='data') renderData();
+  if(m==='data'){ renderData(); riwLoad(); }
   if(m==='kar') bukaKar();
   if(m==='harian'&&canEdit()&&!document.querySelector('#iBody tr.dirty')) renderInput();
 }
 document.querySelector('#vInp .isub').addEventListener('click',e=>{ const b=e.target.closest('button[data-m]'); if(b) setMode(b.dataset.m); });
+// ---- riwayat penginput & persetujuan Admin ----
+var RIW=null;
+const rk=(t,n)=>t+'|'+String(n).trim().toUpperCase();
+async function riwLoad(){
+  if(!SHEET||!AUTH) return;
+  try{ const j=await sheetPost({action:'riwayat',pin:AUTH.pin,from:absenFrom()});
+    if(!j||!j.ok) return;
+    const log={}; (j.log||[]).forEach(x=>{ if(x&&x.tanggal&&x.nama) log[rk(x.tanggal,x.nama)]=x; });
+    RIW={log,antre:Array.isArray(j.antre)?j.antre:[]};
+  }catch(e){ return; }
+  paintAntre();
+}
+const antreOf=(t,n)=>RIW?RIW.antre.find(a=>a.status==='Menunggu'&&a.tanggal===t&&a.nama===String(n).trim().toUpperCase()):null;
+function olehHtml(t,nama){
+  const x=RIW&&RIW.log[rk(t,nama)], a=antreOf(t,nama);
+  const w=x&&x.diubah?String(x.diubah).replace(/^(\d{4})-(\d\d)-(\d\d)/,(m,y,mo,d)=>`${+d} ${BULAN[+mo-1]}`):'';
+  return `<div class="doleh">${x&&x.oleh?`<b>${esc(x.oleh)}</b>${esc(w)}`:(RIW?'—':'')}</div>${a?`<span class="pend">⏳ ${a.jenis==='Hapus'?'hapus':'perubahan'} menunggu Admin</span>`:''}`;
+}
+function fmtAbsen(o){
+  if(!o) return '';
+  if(o.hapus) return 'hapus data';
+  const L={H:'Masuk',I:'Izin',SKD:'Sakit',A:'Alpa',OFF:'Off day',IP:'Cuti'};
+  if(o.st!=='H') return (L[o.st]||o.st)+(o.n?' · '+o.n:'');
+  return `Masuk ${o.masuk||'--:--'} – ${o.pulang||'--:--'}${o.shift?' · '+(SHIFT[o.shift]?.l||o.shift):''}${o.ist?' · ist +1 j':''}${o.potong!=null&&o.potong!==''?' · potong '+koma(o.potong):''}${o.n?' · '+o.n:''}`;
+}
+function renderAntre(){
+  const box=$('dAntre'); if(!box) return;
+  if(!RIW){ box.innerHTML=''; return; }
+  const tunggu=RIW.antre.filter(a=>a.status==='Menunggu').sort((a,b)=>a.waktu.localeCompare(b.waktu));
+  const sudah=RIW.antre.filter(a=>a.status!=='Menunggu').sort((a,b)=>(b.wputus||'').localeCompare(a.wputus||'')).slice(0,5);
+  if(!tunggu.length&&!sudah.length){ box.innerHTML=''; return; }
+  const adm=AUTH&&AUTH.role==='Admin', tg=t=>{const d=parse(t);return `${d.getDate()} ${BULAN[d.getMonth()]}`;};
+  const item=(a,aktif)=>`<div class="ai${aktif?'':' sel'}"><div><b>${esc(title(a.nama))}</b><small>${tg(a.tanggal)} · ${a.jenis==='Hapus'?'minta hapus':'minta ubah'}</small></div>
+    <div><span class="lb">${esc(fmtAbsen(a.lama))}</span> → <span class="br">${esc(fmtAbsen(a.baru))}</span><small>Diajukan ${esc(a.oleh)} · ${esc(a.waktu)}${aktif?'':` · <b>${a.status==='Disetujui'?'✅ disetujui':'✖ ditolak'}</b> ${esc(a.putus||'')}`}</small></div>
+    <div>${aktif?(adm?`<button type="button" class="ya" data-id="${esc(a.id)}" data-ok="1">✅ Setujui</button><button type="button" class="tidak" data-id="${esc(a.id)}">✖ Tolak</button>`:'<span class="pend">menunggu Admin</span>'):''}</div></div>`;
+  box.innerHTML=`<div class="antre"><h4>${tunggu.length?`⏳ ${tunggu.length} perubahan menunggu persetujuan Admin`:'Persetujuan terakhir'}</h4>${tunggu.map(a=>item(a,true)).join('')}${sudah.map(a=>item(a,false)).join('')}
+    ${!adm&&tunggu.length?'<small class="note">Data lama tetap dipakai sampai Admin menyetujui.</small>':''}</div>`;
+}
+function paintAntre(){
+  const n=RIW?RIW.antre.filter(a=>a.status==='Menunggu').length:0, b=document.querySelector('.isub [data-m="data"]');
+  if(b) b.innerHTML='📄 Data tersimpan'+(n?`<span class="cnt" title="${n} menunggu persetujuan Admin">${n}</span>`:'');
+  markAntre();
+  if($('vInp').classList.contains('mode-data')) renderData();
+}
+function markAntre(){
+  const t=$('iTgl').value;
+  $('iBody').querySelectorAll('tr[data-i]').forEach(tr=>{ const x=iRows[+tr.dataset.i]; if(!x) return;
+    const td=tr.querySelector('td.nm > span:last-child'); if(!td) return;
+    let s=td.querySelector('.pend'); const a=antreOf(t,x.p.nama);
+    if(a&&!s){ s=document.createElement('span'); s.className='pend'; td.appendChild(s); }
+    if(a) s.textContent='⏳ '+(a.jenis==='Hapus'?'hapus':'perubahan')+' menunggu Admin'; else if(s) s.remove(); });
+}
+$('dAntre').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-id]'); if(!b||!AUTH||AUTH.role!=='Admin') return;
+  const ok=!!b.dataset.ok, a=RIW&&RIW.antre.find(x=>x.id===b.dataset.id); if(!a) return;
+  if(!confirm(`${ok?'Setujui':'Tolak'} ${a.jenis==='Hapus'?'penghapusan':'perubahan'} absen ${title(a.nama)} tanggal ${a.tanggal}?\n\nLama: ${fmtAbsen(a.lama)}\nBaru: ${fmtAbsen(a.baru)}`)) return;
+  b.disabled=true;
+  try{ const j=await sheetPost({action:'putus',pin:AUTH.pin,id:a.id,setuju:ok});
+    if(!j||!j.ok) throw new Error(j&&j.err==='sudah'?'sudah diputuskan sebelumnya':PIN_ERR[j&&j.err]||'ditolak');
+    toast(ok?'Perubahan disetujui dan disimpan.':'Perubahan ditolak. Data lama tetap dipakai.');
+    await sheetLoad().catch(()=>{}); await riwLoad();
+  }catch(err){ b.disabled=false; toast('Gagal: '+(err?.message||err)); }
+});
 function renderData(){
   const ids=[...new Set(Object.keys(HRIN).filter(t=>Object.keys(HRIN[t]).length).map(t=>periodOf(t).id))].sort().reverse();
   const cur=$('dPer').value||periodOf($('iTgl').value||TODAY).id;
@@ -1504,23 +1581,27 @@ function renderData(){
     <td><span class="dst ${r.st}">${L[r.st]||r.st}</span></td><td>${r.masuk?esc(r.masuk):(r.st==='H'?'<span class="dwarn">⚠ kosong</span>':'')}</td><td>${r.pulang?esc(r.pulang):(r.st==='H'&&r.masuk?'<span class="dwait">⏳ belum</span>':'')}</td>
     <td class="calc">${c.tl?`<b style="color:#ff6b5f">${hhmm(c.tl)}</b>`:''}</td><td class="calc">${c.jk?koma(c.jk.toFixed(2)):''}</td>
     <td class="calc">${c.lb?`<b style="color:#f6c344">${koma(c.lb)} j</b>`:''}</td><td>${esc(r.n||'')}</td>
-    <td class="act"><button type="button" data-t="${t}" data-n="${esc(nama)}">✏️ Edit</button><button type="button" class="del" data-del="1" data-t="${t}" data-n="${esc(nama)}">🗑 Hapus</button></td></tr>`).join('')||'<tr><td colspan="10">Belum ada data tersimpan untuk pilihan ini.</td></tr>';
+    <td>${olehHtml(t,nama)}</td>
+    <td class="act"><button type="button" data-t="${t}" data-n="${esc(nama)}">✏️ Edit</button><button type="button" class="del" data-del="1" data-t="${t}" data-n="${esc(nama)}">🗑 Hapus</button></td></tr>`).join('')||'<tr><td colspan="11">Belum ada data tersimpan untuk pilihan ini.</td></tr>';
   const tl=rows.filter(x=>x.c.tl).length, lb=rows.reduce((s,x)=>s+(x.c.lb||0),0);
+  renderAntre();
   $('dSum').innerHTML=rows.length?`<b class="ok">${rows.length}</b> data · telat ${tl} · lembur ${koma(lb)} jam`:'';
 }
 async function hapusData(b){
   const t=b.dataset.t, nama=b.dataset.n, d=parse(t);
   if(!canEdit()) return;
-  if(!confirm(`Hapus data absen ${title(nama)} tanggal ${d.getDate()} ${BULAN_P[d.getMonth()]} ${d.getFullYear()}?\n\nData ini juga terhapus dari Google Sheet dan tidak bisa dikembalikan.`)) return;
+  const minta=SHEET&&AUTH&&AUTH.role!=='Admin';
+  if(!confirm(minta?`Ajukan penghapusan data absen ${title(nama)} tanggal ${d.getDate()} ${BULAN_P[d.getMonth()]} ${d.getFullYear()}?\n\nData baru terhapus setelah disetujui Admin.`:`Hapus data absen ${title(nama)} tanggal ${d.getDate()} ${BULAN_P[d.getMonth()]} ${d.getFullYear()}?\n\nData ini juga terhapus dari Google Sheet dan tidak bisa dikembalikan.`)) return;
   b.disabled=true;
   try{
     if(SHEET){
       const j=await sheetPost({action:'save',pin:AUTH.pin,rows:[{tanggal:t,nama,hapus:true}]});
       if(!j||!j.ok){ if(j&&j.err==='pin'){ AUTH=null; renderAuth(); } throw new Error(PIN_ERR[j&&j.err]||'ditolak'); }
+      if(j.tunda){ b.disabled=false; toast(`Permintaan hapus ${title(nama)} dikirim ke Admin.`); await riwLoad(); return; }
     } else await db.doc('absen/'+absenId(t,nama)).delete();
     if(HRIN[t]) delete HRIN[t][nama];
     renderData(); toast(`Data ${title(nama)} tanggal ${d.getDate()} ${BULAN[d.getMonth()]} dihapus.`);
-    if(SHEET) sheetLoad().catch(()=>{});
+    if(SHEET) sheetLoad().catch(()=>{}).then(()=>riwLoad());
   }catch(err){ b.disabled=false; toast('Gagal menghapus: '+(err?.message||err)); }
 }
 ['dPer','dSt'].forEach(id=>$(id).addEventListener('change',renderData));
