@@ -699,6 +699,7 @@ html.kiosk .ctl,html.kiosk .acts,html.kiosk .prog,html.kiosk .pager{display:none
         <label>Jabatan<input id="hk_jabatan" maxlength="80"></label>
         <label>Status<select id="hk_aktif"><option value="1">Aktif</option><option value="0">Keluar</option></select></label>
         <label>Tanggal lahir<input type="date" id="hk_lahir"></label>
+        <label>Kategori ID Card<select id="hk_kat"><option value="">Otomatis (dari jabatan)</option><option>Manajemen</option><option>Staff</option><option>Operator</option></select></label>
         <label>Gol. darah<select id="hk_darah"><option value="">—</option><option>A</option><option>B</option><option>AB</option><option>O</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></label>
         <label>No. HP<input type="tel" id="hk_hp" maxlength="30"></label>
       </div></fieldset>
@@ -1654,7 +1655,8 @@ function idQrTeks(x,pt){ const o=x.o||{};
     `Gol. darah: ${o.darah||'-'}`,`Kontrak s/d: ${o.kakhir?tglP(o.kakhir):'-'}`,pt].join('\n'); }
 // Kategori kartu dari jabatan / bagian: Manajemen, Staff, Operator Produksi
 const ID_KAT={M:'MANAJEMEN',S:'STAFF',O:'OPERATOR PRODUKSI'};
-function idKategori(x){ const j=((x.dept||'')+' '+(x.o?.jabatan||'')).toUpperCase();
+function idKategori(x){ const pk={Manajemen:'M',Staff:'S',Operator:'O'}[x.o?.kat]; if(pk) return pk;
+  const j=((x.dept||'')+' '+(x.o?.jabatan||'')).toUpperCase();
   if(/MANAJEMEN|MANAGEMENT|MANAGER|MANAJER|DIREKTUR|DIRECTOR|PRESIDEN|KOMISARIS|\bGM\b|KEPALA|KABAG|SUPERVISOR|\bSPV\b|\bHEAD\b|CHIEF|OWNER/.test(j)) return 'M';
   if(x.grup==='Staff'||/STAFF|ADMIN|\bHRD?\b|GENERAL AFFAIR|\bGA\b|ACCOUNT|FINANCE|KEUANGAN|PURCHAS|MARKETING|SALES|SEKRETAR|SECRETAR|\bIT\b|LEGAL/.test(j)) return 'S';
   return 'O'; }
@@ -1732,12 +1734,12 @@ $('idCetak').addEventListener('click',()=>{
 $('hkIdAll').addEventListener('click',async()=>{ if(!canEdit()) return; await renderKarHR(); idBuka(hkTampil.filter(x=>x.o?.aktif!==false)); });
 $('hkBody').addEventListener('click',async e=>{ const b=e.target.closest('button[data-hkid]'); if(!b) return; const x=(await hkRoster()).find(y=>y.nama===b.dataset.hkid); if(x) idBuka([x]); });
 $('hk_bagian').innerHTML=GROUPS.map(g=>`<option>${g}</option>`).join('');
-const HKFLD=['nik','nama','panggilan','bagian','jabatan','lahir','darah','hp','masuk','kmulai','kakhir','dnama','dhub','dhp','catatan'];
+const HKFLD=['nik','nama','panggilan','bagian','jabatan','lahir','darah','kat','hp','masuk','kmulai','kakhir','dnama','dhub','dhp','catatan'];
 function hkPv(){ const f=hkFoto!==undefined?hkFoto:(hkEdit&&fotoOf({nama:hkEdit})); $('hkPv').innerHTML=f?`<img src="${f}" alt="">`:'👤'; }
 async function hkBuka(nama){
   hkEdit=nama||null; hkFoto=undefined; hkStop();
   const all=await hkRoster(), x=nama?all.find(y=>y.nama===nama):null, o=x?.o||{};
-  const v={nik:x?.nik||'',nama:x?.nama||'',panggilan:o.panggilan||'',bagian:x?.grup||GROUPS[0],jabatan:x?.dept||'',lahir:o.lahir||'',darah:o.darah||'',hp:o.hp||'',masuk:o.masuk||(x?.mulai&&/^\d{4}-\d\d-\d\d$/.test(x.mulai)?x.mulai:''),kmulai:o.kmulai||'',kakhir:o.kakhir||'',dnama:o.dnama||'',dhub:o.dhub||'',dhp:o.dhp||'',catatan:o.catatan||''};
+  const v={nik:x?.nik||'',nama:x?.nama||'',panggilan:o.panggilan||'',bagian:x?.grup||GROUPS[0],jabatan:x?.dept||'',lahir:o.lahir||'',darah:o.darah||'',kat:o.kat||'',hp:o.hp||'',masuk:o.masuk||(x?.mulai&&/^\d{4}-\d\d-\d\d$/.test(x.mulai)?x.mulai:''),kmulai:o.kmulai||'',kakhir:o.kakhir||'',dnama:o.dnama||'',dhub:o.dhub||'',dhp:o.dhp||'',catatan:o.catatan||''};
   HKFLD.forEach(f=>$('hk_'+f).value=v[f]);
   hkNikAwal={masuk:v.masuk,nik:v.nik}; if(!PT) hkNikKmi();
   $('hk_aktif').value=o.aktif===false?'0':'1';
@@ -1770,7 +1772,7 @@ async function hkStatus(nama,resign){   // resign = tandai keluar; selain itu = 
     const m=t.trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/); if(!m){ toast('Format tanggal: 31/12/2026'); return; }
     cat=(`Resign ${pad(+m[1])}/${pad(+m[2])}/${m[3]}`+(cat?' · '+cat.replace(/^Resign \d\d\/\d\d\/\d{4}( · )?/,''):'')).slice(0,300);
   } else { if(!confirm(`Aktifkan lagi ${title(nama)} di daftar karyawan?`)) return; cat=cat.replace(/^Resign \d\d\/\d\d\/\d{4}( · )?/,''); }
-  const k={nik:PT?x.nik||'':'',nama:x.nama,panggilan:o.panggilan||'',bagian:x.grup||GROUPS[0],jabatan:x.dept||'',lahir:o.lahir||'',darah:o.darah||'',hp:o.hp||'',masuk:o.masuk||(x.mulai&&/^\d{4}-\d\d-\d\d$/.test(x.mulai)?x.mulai:''),
+  const k={nik:PT?x.nik||'':'',nama:x.nama,panggilan:o.panggilan||'',bagian:x.grup||GROUPS[0],jabatan:x.dept||'',lahir:o.lahir||'',darah:o.darah||'',kat:o.kat||'',hp:o.hp||'',masuk:o.masuk||(x.mulai&&/^\d{4}-\d\d-\d\d$/.test(x.mulai)?x.mulai:''),
     kmulai:o.kmulai||'',kakhir:o.kakhir||'',dnama:o.dnama||'',dhub:o.dhub||'',dhp:o.dhp||'',catatan:cat,aktif:!resign};
   if(!x.o){ const f=fotoOf({nama}); if(f&&/^data:image\//.test(f)&&f.length<49000) k.foto=f; }
   hkKirim({action:'kar_save',asal:nama,kar:k},resign?`${title(nama)} ditandai resign. Lihat di tab "Sudah keluar".`:`${title(nama)} aktif lagi.`);
