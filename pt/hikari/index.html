@@ -484,6 +484,52 @@ table.rk{width:100%;border-collapse:collapse}
 .kblk tr.ktot td{font-weight:700;background:#e8e8e8}
 .kblk .kttd{display:grid;grid-template-columns:repeat(3,170px);justify-content:end;gap:16px;margin-top:14px;text-align:center;font-size:11px}
 .kblk .kttd div{height:70px;display:flex;flex-direction:column;justify-content:space-between}
+
+/* ===== ID Card ===== */
+#idPrint{display:none}
+.iddlg{width:min(1100px,97vw)}
+.idset{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}
+.idset label{display:grid;gap:3px;font-size:13px;color:var(--mute)}
+.idset .lebar{flex:1 1 260px}
+.idsw{display:flex;gap:6px}.idsw button{width:30px;height:30px;min-height:0!important;border-radius:50%;padding:0!important;border:3px solid var(--panel,#1b1d21)!important;box-shadow:0 0 0 1px #888}
+.idsw button[aria-pressed=true]{box-shadow:0 0 0 2px #f6c344}
+.idprev{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;background:#eef0f3;border-radius:10px;padding:16px;max-height:56vh;overflow:auto}
+.idpair{display:flex;gap:8px;zoom:1.35}
+.idc{--m:#111;--a:#fff;--s:#555;width:54mm;height:85.6mm;border-radius:3mm;overflow:hidden;position:relative;background:#fff;color:#222;font-family:"Segoe UI",Helvetica,Arial,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.25);flex:none;-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box}
+.idc *{box-sizing:border-box}
+.idc .hole{position:absolute;top:2.6mm;left:50%;transform:translateX(-50%);width:10mm;height:2mm;border-radius:1mm;background:#eef0f3;z-index:2}
+.idc .ih{background:var(--m);color:#fff;height:31mm;text-align:center;padding:5.6mm 3mm 0;clip-path:polygon(0 0,100% 0,100% 78%,50% 100%,0 78%)}
+.idc .ih img{height:7mm;max-width:36mm;object-fit:contain;display:block;margin:0 auto 1.2mm;background:#fff;border-radius:1mm;padding:.5mm 1mm}
+.idc .ico{font-size:2.5mm;font-weight:800;line-height:1.15;letter-spacing:.15mm}
+.idc .idsb{font-size:1.8mm;color:var(--a);margin-top:.6mm;letter-spacing:.35mm}
+.idc .iph{width:24mm;height:30mm;margin:-11mm auto 0;border:.8mm solid var(--m);border-radius:2mm;background:#e3e3e3 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:8mm;font-weight:800;color:#aaa;position:relative}
+.idc .iin{text-align:center;margin-top:2.6mm;padding:0 2.5mm}
+.idc .inm{font-size:3.3mm;font-weight:800;color:var(--m);line-height:1.15}
+.idc .inm.pjg{font-size:2.7mm}
+.idc .irl{font-size:2.1mm;color:var(--s);font-weight:700;text-transform:uppercase;letter-spacing:.2mm;margin-top:.8mm;line-height:1.2}
+.idc .ino{display:inline-block;margin-top:1.8mm;font-size:2.7mm;font-weight:800;letter-spacing:.45mm;border:.3mm solid var(--m);border-radius:1mm;padding:.35mm 2.2mm;color:#111;font-variant-numeric:tabular-nums}
+.idc .ift{position:absolute;bottom:0;left:0;right:0;height:5mm;background:var(--m);border-top:.6mm solid #fff;box-shadow:0 -1.4mm 0 var(--m),0 -2mm 0 #fff,0 -2.6mm 0 var(--m)}
+.idc.bk{background:var(--m);color:#fff;padding:8.5mm 4.5mm 4mm;display:flex;flex-direction:column}
+.idc.bk h4{font-size:2.7mm;color:var(--a);letter-spacing:.3mm;margin:0 0 1.8mm;text-align:center}
+.idc.bk p{font-size:1.95mm;line-height:1.5;color:#ddd;text-align:center;margin:0;white-space:pre-line}
+.idc .idt{margin-top:3mm;font-size:2.05mm;line-height:1.7}
+.idc .idt div{display:flex}.idc .idt b{color:var(--a);width:15mm;flex:none;font-weight:600}
+.idc .ibc{margin-top:auto;background:#fff;border-radius:1mm;padding:1mm 2mm .6mm;text-align:center}
+.idc .ibc svg{width:100%;height:7mm;display:block}.idc .ibc span{font-size:1.8mm;color:#111;letter-spacing:.35mm;font-weight:700}
+.idc .iad{margin-top:1.8mm;text-align:center;font-size:1.75mm;color:#ddd;line-height:1.35}
+.idc.kosong{visibility:hidden}
+@page idk{size:54mm 85.6mm;margin:0}
+@media print{
+  body.cetakID>*:not(#idPrint){display:none!important}
+  body.cetakID>#idPrint{display:block!important}
+  #idPrint .hole{display:none}
+  #idPrint .idc{box-shadow:none}
+  #idPrint .pg{display:grid;grid-template-columns:repeat(3,54mm);gap:5mm;justify-content:center;align-content:start;break-after:page}
+  #idPrint .pg .idc{outline:.15mm dashed #bbb;outline-offset:0}
+  #idPrint .pg:last-child{break-after:auto}
+  #idPrint.kartu .pg{display:block;page:idk;gap:0}
+  #idPrint.kartu .idc{border-radius:0;outline:0}
+}
 @media print{
   @page{size:A4 portrait;margin:10mm}
   html,body{display:block!important;background:#fff!important;overflow:visible!important;height:auto!important}
@@ -500,6 +546,7 @@ html.kiosk .ctl,html.kiosk .acts,html.kiosk .prog,html.kiosk .pager{display:none
 </style>
 </head>
 <body>
+<div id="idPrint"></div>
 <header class="bar">
   <div class="brand">
     <img class="logo" src="data:image/png;base64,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" alt="Logo PT. Hikari Gemilang Persada">
@@ -609,6 +656,7 @@ html.kiosk .ctl,html.kiosk .acts,html.kiosk .prog,html.kiosk .pager{display:none
       <div class="dhead">
         <h3 style="margin:0 auto 0 0">Data karyawan</h3>
         <label>Cari <input type="search" id="hkCari" placeholder="Nama / jabatan…"></label>
+        <button type="button" id="hkIdAll" title="Buat ID Card untuk semua karyawan aktif yang sedang tampil di daftar">🪪 ID Card</button>
         <button type="button" class="pri" id="hkTambah">➕ Tambah karyawan</button>
       </div>
       <div class="iingat" id="hkIngat" hidden></div>
@@ -653,6 +701,20 @@ html.kiosk .ctl,html.kiosk .acts,html.kiosk .prog,html.kiosk .pager{display:none
       <small id="hkInfo" style="color:var(--mute)"></small>
       <div class="hkerr" id="hkErr"></div>
       <div class="hkact"><button type="button" id="hkDel" style="color:#ff7a70">🗑 Hapus dari daftar</button><span style="display:flex;gap:10px"><button type="button" id="hkBatal">Batal</button><button type="submit" class="pri" id="hkSimpan">Simpan</button></span></div>
+    </form></dialog>
+    <dialog class="hkdlg iddlg" id="idDlg"><form method="dialog" id="idForm">
+      <h3 id="idJudul">ID Card</h3>
+      <div class="idset">
+        <label>Warna<span class="idsw" id="idWarna"></span></label>
+        <label>Kertas<select id="idKertas"><option value="a4">A4 bolak-balik (9 kartu/lembar, digunting)</option><option value="kartu">Ukuran kartu 54×85,6 mm (printer ID card)</option></select></label>
+        <label>Teks di bawah nama PT<input id="idSub" maxlength="40"></label>
+        <label>Telepon perusahaan<input id="idTelp" maxlength="30"></label>
+        <label class="lebar">Alamat perusahaan<input id="idAlamat" maxlength="160"></label>
+        <label class="lebar" style="flex-basis:100%">Ketentuan (bagian belakang)<textarea id="idKet" maxlength="300"></textarea></label>
+      </div>
+      <small id="idInfo" style="color:var(--mute)"></small>
+      <div class="idprev" id="idPrev"></div>
+      <div class="hkact"><span></span><span style="display:flex;gap:10px"><button type="button" id="idTutup">Tutup</button><button type="button" class="pri" id="idCetak">🖨 Cetak / Simpan PDF</button></span></div>
     </form></dialog>
   </section>
 </main>
@@ -1412,7 +1474,7 @@ $('iSave').addEventListener('click',async()=>{
 });
 
 // ---- data karyawan (Google Sheet tab Karyawan) ----
-var HK=null, NIKA={}, hkEdit=null, hkFoto, hkStream=null, hkF='semua';
+var hkTampil=[], HK=null, NIKA={}, hkEdit=null, hkFoto, hkStream=null, hkF='semua';
 async function karLoad(){
   try{
     const j=await fetch(SHEET+'?kar=1'+PTQ,{cache:'no-store'}).then(r=>r.json());
@@ -1468,6 +1530,7 @@ async function renderKarHR(){
   $('hkIngat').hidden=!(k30.length||hb.length);
   $('hkIngat').innerHTML=(hb.length?`<b style="color:#ff7a70">⛔ ${hb.length} kontrak sudah habis</b> `:'')+(k30.length?`<b>⏰ ${k30.length} kontrak habis dalam 30 hari:</b> `+k30.slice(0,6).map(x=>`${esc(title(x.nama))} (${hariKe(x.o.kakhir)} hari)`).join(', '):'');
   const L=cari.filter(x=>hkCocok(x,hkF)).sort((a,b)=>hkF.startsWith('k')||hkF==='habis'?(a.o?.kakhir||'9').localeCompare(b.o?.kakhir||'9'):GROUPS.indexOf(a.grup)-GROUPS.indexOf(b.grup)||a.nama.localeCompare(b.nama));
+  hkTampil=L;
   $('hkBody').innerHTML=L.map(x=>{ const o=x.o||{}, p={nama:x.nama,grup:x.grup};
     let kon='<span class="hkb gry">belum diisi</span>';
     if(o.kakhir){ const h=hariKe(o.kakhir); kon=`${o.kmulai?tglP(o.kmulai)+' – ':''}${tglP(o.kakhir)}<br><span class="hkb ${h<0?'red':h<=30?'red':h<=60?'yel':'grn'}">${h<0?`habis ${-h} hari lalu`:h===0?'habis hari ini':`sisa ${h} hari`}</span>`; }
@@ -1479,12 +1542,70 @@ async function renderKarHR(){
       <td>${o.lahir?`${ul?'🎂 ':''}${tglP(o.lahir)}<small>${umur?umur+' tahun':''}</small>`:'<span class="hkb gry">—</span>'}</td>
       <td>${esc(o.hp||'')}</td>
       <td>${o.dnama||o.dhp?`${esc(o.dnama||'')}${o.dhub?` <small style="display:inline">(${esc(o.dhub)})</small>`:''}<small>${esc(o.dhp||'')}</small>`:'<span class="hkb gry">—</span>'}</td>
-      <td class="hkaksi"><button type="button" data-hk="${esc(x.nama)}">✏️ Edit</button>${o.aktif===false
+      <td class="hkaksi"><button type="button" data-hkid="${esc(x.nama)}" title="Buat ID Card">🪪 ID Card</button><button type="button" data-hk="${esc(x.nama)}">✏️ Edit</button>${o.aktif===false
         ?`<button type="button" data-hkon="${esc(x.nama)}" title="Kembalikan ke daftar karyawan aktif">↩ Aktifkan</button><button type="button" class="hkdel" data-hkdel="${esc(x.nama)}" title="Hapus permanen dari Google Sheet">🗑 Hapus</button>`
         :`<button type="button" class="hkres" data-hkres="${esc(x.nama)}" title="Tandai karyawan ini sudah resign / keluar">🚪 Resign</button>`}</td></tr>`; }).join('')||'<tr><td colspan="8">Tidak ada karyawan untuk pilihan ini.</td></tr>';
 }
 $('hkFil').addEventListener('click',e=>{ const b=e.target.closest('button[data-hkf]'); if(b){ hkF=b.dataset.hkf; renderKarHR(); } });
 $('hkCari').addEventListener('input',()=>renderKarHR());
+
+/* ===== ID Card: data dari Data karyawan (nama, jabatan, bagian, foto, No. NIK, logo PT) ===== */
+let idList=[];
+const ID_KEY='idcard:'+(PT?PT.kode:'kmi');
+const ID_TEMA=[['#111111','#ffffff','#555555'],['#0f1e33','#f2a516','#c88a0f'],['#7a0f1a','#ffd166','#7a0f1a'],['#0b5d3b','#a8e6b8','#0b5d3b'],['#1f4fbf','#bcd2ff','#1f4fbf'],['#4a2a7a','#e0c8ff','#4a2a7a']];
+const ID_DEF={warna:0,kertas:'a4',sub:'EMPLOYEE ID CARD',telp:'',alamat:'',ket:'Kartu ini milik perusahaan dan wajib dipakai selama berada di area kerja. Jika menemukan kartu ini, harap kembalikan ke alamat di bawah.'};
+let idSet; try{ idSet={...ID_DEF,...JSON.parse(localStorage.getItem(ID_KEY)||'{}')}; }catch(e){ idSet={...ID_DEF}; }
+const C39={"0":"nnnwwnwnn","1":"wnnwnnnnw","2":"nnwwnnnnw","3":"wnwwnnnnn","4":"nnnwwnnnw","5":"wnnwwnnnn","6":"nnwwwnnnn","7":"nnnwnnwnw","8":"wnnwnnwnn","9":"nnwwnnwnn","A":"wnnnnwnnw","B":"nnwnnwnnw","C":"wnwnnwnnn","D":"nnnnwwnnw","E":"wnnnwwnnn","F":"nnwnwwnnn","G":"nnnnnwwnw","H":"wnnnnwwnn","I":"nnwnnwwnn","J":"nnnnwwwnn","K":"wnnnnnnww","L":"nnwnnnnww","M":"wnwnnnnwn","N":"nnnnwnnww","O":"wnnnwnnwn","P":"nnwnwnnwn","Q":"nnnnnnwww","R":"wnnnnnwwn","S":"nnwnnnwwn","T":"nnnnwnwwn","U":"wwnnnnnnw","V":"nwwnnnnnw","W":"wwwnnnnnn","X":"nwnnwnnnw","Y":"wwnnwnnnn","Z":"nwwnwnnnn","-":"nwnnnnwnw",".":"wwnnnnwnn"," ":"nwwnnnwnn","*":"nwnnwnwnn"};
+function idBarcode(teks){
+  const s=String(teks||'').toUpperCase().split('').filter(c=>C39[c]&&c!=='*').join(''); if(!s) return '';
+  let x=0, r='';
+  ('*'+s+'*').split('').forEach((c,ci,a)=>{ C39[c].split('').forEach((w,i)=>{ const l=w==='w'?3:1; if(i%2===0) r+=`<rect x="${x}" y="0" width="${l}" height="10"/>`; x+=l; }); if(ci<a.length-1) x+=1; });
+  return `<svg viewBox="0 0 ${x} 10" preserveAspectRatio="none">${r}</svg><span>${esc(s)}</span>`;
+}
+function idKartu(x){
+  const o=x.o||{}, f=fotoOf(x), t=ID_TEMA[idSet.warna]||ID_TEMA[0], st=`--m:${t[0]};--a:${t[1]};--s:${t[2]}`;
+  const logo=document.querySelector('.logo')?.getAttribute('src')||'', pt=document.querySelector('.co')?.textContent.trim()||'';
+  const nm=title(x.nama), ini=x.nama.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('');
+  const dep=`<div class="idc" style="${st}"><div class="hole"></div><div class="ih">${logo?`<img src="${logo}" alt="">`:''}<div class="ico">${esc(pt)}</div><div class="idsb">${esc(idSet.sub)}</div></div>
+    <div class="iph" style="${f?`background-image:url('${f}')`:''}">${f?'':esc(ini)}</div>
+    <div class="iin"><div class="inm${nm.length>22?' pjg':''}">${esc(nm)}</div><div class="irl">${esc(x.dept||x.grup||'')}</div>${x.nik?`<div class="ino">${esc(x.nik)}</div>`:''}</div><div class="ift"></div></div>`;
+  const bel=`<div class="idc bk" style="${st}"><div class="hole"></div><h4>KETENTUAN</h4><p>${esc(idSet.ket)}</p>
+    <div class="idt"><div><b>No. NIK</b>:&nbsp;<span>${esc(x.nik||'-')}</span></div><div><b>Bagian</b>:&nbsp;<span>${esc(x.grup||'-')}</span></div><div><b>Tgl masuk</b>:&nbsp;<span>${o.masuk?esc(tglP(o.masuk)):'-'}</span></div>${idSet.telp?`<div><b>Telepon</b>:&nbsp;<span>${esc(idSet.telp)}</span></div>`:''}</div>
+    <div class="ibc">${idBarcode(x.nik)}</div><div class="iad">${esc(pt)}${idSet.alamat?'<br>'+esc(idSet.alamat):''}</div></div>`;
+  return [dep,bel];
+}
+function idRender(){
+  $('idWarna').innerHTML=ID_TEMA.map((t,i)=>`<button type="button" data-w="${i}" aria-pressed="${i===idSet.warna}" style="background:linear-gradient(135deg,${t[0]} 60%,${t[1]} 60%)" title="Warna ${i+1}"></button>`).join('');
+  $('idPrev').innerHTML=idList.map(x=>{ const [a,b]=idKartu(x); return `<div class="idpair">${a}${b}</div>`; }).join('');
+  const tanpa=idList.filter(x=>!x.nik).length, nofoto=idList.filter(x=>!fotoOf(x)).length;
+  $('idInfo').textContent=`${idList.length} kartu`+(tanpa?` · ${tanpa} belum punya No. NIK (isi Tanggal masuk / NIK dulu lewat Edit)`:'')+(nofoto?` · ${nofoto} belum ada foto`:'');
+}
+function idBuka(list){
+  idList=list; if(!list.length){ toast('Tidak ada karyawan aktif di daftar ini.'); return; }
+  $('idJudul').textContent=list.length===1?'ID Card — '+title(list[0].nama):`ID Card — ${list.length} karyawan`;
+  $('idKertas').value=idSet.kertas; $('idSub').value=idSet.sub; $('idTelp').value=idSet.telp; $('idAlamat').value=idSet.alamat; $('idKet').value=idSet.ket;
+  idRender(); $('idDlg').showModal();
+}
+const idSimpan=()=>{ try{ localStorage.setItem(ID_KEY,JSON.stringify(idSet)); }catch(e){} };
+[['idKertas','kertas'],['idSub','sub'],['idTelp','telp'],['idAlamat','alamat'],['idKet','ket']].forEach(([id,k])=>$(id).addEventListener('input',()=>{ idSet[k]=$(id).value; idSimpan(); if(k!=='kertas') idRender(); }));
+$('idWarna').addEventListener('click',e=>{ const b=e.target.closest('button[data-w]'); if(b){ idSet.warna=+b.dataset.w; idSimpan(); idRender(); } });
+$('idTutup').addEventListener('click',()=>$('idDlg').close());
+$('idCetak').addEventListener('click',()=>{
+  const k=idList.map(idKartu), kartu=idSet.kertas==='kartu', isi=[];
+  if(kartu) k.forEach(([a,b])=>isi.push(`<div class="pg">${a}</div>`,`<div class="pg">${b}</div>`));
+  else for(let i=0;i<k.length;i+=9){   // depan 3×3, lalu belakang dicerminkan per baris supaya pas saat dicetak bolak-balik
+    const g=k.slice(i,i+9), kos='<div class="idc kosong"></div>', bel=[];
+    for(let r=0;r<g.length;r+=3){ const row=g.slice(r,r+3).map(c=>c[1]); while(row.length<3) row.push(kos); bel.push(...row.reverse()); }
+    isi.push(`<div class="pg">${g.map(c=>c[0]).join('')}</div>`,`<div class="pg">${bel.join('')}</div>`);
+  }
+  $('idPrint').className=kartu?'kartu':''; $('idPrint').innerHTML=isi.join('');
+  $('idDlg').close(); document.body.classList.add('cetakID');
+  const selesai=()=>{ document.body.classList.remove('cetakID'); $('idPrint').innerHTML=''; window.removeEventListener('afterprint',selesai); $('idDlg').showModal(); };
+  window.addEventListener('afterprint',selesai);
+  setTimeout(()=>{ try{ window.print(); }catch(e){ toast('Tekan Ctrl+P untuk mencetak.'); } },150);
+});
+$('hkIdAll').addEventListener('click',async()=>{ if(!canEdit()) return; await renderKarHR(); idBuka(hkTampil.filter(x=>x.o?.aktif!==false)); });
+$('hkBody').addEventListener('click',async e=>{ const b=e.target.closest('button[data-hkid]'); if(!b) return; const x=(await hkRoster()).find(y=>y.nama===b.dataset.hkid); if(x) idBuka([x]); });
 $('hk_bagian').innerHTML=GROUPS.map(g=>`<option>${g}</option>`).join('');
 const HKFLD=['nik','nama','panggilan','bagian','jabatan','lahir','hp','masuk','kmulai','kakhir','dnama','dhub','dhp','catatan'];
 function hkPv(){ const f=hkFoto!==undefined?hkFoto:(hkEdit&&fotoOf({nama:hkEdit})); $('hkPv').innerHTML=f?`<img src="${f}" alt="">`:'👤'; }
