@@ -385,7 +385,7 @@ table.rk{width:100%;border-collapse:collapse}
 .hkb.red{background:#ff4b3e2e;color:#ff7a70}.hkb.yel{background:#f6c3442e;color:#f6c344}.hkb.grn{background:#2fc6a02e;color:#2fc6a0}.hkb.gry{background:#ffffff14;color:var(--mute)}
 #hkBody td{vertical-align:middle}#hkBody small{display:block;color:var(--mute);font-size:calc(var(--fs)*.75)}
 #hkBody tr.keluar{opacity:.75}#hkBody tr.keluar td:not(.hkaksi){opacity:.6}
-.hkaksi{white-space:nowrap;text-align:right}.hkaksi button{display:inline-block}.hkaksi button+button{margin-left:6px}.hkaksi .hkres{color:#ffb4ae}.hkaksi .hkdel{color:#ff7a70}
+.hknik{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}.hkaksi{white-space:nowrap;text-align:right}.hkaksi button{display:inline-block}.hkaksi button+button{margin-left:6px}.hkaksi .hkres{color:#ffb4ae}.hkaksi .hkdel{color:#ff7a70}
 .hkdlg{width:min(860px,96vw);max-height:94vh;border:1px solid var(--line);border-radius:14px;background:var(--panel,#1b1d21);color:var(--ink);padding:0}
 .hkdlg::backdrop{background:#000a}
 .hkdlg form{display:grid;gap:14px;padding:20px 22px;font-size:16px}
@@ -613,7 +613,7 @@ html.kiosk .ctl,html.kiosk .acts,html.kiosk .prog,html.kiosk .pager{display:none
       </div>
       <div class="iingat" id="hkIngat" hidden></div>
       <div class="ifil" id="hkFil" role="group" aria-label="Tampilkan karyawan"></div>
-      <div class="dwrap"><table class="itbl"><thead><tr><th>Nama</th><th>Tgl masuk</th><th>Kontrak</th><th>Tgl lahir</th><th>No. HP</th><th>Kontak darurat</th><th></th></tr></thead><tbody id="hkBody"></tbody></table></div>
+      <div class="dwrap"><table class="itbl"><thead><tr><th>NIK</th><th>Nama</th><th>Tgl masuk</th><th>Kontrak</th><th>Tgl lahir</th><th>No. HP</th><th>Kontak darurat</th><th></th></tr></thead><tbody id="hkBody"></tbody></table></div>
     </div>
     <dialog class="hkdlg" id="hkDlg"><form method="dialog" id="hkForm">
       <h3 id="hkJudul">Data karyawan</h3>
@@ -630,6 +630,7 @@ html.kiosk .ctl,html.kiosk .acts,html.kiosk .prog,html.kiosk .pager{display:none
         </div>
       </div>
       <fieldset><legend>Identitas</legend><div class="hkgrid">
+        <label>No. NIK (No. karyawan, 4 angka)<input id="hk_nik" inputmode="numeric" maxlength="4" placeholder="contoh: 0123" autocomplete="off"></label>
         <label>Nama lengkap *<input id="hk_nama" required maxlength="80"></label>
         <label>Nama panggilan<input id="hk_panggilan" maxlength="40"></label>
         <label>Bagian<select id="hk_bagian"></select></label>
@@ -1437,12 +1438,12 @@ async function hkRoster(){
 }
 async function bukaKar(){
   if(!canEdit()) return;
-  $('hkBody').innerHTML='<tr><td colspan="7">Memuat data karyawan…</td></tr>';
+  $('hkBody').innerHTML='<tr><td colspan="8">Memuat data karyawan…</td></tr>';
   try{
     const j=await sheetPost({action:'kar_list',pin:AUTH.pin});
     if(!j||!j.ok){ if(j&&j.err==='pin'){ AUTH=null; renderAuth(); } throw new Error(PIN_ERR[j&&j.err]||'ditolak'); }
     HK=j.kar; karMerge(HK);
-  }catch(e){ $('hkBody').innerHTML=`<tr><td colspan="7">Gagal memuat: ${esc(e?.message||e)}. Kalau baru dipasang, minta Admin memperbarui script Google Sheet.</td></tr>`; return; }
+  }catch(e){ $('hkBody').innerHTML=`<tr><td colspan="8">Gagal memuat: ${esc(e?.message||e)}. Kalau baru dipasang, minta Admin memperbarui script Google Sheet.</td></tr>`; return; }
   renderKarHR();
 }
 const HKF=[['semua','Semua'],['k30','⏰ Kontrak habis ≤ 30 hari'],['habis','⛔ Kontrak sudah habis'],['ultah','🎂 Ulang tahun bulan ini'],['nofoto','📷 Belum ada foto'],['kurang','✍️ Data belum lengkap'],['keluar','Sudah keluar']];
@@ -1460,7 +1461,7 @@ function hkCocok(x,f){
 }
 async function renderKarHR(){
   const all=await hkRoster(), q=$('hkCari').value.trim().toLowerCase();
-  const cari=all.filter(x=>!q||x.nama.toLowerCase().includes(q)||(x.dept||'').toLowerCase().includes(q)||(x.o?.panggilan||'').toLowerCase().includes(q)).filter(inGrp);
+  const cari=all.filter(x=>!q||x.nama.toLowerCase().includes(q)||(x.o?.nik||'').includes(q)||(x.dept||'').toLowerCase().includes(q)||(x.o?.panggilan||'').toLowerCase().includes(q)).filter(inGrp);
   $('hkFil').innerHTML=HKF.map(([k,l])=>{ const n=cari.filter(x=>hkCocok(x,k)).length; return `<button type="button" data-hkf="${k}" aria-pressed="${k===hkF}" class="${n||k===hkF?'':'zero'}">${l}<i>${n}</i></button>`; }).join('');
   const k30=all.filter(x=>hkCocok(x,'k30')), hb=all.filter(x=>hkCocok(x,'habis'));
   $('hkIngat').hidden=!(k30.length||hb.length);
@@ -1471,7 +1472,7 @@ async function renderKarHR(){
     if(o.kakhir){ const h=hariKe(o.kakhir); kon=`${o.kmulai?tglP(o.kmulai)+' – ':''}${tglP(o.kakhir)}<br><span class="hkb ${h<0?'red':h<=30?'red':h<=60?'yel':'grn'}">${h<0?`habis ${-h} hari lalu`:h===0?'habis hari ini':`sisa ${h} hari`}</span>`; }
     const ul=o.lahir&&parse(o.lahir).getMonth()===parse(TODAY).getMonth();
     const umur=o.lahir?Math.floor(lama(o.lahir).split(' ')[0]):'';
-    return `<tr class="${o.aktif===false?'keluar':''}"><td class="nm"><span class="av">${av(p)}</span><span><b>${esc(title(x.nama))}${o.panggilan?` <small style="display:inline">(${esc(o.panggilan)})</small>`:''}</b><small>${esc(x.grup)}${x.dept?' · '+esc(x.dept):''}${o.aktif===false?' · KELUAR'+((o.catatan||'').match(/^Resign (\S+)/)?' per '+(o.catatan.match(/^Resign (\S+)/)[1]):''):''}</small></span></td>
+    return `<tr class="${o.aktif===false?'keluar':''}"><td class="hknik">${o.nik?esc(o.nik):'<span class="hkb gry">—</span>'}</td><td class="nm"><span class="av">${av(p)}</span><span><b>${esc(title(x.nama))}${o.panggilan?` <small style="display:inline">(${esc(o.panggilan)})</small>`:''}</b><small>${esc(x.grup)}${x.dept?' · '+esc(x.dept):''}${o.aktif===false?' · KELUAR'+((o.catatan||'').match(/^Resign (\S+)/)?' per '+(o.catatan.match(/^Resign (\S+)/)[1]):''):''}</small></span></td>
       <td>${o.masuk?`${tglP(o.masuk)}<small>${lama(o.masuk)}</small>`:'<span class="hkb gry">—</span>'}</td>
       <td>${kon}</td>
       <td>${o.lahir?`${ul?'🎂 ':''}${tglP(o.lahir)}<small>${umur?umur+' tahun':''}</small>`:'<span class="hkb gry">—</span>'}</td>
@@ -1479,17 +1480,17 @@ async function renderKarHR(){
       <td>${o.dnama||o.dhp?`${esc(o.dnama||'')}${o.dhub?` <small style="display:inline">(${esc(o.dhub)})</small>`:''}<small>${esc(o.dhp||'')}</small>`:'<span class="hkb gry">—</span>'}</td>
       <td class="hkaksi"><button type="button" data-hk="${esc(x.nama)}">✏️ Edit</button>${o.aktif===false
         ?`<button type="button" data-hkon="${esc(x.nama)}" title="Kembalikan ke daftar karyawan aktif">↩ Aktifkan</button><button type="button" class="hkdel" data-hkdel="${esc(x.nama)}" title="Hapus permanen dari Google Sheet">🗑 Hapus</button>`
-        :`<button type="button" class="hkres" data-hkres="${esc(x.nama)}" title="Tandai karyawan ini sudah resign / keluar">🚪 Resign</button>`}</td></tr>`; }).join('')||'<tr><td colspan="7">Tidak ada karyawan untuk pilihan ini.</td></tr>';
+        :`<button type="button" class="hkres" data-hkres="${esc(x.nama)}" title="Tandai karyawan ini sudah resign / keluar">🚪 Resign</button>`}</td></tr>`; }).join('')||'<tr><td colspan="8">Tidak ada karyawan untuk pilihan ini.</td></tr>';
 }
 $('hkFil').addEventListener('click',e=>{ const b=e.target.closest('button[data-hkf]'); if(b){ hkF=b.dataset.hkf; renderKarHR(); } });
 $('hkCari').addEventListener('input',()=>renderKarHR());
 $('hk_bagian').innerHTML=GROUPS.map(g=>`<option>${g}</option>`).join('');
-const HKFLD=['nama','panggilan','bagian','jabatan','lahir','hp','masuk','kmulai','kakhir','dnama','dhub','dhp','catatan'];
+const HKFLD=['nik','nama','panggilan','bagian','jabatan','lahir','hp','masuk','kmulai','kakhir','dnama','dhub','dhp','catatan'];
 function hkPv(){ const f=hkFoto!==undefined?hkFoto:(hkEdit&&fotoOf({nama:hkEdit})); $('hkPv').innerHTML=f?`<img src="${f}" alt="">`:'👤'; }
 async function hkBuka(nama){
   hkEdit=nama||null; hkFoto=undefined; hkStop();
   const all=await hkRoster(), x=nama?all.find(y=>y.nama===nama):null, o=x?.o||{};
-  const v={nama:x?.nama||'',panggilan:o.panggilan||'',bagian:x?.grup||GROUPS[0],jabatan:x?.dept||'',lahir:o.lahir||'',hp:o.hp||'',masuk:o.masuk||(x?.mulai&&/^\d{4}-\d\d-\d\d$/.test(x.mulai)?x.mulai:''),kmulai:o.kmulai||'',kakhir:o.kakhir||'',dnama:o.dnama||'',dhub:o.dhub||'',dhp:o.dhp||'',catatan:o.catatan||''};
+  const v={nik:o.nik||'',nama:x?.nama||'',panggilan:o.panggilan||'',bagian:x?.grup||GROUPS[0],jabatan:x?.dept||'',lahir:o.lahir||'',hp:o.hp||'',masuk:o.masuk||(x?.mulai&&/^\d{4}-\d\d-\d\d$/.test(x.mulai)?x.mulai:''),kmulai:o.kmulai||'',kakhir:o.kakhir||'',dnama:o.dnama||'',dhub:o.dhub||'',dhp:o.dhp||'',catatan:o.catatan||''};
   HKFLD.forEach(f=>$('hk_'+f).value=v[f]);
   $('hk_aktif').value=o.aktif===false?'0':'1';
   $('hkJudul').textContent=nama?'Edit data karyawan':'Tambah karyawan baru';
@@ -1498,6 +1499,7 @@ async function hkBuka(nama){
   $('hkDlg').showModal(); $('hk_nama').focus();
 }
 $('hkTambah').addEventListener('click',()=>hkBuka(null));
+$('hk_nik').addEventListener('input',e=>{ const v=e.target.value.replace(/\D/g,'').slice(0,4); if(v!==e.target.value) e.target.value=v; });
 $('hkBody').addEventListener('click',e=>{ const b=e.target.closest('button[data-hk]'); if(b) hkBuka(b.dataset.hk);
   const r=e.target.closest('button[data-hkres],button[data-hkon]'); if(r) hkStatus(r.dataset.hkres||r.dataset.hkon,!!r.dataset.hkres);
   const d=e.target.closest('button[data-hkdel]'); if(d&&canEdit()){ const n=d.dataset.hkdel;
@@ -1513,7 +1515,7 @@ async function hkStatus(nama,resign){   // resign = tandai keluar; selain itu = 
     const m=t.trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/); if(!m){ toast('Format tanggal: 31/12/2026'); return; }
     cat=(`Resign ${pad(+m[1])}/${pad(+m[2])}/${m[3]}`+(cat?' · '+cat.replace(/^Resign \d\d\/\d\d\/\d{4}( · )?/,''):'')).slice(0,300);
   } else { if(!confirm(`Aktifkan lagi ${title(nama)} di daftar karyawan?`)) return; cat=cat.replace(/^Resign \d\d\/\d\d\/\d{4}( · )?/,''); }
-  const k={nama:x.nama,panggilan:o.panggilan||'',bagian:x.grup||GROUPS[0],jabatan:x.dept||'',lahir:o.lahir||'',hp:o.hp||'',masuk:o.masuk||(x.mulai&&/^\d{4}-\d\d-\d\d$/.test(x.mulai)?x.mulai:''),
+  const k={nik:o.nik||'',nama:x.nama,panggilan:o.panggilan||'',bagian:x.grup||GROUPS[0],jabatan:x.dept||'',lahir:o.lahir||'',hp:o.hp||'',masuk:o.masuk||(x.mulai&&/^\d{4}-\d\d-\d\d$/.test(x.mulai)?x.mulai:''),
     kmulai:o.kmulai||'',kakhir:o.kakhir||'',dnama:o.dnama||'',dhub:o.dhub||'',dhp:o.dhp||'',catatan:cat,aktif:!resign};
   if(!x.o){ const f=fotoOf({nama}); if(f&&/^data:image\//.test(f)&&f.length<49000) k.foto=f; }
   hkKirim({action:'kar_save',asal:nama,kar:k},resign?`${title(nama)} ditandai resign. Lihat di tab "Sudah keluar".`:`${title(nama)} aktif lagi.`);
@@ -1545,7 +1547,7 @@ async function hkKirim(body,pesan){
   try{
     const j=await sheetPost({...body,pin:AUTH.pin});
     if(!j||!j.ok){ if(j&&j.err==='pin'){ AUTH=null; renderAuth(); $('hkDlg').close(); }
-      throw new Error({dobel:'Nama ini sudah ada di daftar.',foto:'Foto terlalu besar atau formatnya tidak didukung.'}[j&&j.err]||PIN_ERR[j&&j.err]||'ditolak'); }
+      throw new Error({dobel:'Nama ini sudah ada di daftar.',foto:'Foto terlalu besar atau formatnya tidak didukung.',nik:'No. NIK harus 4 angka.',nikdobel:`No. NIK ini sudah dipakai ${title(String(j&&j.siapa||'karyawan lain'))}.`}[j&&j.err]||PIN_ERR[j&&j.err]||'ditolak'); }
     $('hkDlg').close(); toast(pesan); await bukaKar();
   }catch(e){ $('hkErr').textContent='Gagal: '+(e?.message||e); }
   finally{ $('hkSimpan').disabled=$('hkDel').disabled=false; }
@@ -1553,6 +1555,9 @@ async function hkKirim(body,pesan){
 $('hkForm').addEventListener('submit',e=>{ e.preventDefault(); if(!canEdit()) return;
   const k={}; HKFLD.forEach(f=>k[f]=$('hk_'+f).value.trim()); k.nama=k.nama.toUpperCase(); k.aktif=$('hk_aktif').value==='1';
   if(!k.nama){ $('hkErr').textContent='Nama wajib diisi.'; return; }
+  if(k.nik&&!/^\d{4}$/.test(k.nik)){ $('hkErr').textContent='No. NIK harus 4 angka, contoh 0123.'; $('hk_nik').focus(); return; }
+  const kembar=k.nik&&(HK||[]).find(o=>o.nik===k.nik&&o.nama!==hkEdit&&o.nama!==k.nama);
+  if(kembar){ $('hkErr').textContent=`No. NIK ${k.nik} sudah dipakai ${title(kembar.nama)}.`; $('hk_nik').focus(); return; }
   if(k.kmulai&&k.kakhir&&k.kakhir<k.kmulai){ $('hkErr').textContent='Kontrak berakhir tidak boleh sebelum kontrak mulai.'; return; }
   if(hkFoto!==undefined) k.foto=hkFoto;
   else if(!(HK||[]).some(o=>o.nama===hkEdit)){ const f=hkEdit&&fotoOf({nama:hkEdit}); if(f&&/^data:image\//.test(f)&&f.length<49000) k.foto=f; }
