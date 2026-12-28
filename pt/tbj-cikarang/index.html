@@ -699,7 +699,7 @@ html.kiosk .ctl,html.kiosk .acts,html.kiosk .prog,html.kiosk .pager{display:none
         <label>Jabatan<input id="hk_jabatan" maxlength="80"></label>
         <label>Status<select id="hk_aktif"><option value="1">Aktif</option><option value="0">Keluar</option></select></label>
         <label>Tanggal lahir<input type="date" id="hk_lahir"></label>
-        <label>Kategori ID Card<select id="hk_kat"><option value="">Otomatis (dari jabatan)</option><option>Manajemen</option><option>Staff</option><option>Operator</option></select></label>
+        <label>Kategori ID Card<select id="hk_kat"><option value="">Otomatis (dari jabatan)</option><option>Manajemen</option><option>Staff</option><option>Engineering</option><option>Operator</option></select></label>
         <label>Gol. darah<select id="hk_darah"><option value="">—</option><option>A</option><option>B</option><option>AB</option><option>O</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></label>
         <label>No. HP<input type="tel" id="hk_hp" maxlength="30"></label>
       </div></fieldset>
@@ -1571,7 +1571,7 @@ $('hkCari').addEventListener('input',()=>renderKarHR());
 let idList=[];
 const ID_KEY='idcard:'+(PT?PT.kode:'kmi');
 const ID_TEMA=[['#111111','#ffffff','#555555'],['#0f1e33','#f2a516','#c88a0f'],['#7a0f1a','#ffd166','#7a0f1a'],['#0b5d3b','#a8e6b8','#0b5d3b'],['#1f4fbf','#bcd2ff','#1f4fbf'],['#4a2a7a','#e0c8ff','#4a2a7a']];
-const ID_DEF={wM:1,wS:4,wO:3,warna:0,kertas:'a4',blk:'kalender',thn:0,sub:'EMPLOYEE ID CARD',telp:'',alamat:'',ket:'Kartu ini milik perusahaan dan wajib dipakai selama berada di area kerja. Jika menemukan kartu ini, harap kembalikan ke alamat di bawah.'};
+const ID_DEF={wM:1,wS:4,wE:2,wO:3,warna:0,kertas:'a4',blk:'kalender',thn:0,sub:'EMPLOYEE ID CARD',telp:'',alamat:'',ket:'Kartu ini milik perusahaan dan wajib dipakai selama berada di area kerja. Jika menemukan kartu ini, harap kembalikan ke alamat di bawah.'};
 let idSet; try{ idSet={...ID_DEF,...JSON.parse(localStorage.getItem(ID_KEY)||'{}')}; }catch(e){ idSet={...ID_DEF}; }
 // QR code (byte mode, ECC M, versi 1-15), dibuat di browser tanpa internet.
 function qrMatrix(text){
@@ -1653,12 +1653,14 @@ function idKalender(th){
 function idQrTeks(x,pt){ const o=x.o||{};
   return [`NIK: ${x.nik||'-'}`,`Nama: ${title(x.nama)}`,`HP: ${o.hp||'-'}`,`Departemen: ${x.grup||'-'}${x.dept?' / '+title(x.dept):''}`,
     `Gol. darah: ${o.darah||'-'}`,`Kontrak s/d: ${o.kakhir?tglP(o.kakhir):'-'}`,pt].join('\n'); }
-// Kategori kartu dari jabatan / bagian: Manajemen, Staff, Operator Produksi
-const ID_KAT={M:'MANAJEMEN',S:'STAFF',O:'OPERATOR PRODUKSI'};
-function idKategori(x){ const pk={Manajemen:'M',Staff:'S',Operator:'O'}[x.o?.kat]; if(pk) return pk;
+// Kategori kartu dari jabatan / bagian: Manajemen, Staff, Engineering (kecuali Maintenance Mold = Operator), Operator Produksi
+const ID_KAT={M:'MANAJEMEN',S:'STAFF',E:'ENGINEERING',O:'OPERATOR PRODUKSI'};
+function idKategori(x){ const pk={Manajemen:'M',Staff:'S',Engineering:'E',Operator:'O'}[x.o?.kat]; if(pk) return pk;
   const j=((x.dept||'')+' '+(x.o?.jabatan||'')).toUpperCase();
   if(/MANAJEMEN|MANAGEMENT|MANAGER|MANAJER|DIREKTUR|DIRECTOR|PRESIDEN|KOMISARIS|\bGM\b|KEPALA|KABAG|SUPERVISOR|\bSPV\b|\bHEAD\b|CHIEF|OWNER/.test(j)) return 'M';
   if(x.grup==='Staff'||/STAFF|ADMIN|\bHRD?\b|GENERAL AFFAIR|\bGA\b|ACCOUNT|FINANCE|KEUANGAN|PURCHAS|MARKETING|SALES|SEKRETAR|SECRETAR|\bIT\b|LEGAL/.test(j)) return 'S';
+  if(/MOLD/.test(j)) return 'O';   // Maintenance Mold tetap Operator
+  if(x.grup==='Engineering'||/ENGIN|\bENG\b/.test(j)) return 'E';
   return 'O'; }
 function idKartu(x){
   const o=x.o||{}, f=fotoOf(x), kat=idKategori(x), t=ID_TEMA[idSet['w'+kat]]||ID_TEMA[0], st=`--m:${t[0]};--a:${t[1]};--s:${t[2]}`;
