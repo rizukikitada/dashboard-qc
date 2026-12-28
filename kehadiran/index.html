@@ -692,14 +692,16 @@ html.kiosk .ctl,html.kiosk .acts,html.kiosk .prog,html.kiosk .pager{display:none
 
 <script>
 {
-const PERIODS = [{id:'2026-11',label:'Nov 2026 (24/10–23/11)'},{id:'2026-12',label:'Des 2026 (24/11–23/12)'}];
+const PT = null; /*PTCFG*/
+const PERIODS = PT?[]:[{id:'2026-11',label:'Nov 2026 (24/10–23/11)'},{id:'2026-12',label:'Des 2026 (24/11–23/12)'}];
 const ST = {H:'Hadir',T:'Terlambat',A:'Alpa',I:'Izin',SKD:'Sakit (SKD)',IP:'IP',X:'Tanpa keterangan',OFF:'Off day'};
 const SHORT = {H:'',T:'T',A:'A',I:'I',SKD:'S',IP:'P',X:'?',OFF:'OFF'};
 const ABSEN=['A','I','SKD','IP','X'];
 /* status of a person on a date: '' = Minggu/libur */
 const TODAY=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
 const stOf=(p,t)=>{const s=p.days[t]?.s; if(s&&s!=='X'&&ST[s]) return s; if(p.virt||t>TODAY) return ''; return parse(t).getDay()===0?'':'X'};
-const GROUPS = ['Operator','Engineering','PPIC','QC','Staff'];
+const GROUPS = PT?PT.groups:['Operator','Engineering','PPIC','QC','Staff'];
+const grupDari = j=>{ if(!PT) return 'Operator'; for(const [re,g] of PT.peta) if(new RegExp(re,'i').test(j||'')) return g; return PT.def; };
 const HARI = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
 const BULAN_P = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const BULAN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
@@ -812,7 +814,7 @@ function block(groups){
   return {h,n};
 }
 function renderHeat(){
-  const sets = grp==='Semua' ? [['Operator'],GROUPS.slice(1)] : [[grp]];
+  const sets = grp==='Semua' ? [[GROUPS[0]],GROUPS.slice(1)] : [[grp]];
   const blocks = sets.map(block).filter(b=>b.n>1);
   const N = Math.max(1,...blocks.map(b=>b.n));
   $('hms').style.setProperty('--cols',blocks.length||1);
@@ -844,7 +846,7 @@ function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTim
 function karList(){
   const inData=new Set(DATA?DATA.people.map(p=>key(p.nama)):[]);
   const L=(DATA?DATA.people:[]).map(p=>({k:key(p.nama),nama:p.nama,grup:p.grup,dept:p.dept,panggil:p.panggil,inData:true,p}));
-  for(const [k,o] of Object.entries(KAR)) if(!inData.has(k)) L.push({k,nama:o.nama,grup:GROUPS.includes(o.bagian)?o.bagian:'Operator',dept:o.jabatan,panggil:o.panggilan,inData:false,p:{nama:o.nama}});
+  for(const [k,o] of Object.entries(KAR)) if(!inData.has(k)) L.push({k,nama:o.nama,grup:GROUPS.includes(o.bagian)?o.bagian:grupDari(o.jabatan),dept:o.jabatan,panggil:o.panggilan,inData:false,p:{nama:o.nama}});
   return L;
 }
 function renderKar(){
@@ -890,7 +892,7 @@ function openEdit(k){
   $('kTitle').textContent=x?'Edit karyawan':'Tambah karyawan';
   $('kSub').textContent=x?(x.inData?'Ada di data absensi periode ini':'Belum ada di data absensi'):'Data absen tersambung otomatis bila namanya sama dengan file absensi';
   $('kNama').value=x?x.nama:''; $('kNama').readOnly=!!x;
-  $('kPanggil').value=x?(x.panggil||''):''; $('kBagian').value=x?x.grup:'Operator'; $('kJabatan').value=x?(x.dept||''):'';
+  $('kPanggil').value=x?(x.panggil||''):''; $('kBagian').value=x?x.grup:GROUPS[0]; $('kJabatan').value=x?(x.dept||''):'';
   $('kAv').innerHTML=av(x?x.p:{nama:'?'});
   $('jabList').innerHTML=[...new Set(karList().map(y=>y.dept).filter(Boolean))].sort().map(j=>`<option value="${esc(j)}">`).join('');
   const del=$('kDel'); del.hidden=!(x&&KAR[k]); del.textContent=x&&!x.inData?'Hapus karyawan':'Kembalikan ke data asli';
@@ -1007,7 +1009,7 @@ const absenId=(t,nama)=>t+'__'+key(nama);
 function overlayAbsen(d){
   const dts=datesOf(d), names=new Set(d.people.map(p=>p.nama));
   for(const t of dts) for(const nama in (HRIN[t]||{})) if(!names.has(nama)){ names.add(nama);
-    const o=KAR[key(nama)]; d.people.push({nama,grup:o&&GROUPS.includes(o.bagian)?o.bagian:'Operator',dept:o&&o.jabatan||'',mulai:null,days:{},virt:!!d.virtual}); }
+    const o=KAR[key(nama)]; d.people.push({nama,grup:o&&GROUPS.includes(o.bagian)?o.bagian:grupDari(o&&o.jabatan),dept:o&&o.jabatan||'',mulai:null,days:{},virt:!!d.virtual}); }
   for(const p of d.people){
     if(!p._days0) p._days0=p.days;
     const days={...p._days0};
@@ -1050,17 +1052,17 @@ function startAbsen(){
 }
 // ---- penyimpanan Google Sheet (dashboard GitHub; HRD tanpa akun Claude) ----
 let SHEET=null, AUTH=null;              // AUTH = {pin, role}
-const AUTH_KEY='kmiAbsenPin';
+const AUTH_KEY='kmiAbsenPin', PTQ=PT?'&pt='+PT.kode:'';
 async function sheetLoad(){
-  const r=await fetch(SHEET+'?from='+absenFrom(),{cache:'no-store'}); const j=await r.json();
+  const r=await fetch(SHEET+'?from='+absenFrom()+PTQ,{cache:'no-store'}); const j=await r.json();
   if(!j||!j.ok||!Array.isArray(j.rows)) throw new Error(j&&j.err||'format');
   applyHRIN(j.rows);
 }
 async function sheetPost(body){
-  const r=await fetch(SHEET,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+  const r=await fetch(SHEET,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(PT?{...body,pt:PT.kode}:body)});
   return r.json();
 }
-const PIN_ERR={pin:'PIN salah.',kunci:'Terlalu banyak PIN salah. Coba lagi 10 menit lagi.',format:'Data tidak valid.'};
+const PIN_ERR={pin:'PIN salah.',ptpin:'PIN ini tidak berlaku untuk PT ini.',pt:'Kode PT tidak dikenal oleh Google Sheet.',kunci:'Terlalu banyak PIN salah. Coba lagi 10 menit lagi.',format:'Data tidak valid.'};
 async function startSheet(){
   let url=null;
   try{ const r=await fetch('config.json',{cache:'no-store'}); if(r.ok){ const c=await r.json(); url=c&&c.sheetUrl; } }catch(e){}
@@ -1100,7 +1102,7 @@ async function makeVirtual(P){
   const base=PERIODS.filter(x=>!x.virtual).pop(), b=base?await getPer(base.id):{people:[]};
   const people=b.people.filter(p=>KAR[key(p.nama)]?.aktif!==false).map(p=>({nama:p.nama,grup:p._g??p.grup,dept:p._d??p.dept,mulai:p.mulai,days:{},virt:true}));
   const names=new Set(people.map(p=>p.nama));
-  for(const k in KAR){ const o=KAR[k], n=String(o.nama||'').trim().toUpperCase(); if(o.baru&&o.aktif!==false&&n&&!names.has(n)){ names.add(n); people.push({nama:n,grup:GROUPS.includes(o.bagian)?o.bagian:'Operator',dept:o.jabatan||'',mulai:null,days:{},virt:true}); } }
+  for(const k in KAR){ const o=KAR[k], n=String(o.nama||'').trim().toUpperCase(); if(o.baru&&o.aktif!==false&&n&&!names.has(n)){ names.add(n); people.push({nama:n,grup:GROUPS.includes(o.bagian)?o.bagian:grupDari(o.jabatan),dept:o.jabatan||'',mulai:null,days:{},virt:true}); } }
   return {mulai:P.mulai,selesai:P.selesai,label:P.dlabel,virtual:true,people};
 }
 const getPer=id=>PCACHE[id]||(PCACHE[id]=(()=>{const P=PERIODS.find(x=>x.id===id); return P&&P.virtual?makeVirtual(P):fetch(`data/${id}.json`).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});})()
@@ -1342,7 +1344,7 @@ $('iSave').addEventListener('click',async()=>{
 var HK=null, hkEdit=null, hkFoto, hkStream=null, hkF='semua';
 async function karLoad(){
   try{
-    const j=await fetch(SHEET+'?kar=1',{cache:'no-store'}).then(r=>r.json());
+    const j=await fetch(SHEET+'?kar=1'+PTQ,{cache:'no-store'}).then(r=>r.json());
     if(j&&j.ok&&Array.isArray(j.kar)) karMerge(j.kar);
   }catch(e){}
 }
@@ -1350,7 +1352,7 @@ function karMerge(list){
   const base=new Set(); for(const id in LOADED) if(!LOADED[id].virtual) for(const p of LOADED[id].people) base.add(key(p.nama));
   for(const o of list){ const k=key(o.nama); KAR[k]={...(KAR[k]||{}),nama:o.nama,panggilan:o.panggilan||'',bagian:o.bagian||'',jabatan:o.jabatan||'',foto:o.foto||'',aktif:o.aktif!==false,baru:!base.has(k)}; }
   for(const P of PERIODS) if(P.virtual) delete PCACHE[P.id];
-  applyKar(); if(DATA) try{ renderAll(); }catch(e){}
+  applyKar(); if(DATA&&DATA.virtual&&curPer) load(curPer); else if(DATA) try{ renderAll(); }catch(e){}
 }
 const tglP=t=>{ if(!t) return ''; const d=parse(t); return `${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}`; };
 const hariKe=t=>Math.round((parse(t)-parse(TODAY))/864e5);
@@ -1361,7 +1363,7 @@ async function hkRoster(){
   const m=new Map();
   for(const p of d.people) m.set(key(p.nama),{nama:p.nama,grup:p._g??p.grup,dept:p._d??p.dept,mulai:p.mulai});
   for(const o of HK||[]){ const k=key(o.nama), x=m.get(k)||{nama:o.nama}; x.o=o; if(o.bagian) x.grup=o.bagian; if(o.jabatan) x.dept=o.jabatan; m.set(k,x); }
-  return [...m.values()].map(x=>({...x,grup:GROUPS.includes(x.grup)?x.grup:'Operator',o:x.o||null}));
+  return [...m.values()].map(x=>({...x,grup:GROUPS.includes(x.grup)?x.grup:grupDari(x.dept),o:x.o||null}));
 }
 async function bukaKar(){
   if(!canEdit()) return;
@@ -1415,7 +1417,7 @@ function hkPv(){ const f=hkFoto!==undefined?hkFoto:(hkEdit&&fotoOf({nama:hkEdit}
 async function hkBuka(nama){
   hkEdit=nama||null; hkFoto=undefined; hkStop();
   const all=await hkRoster(), x=nama?all.find(y=>y.nama===nama):null, o=x?.o||{};
-  const v={nama:x?.nama||'',panggilan:o.panggilan||'',bagian:x?.grup||'Operator',jabatan:x?.dept||'',lahir:o.lahir||'',hp:o.hp||'',masuk:o.masuk||(x?.mulai&&/^\d{4}-\d\d-\d\d$/.test(x.mulai)?x.mulai:''),kmulai:o.kmulai||'',kakhir:o.kakhir||'',dnama:o.dnama||'',dhub:o.dhub||'',dhp:o.dhp||'',catatan:o.catatan||''};
+  const v={nama:x?.nama||'',panggilan:o.panggilan||'',bagian:x?.grup||GROUPS[0],jabatan:x?.dept||'',lahir:o.lahir||'',hp:o.hp||'',masuk:o.masuk||(x?.mulai&&/^\d{4}-\d\d-\d\d$/.test(x.mulai)?x.mulai:''),kmulai:o.kmulai||'',kakhir:o.kakhir||'',dnama:o.dnama||'',dhub:o.dhub||'',dhp:o.dhp||'',catatan:o.catatan||''};
   HKFLD.forEach(f=>$('hk_'+f).value=v[f]);
   $('hk_aktif').value=o.aktif===false?'0':'1';
   $('hkJudul').textContent=nama?'Edit data karyawan':'Tambah karyawan baru';
@@ -1470,7 +1472,7 @@ $('hkDel').addEventListener('click',()=>{ if(!hkEdit||!confirm(`Hapus data ${tit
 // ---- daftar data tersimpan (Area HRD) ----
 function pOf(nama){
   for(const id of Object.keys(LOADED).sort().reverse()){ const p=LOADED[id].people.find(x=>x.nama===nama); if(p) return p; }
-  const o=KAR[key(nama)]; return {nama,grup:o&&GROUPS.includes(o.bagian)?o.bagian:'Operator',dept:o&&o.jabatan||''};
+  const o=KAR[key(nama)]; return {nama,grup:o&&GROUPS.includes(o.bagian)?o.bagian:grupDari(o&&o.jabatan),dept:o&&o.jabatan||''};
 }
 function setMode(m){
   $('vInp').classList.toggle('mode-data',m==='data'); $('vInp').classList.toggle('mode-kar',m==='kar'); $('vInp').classList.toggle('mode-lain',m!=='harian');
@@ -1532,7 +1534,7 @@ $('dBody').addEventListener('click',async e=>{
 });
 
 // ---- salin laporan absen pagi untuk chat (format grup WA HRD KMI) ----
-const CHAT_KAT=['Staff','MTC','Assembly','Operator Welding','Crushing / Mixer Material','QC','PPIC','Setter / Leader','Dandory','Warehouse','Leader Produksi','Operator','PKL'];
+const CHAT_KAT=PT?GROUPS:['Staff','MTC','Assembly','Operator Welding','Crushing / Mixer Material','QC','PPIC','Setter / Leader','Dandory','Warehouse','Leader Produksi','Operator','PKL'];
 const nk=s=>String(s||'').toUpperCase().replace(/[^A-Z]/g,'');
 const CHAT_NAMA=(()=>{const m={},a={
   'Staff':['RIZKI CAHAYA PRAMADANI','AHMAD ZAHRUL FIRDAUS','M ZAINAL ARIFIN','RIZKI ARDIANSYAH PUTRANTO'],
@@ -1549,6 +1551,7 @@ const CHAT_NAMA=(()=>{const m={},a={
   '-':['SETIYA TRIYUDA','HADI WIJAYA','FITRIA OKTIAWANTI','OLIN MAHERSA','LANGIT PRIYANTO NUGROHO']};
   for(const k in a) for(const n of a[k]) m[nk(n)]=k; return m;})();
 function katChat(p){
+  if(PT) return p.grup;
   const m=CHAT_NAMA[nk(p.nama)]; if(m) return m;
   const d=String(p.dept||'').toLowerCase();
   if(/manajemen|accounting|hr\b|hr &|ga\b/.test(d)) return '-';
@@ -1656,6 +1659,7 @@ async function load(id){
     renderAll();
   }catch(err){ $('pctTxt').textContent='Data periode ini tidak bisa dimuat ('+err.message+').'; }
 }
+if(!PERIODS.length){ PERIODS.push(periodOf(TODAY)); renderPerOptions(); }
 load(PERIODS[PERIODS.length-1].id);
 const PRELOAD=Promise.allSettled(PERIODS.slice(-4).map(p=>getPer(p.id))).then(()=>loadRank());
 showView();
