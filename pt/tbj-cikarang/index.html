@@ -738,6 +738,7 @@ html.kiosk .ctl,html.kiosk .acts,html.kiosk .prog,html.kiosk .pager{display:none
         <label>Status<select id="hk_aktif"><option value="1">Aktif</option><option value="0">Keluar</option></select></label>
         <label>Tanggal lahir<input type="date" id="hk_lahir"></label>
         <label>Kategori ID Card<select id="hk_kat"><option value="">Otomatis (dari jabatan)</option><option>Manajemen</option><option>Staff</option><option>Engineering</option><option>Operator</option></select></label>
+        <label>ID Finger (No. ID di mesin absen)<input id="hk_finger" inputmode="numeric" maxlength="10" placeholder="contoh: 25" autocomplete="off"></label>
         <label>Gol. darah<select id="hk_darah"><option value="">—</option><option>A</option><option>B</option><option>AB</option><option>O</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></label>
         <label>No. HP<input type="tel" id="hk_hp" maxlength="30"></label>
       </div></fieldset>
@@ -1774,12 +1775,12 @@ $('idCetak').addEventListener('click',()=>{
 $('hkIdAll').addEventListener('click',async()=>{ if(!canEdit()) return; await renderKarHR(); idBuka(hkTampil.filter(x=>x.o?.aktif!==false)); });
 $('hkBody').addEventListener('click',async e=>{ const b=e.target.closest('button[data-hkid]'); if(!b) return; const x=(await hkRoster()).find(y=>y.nama===b.dataset.hkid); if(x) idBuka([x]); });
 $('hk_bagian').innerHTML=GROUPS.map(g=>`<option>${g}</option>`).join('');
-const HKFLD=['nik','nama','panggilan','bagian','jabatan','lahir','darah','kat','hp','masuk','kmulai','kakhir','dnama','dhub','dhp','catatan'];
+const HKFLD=['nik','nama','panggilan','bagian','jabatan','lahir','darah','kat','finger','hp','masuk','kmulai','kakhir','dnama','dhub','dhp','catatan'];
 function hkPv(){ const f=hkFoto!==undefined?hkFoto:(hkEdit&&fotoOf({nama:hkEdit})); $('hkPv').innerHTML=f?`<img src="${f}" alt="">`:'👤'; }
 async function hkBuka(nama){
   hkEdit=nama||null; hkFoto=undefined; hkStop();
   const all=await hkRoster(), x=nama?all.find(y=>y.nama===nama):null, o=x?.o||{};
-  const v={nik:x?.nik||'',nama:x?.nama||'',panggilan:o.panggilan||'',bagian:x?.grup||GROUPS[0],jabatan:x?.dept||'',lahir:o.lahir||'',darah:o.darah||'',kat:o.kat||'',hp:o.hp||'',masuk:o.masuk||(x?.mulai&&/^\d{4}-\d\d-\d\d$/.test(x.mulai)?x.mulai:''),kmulai:o.kmulai||'',kakhir:o.kakhir||'',dnama:o.dnama||'',dhub:o.dhub||'',dhp:o.dhp||'',catatan:o.catatan||''};
+  const v={nik:x?.nik||'',nama:x?.nama||'',panggilan:o.panggilan||'',bagian:x?.grup||GROUPS[0],jabatan:x?.dept||'',lahir:o.lahir||'',darah:o.darah||'',kat:o.kat||'',finger:o.finger||'',hp:o.hp||'',masuk:o.masuk||(x?.mulai&&/^\d{4}-\d\d-\d\d$/.test(x.mulai)?x.mulai:''),kmulai:o.kmulai||'',kakhir:o.kakhir||'',dnama:o.dnama||'',dhub:o.dhub||'',dhp:o.dhp||'',catatan:o.catatan||''};
   HKFLD.forEach(f=>$('hk_'+f).value=v[f]);
   hkNikAwal={masuk:v.masuk,nik:v.nik}; if(!PT) hkNikKmi();
   $('hk_aktif').value=o.aktif===false?'0':'1';
@@ -1812,7 +1813,7 @@ async function hkStatus(nama,resign){   // resign = tandai keluar; selain itu = 
     const m=t.trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/); if(!m){ toast('Format tanggal: 31/12/2026'); return; }
     cat=(`Resign ${pad(+m[1])}/${pad(+m[2])}/${m[3]}`+(cat?' · '+cat.replace(/^Resign \d\d\/\d\d\/\d{4}( · )?/,''):'')).slice(0,300);
   } else { if(!confirm(`Aktifkan lagi ${title(nama)} di daftar karyawan?`)) return; cat=cat.replace(/^Resign \d\d\/\d\d\/\d{4}( · )?/,''); }
-  const k={nik:PT?x.nik||'':'',nama:x.nama,panggilan:o.panggilan||'',bagian:x.grup||GROUPS[0],jabatan:x.dept||'',lahir:o.lahir||'',darah:o.darah||'',kat:o.kat||'',hp:o.hp||'',masuk:o.masuk||(x.mulai&&/^\d{4}-\d\d-\d\d$/.test(x.mulai)?x.mulai:''),
+  const k={nik:PT?x.nik||'':'',nama:x.nama,panggilan:o.panggilan||'',bagian:x.grup||GROUPS[0],jabatan:x.dept||'',lahir:o.lahir||'',darah:o.darah||'',kat:o.kat||'',finger:o.finger||'',hp:o.hp||'',masuk:o.masuk||(x.mulai&&/^\d{4}-\d\d-\d\d$/.test(x.mulai)?x.mulai:''),
     kmulai:o.kmulai||'',kakhir:o.kakhir||'',dnama:o.dnama||'',dhub:o.dhub||'',dhp:o.dhp||'',catatan:cat,aktif:!resign};
   if(!x.o){ const f=fotoOf({nama}); if(f&&/^data:image\//.test(f)&&f.length<49000) k.foto=f; }
   hkKirim({action:'kar_save',asal:nama,kar:k},resign?`${title(nama)} ditandai resign. Lihat di tab "Sudah keluar".`:`${title(nama)} aktif lagi.`);
@@ -1907,12 +1908,14 @@ async function cekBaca(file){
 function cekCocok(roster){
   const peta=cekPeta(), idx=new Map(roster.map(x=>[cekNorm(x.nama),x])), dipakai=new Map();
   const buang=s=>s.replace(/(KMI|TBJ|SBJ|SGJ|HGP|HIKARI)$/,'');
-  for(const m of CEK.orang){ m.x=null; const n=cekNorm(m.nm), n2=buang(n);
+  const fid=new Map(); roster.forEach(x=>{ const f=String(x.o?.finger||'').trim(); if(f) fid.set(f,x); });
+  for(const m of CEK.orang){ m.x=null; const x=fid.get(String(m.id).trim()); if(x){ m.x=x; m.lewat='ID'; dipakai.set(x.nama,m); } }
+  for(const m of CEK.orang){ if(m.x) continue; const n=cekNorm(m.nm), n2=buang(n);
     let c=idx.get(n)||idx.get(n2);
     if(!c&&n2.length>=4){ const k=roster.filter(x=>{ const r=cekNorm(x.nama); return r.length>=4&&(r.startsWith(n2)||n2.startsWith(r)); }); if(k.length===1) c=k[0]; }
-    if(c&&!dipakai.has(c.nama)){ m.x=c; dipakai.set(c.nama,m); } }
+    if(c&&!dipakai.has(c.nama)&&!(c.o?.finger)){ m.x=c; m.lewat='nama'; dipakai.set(c.nama,m); } }
   for(const nama in peta){ const m=CEK.orang.find(o=>o.id+'|'+o.nm===peta[nama]); const x=roster.find(r=>r.nama===nama);
-    if(m&&x){ const lama=dipakai.get(nama); if(lama) lama.x=null; if(m.x) dipakai.delete(m.x.nama); m.x=x; dipakai.set(nama,m); } }
+    if(m&&x&&!(x.o?.finger)){ const lama=dipakai.get(nama); if(lama) lama.x=null; if(m.x) dipakai.delete(m.x.nama); m.x=x; dipakai.set(nama,m); } }
   return dipakai;
 }
 // Data mesin untuk satu baris Data tersimpan: null bila belum ada file / tanggal di luar file
@@ -1967,14 +1970,14 @@ async function cekRender(){
     nTdk+=tdk; nBeda+=beda;
     if(q&&!x.nama.toLowerCase().includes(q)&&!m.nm.toLowerCase().includes(q)) continue;
     if(fil==='tdk'&&!tdk||fil==='beda'&&!beda||fil==='masalah'&&!tdk&&!beda) continue;
-    baris.push(`<tr><td class="cn" title="Di mesin: ${esc(m.nm)} (ID ${esc(m.id)})"><b>${esc(title(x.nama))}</b><small>Mesin: ${esc(m.nm)} · ID ${esc(m.id)}</small></td>${sel.join('')}</tr>`); }
+    baris.push(`<tr><td class="cn" title="Di mesin: ${esc(m.nm)} (ID ${esc(m.id)})"><b>${esc(title(x.nama))}</b><small>Mesin: ${esc(m.nm)} · ID ${esc(m.id)}${m.lewat==='ID'?' ✓':''}</small></td>${sel.join('')}</tr>`); }
   $('cekBody').innerHTML=baris.join('')||`<tr><td class="cn" colspan="${hari.length+1}">Tidak ada yang cocok dengan pilihan ini.</td></tr>`;
   const belum=roster.filter(x=>!dipakai.has(x.nama)), bebas=CEK.orang.filter(o=>!o.x&&Object.keys(o.scan).length).sort((a,b)=>a.nm.localeCompare(b.nm));
   const d1=parse(CEK.awal), d2=parse(CEK.akhir);
   $('cekInfo').innerHTML=`File <b>${esc(CEK.nama)}</b> · Lap. Log Absen ${d1.getDate()} ${BULAN[d1.getMonth()]} – ${d2.getDate()} ${BULAN[d2.getMonth()]} ${d2.getFullYear()} · ${dipakai.size} karyawan ditemukan di mesin. Arahkan kursor ke kotak untuk melihat jam mesin dan data dashboard.`;
   $('cekSum').innerHTML=`<b style="color:#ff8a1f">${nTdk}</b> hari tidak absen · <b style="color:#ff7a70">${nBeda}</b> beda data · <b style="color:#f6c344">${nBlm}</b> ada scan belum diinput`;
   const pk=cekPeta();
-  $('cekMap').innerHTML=belum.length?`<h4 style="margin:6px 0 0">Belum ketemu di mesin (${belum.length}) — pilih nama mesinnya:</h4>`+belum.map(x=>`<label><span style="min-width:200px">${esc(title(x.nama))}</span><select data-cek="${esc(x.nama)}"><option value="">— pilih nama di mesin —</option>${bebas.map(o=>`<option value="${esc(o.id+'|'+o.nm)}"${pk[x.nama]===o.id+'|'+o.nm?' selected':''}>${esc(o.nm)} (ID ${esc(o.id)})</option>`).join('')}</select></label>`).join(''):'';
+  $('cekMap').innerHTML=belum.length?`<h4 style="margin:6px 0 0">Belum ketemu di mesin (${belum.length}) — pilih nama mesinnya, atau isi <b>ID Finger</b> lewat ✏️ Edit di Data karyawan supaya tersimpan untuk semua komputer:</h4>`+belum.map(x=>`<label><span style="min-width:200px">${esc(title(x.nama))}</span><select data-cek="${esc(x.nama)}"><option value="">— pilih nama di mesin —</option>${bebas.map(o=>`<option value="${esc(o.id+'|'+o.nm)}"${pk[x.nama]===o.id+'|'+o.nm?' selected':''}>${esc(o.nm)} (ID ${esc(o.id)})</option>`).join('')}</select></label>`).join(''):'';
 }
 ['cekFile','cekFile2'].forEach(id=>$(id).addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; cekMasuk(f); }));
 $('cekDrop').addEventListener('click',e=>{ if(e.target.id!=='cekFile2') $('cekFile2').click(); });
