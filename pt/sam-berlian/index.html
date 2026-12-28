@@ -469,6 +469,18 @@ table.rk{width:100%;border-collapse:collapse}
 .kblk th{background:#e8e8e8;font-weight:700}
 .kblk td.l{text-align:left}
 .kblk tr.kmin td{background:#f1d4d4}
+.kblk tr.ks-T td,.ksw.ks-T,.rk td.ks-T{background:#fde4b3}
+.kblk tr.ks-I td,.ksw.ks-I,.rk td.ks-I{background:#e2d4f7}
+.kblk tr.ks-SKD td,.ksw.ks-SKD,.rk td.ks-SKD{background:#cfe0fb}
+.kblk tr.ks-A td,.ksw.ks-A,.rk td.ks-A{background:#f6a49c}
+.kblk tr.ks-IP td,.ksw.ks-IP,.rk td.ks-IP{background:#d3f0dc}
+.kblk tr.ks-OFF td,.ksw.ks-OFF,.rk td.ks-OFF{background:#dfe3e6}
+.ksw.kmin{background:#f1d4d4}
+.rk td[class*="ks-"]{color:#111}
+.kleg{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:6px 0 0;font-size:10px}
+.kleg span{display:inline-flex;align-items:center;gap:4px}
+.ksw{display:inline-block;width:14px;height:10px;border:1px solid #888}
+.rkleg{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:12px;color:var(--mute);margin:0 0 8px}.rkleg span{display:inline-flex;align-items:center;gap:5px}
 .kblk tr.ktot td{font-weight:700;background:#e8e8e8}
 .kblk .kttd{display:grid;grid-template-columns:repeat(3,170px);justify-content:end;gap:16px;margin-top:14px;text-align:center;font-size:11px}
 .kblk .kttd div{height:70px;display:flex;flex-direction:column;justify-content:space-between}
@@ -482,7 +494,7 @@ table.rk{width:100%;border-collapse:collapse}
   .kdoc{padding:0;margin:0}
   .kblk{break-after:page;margin:0}
   .kblk:last-child{break-after:auto}
-  .kblk th,.kblk tr.kmin td,.kblk tr.ktot td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .kblk th,.kblk td,.kblk .ksw{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 html.kiosk .ctl,html.kiosk .acts,html.kiosk .prog,html.kiosk .pager{display:none!important}
 </style>
@@ -707,7 +719,7 @@ html.kiosk .ctl,html.kiosk .acts,html.kiosk .prog,html.kiosk .pager{display:none
 
 <dialog id="dlgRk" aria-labelledby="rkTitle">
   <div class="dhd"><div><h2 id="rkTitle">Rekap per orang</h2><p>Ketuk judul kolom untuk mengurutkan, ketuk baris untuk detail.</p></div><button id="rkXls" class="pri" title="Unduh rekap sebagai file Excel ukuran A4">⬇ Unduh Excel</button><button class="close" aria-label="Tutup">✕</button></div>
-  <div class="dbd"><table class="rk" id="rk"></table>
+  <div class="dbd"><div class="rkleg" id="rkLeg"></div><table class="rk" id="rk"></table>
   <p class="note">% hadir = hari hadir ÷ (hari hadir + alpa + izin + sakit SKD + IP). Off day dan Minggu adalah libur, tidak dihitung sebagai absen. Tanpa keterangan = hari kerja tanpa catatan absen dan tanpa kode. Sumber: file KMI per periode, dicocokkan dengan sheet Rekap Absensi.</p></div>
 </dialog>
 
@@ -849,7 +861,7 @@ function renderTable(){
   const val=r=>['nama','grup','dept'].includes(sortKey)?r.p[sortKey]:(r.s[sortKey]??-1);
   rows.sort((a,b)=>{const x=val(a),y=val(b);return (typeof x==='string'?x.localeCompare(y):x-y)*sortDir});
   $('rk').innerHTML=`<thead><tr>${COLS.map(([k,n])=>`<th data-k="${k}" ${k===sortKey?`aria-sort="${sortDir>0?'ascending':'descending'}"`:''}>${n}${k===sortKey?(sortDir>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>`+
-  rows.map(({p,s})=>`<tr data-n="${esc(p.nama)}"><td>${esc(title(p.nama))}</td><td>${esc(p.grup)}</td><td>${esc(p.dept)}</td><td>${s.hadir}</td><td class="${s.T>=3?'bad':''}">${s.T||''}</td><td>${s.tl||''}</td><td class="${s.absen?'bad':''}">${s.absen||''}</td><td class="${s.A?'bad':''}">${s.A||''}</td><td>${s.I||''}</td><td>${s.SKD||''}</td><td>${s.IP||''}</td><td class="${s.X?'bad':''}">${s.X||''}</td><td style="color:var(--mute)">${s.OFF||''}</td><td>${s.lb?koma(s.lb):''}</td><td class="${s.pct!=null&&s.pct<90?'bad':''}">${s.pct==null?'–':koma(s.pct)+'%'}</td></tr>`).join('')+'</tbody>';
+  rows.map(({p,s})=>`<tr data-n="${esc(p.nama)}"><td>${esc(title(p.nama))}</td><td>${esc(p.grup)}</td><td>${esc(p.dept)}</td><td>${s.hadir}</td><td class="${s.T>=3?'bad':''} ${s.T?'ks-T':''}">${s.T||''}</td><td>${s.tl||''}</td><td class="${s.absen?'bad':''}">${s.absen||''}</td><td class="${s.A?'bad ks-A':''}">${s.A||''}</td><td class="${s.I?'ks-I':''}">${s.I||''}</td><td class="${s.SKD?'ks-SKD':''}">${s.SKD||''}</td><td class="${s.IP?'ks-IP':''}">${s.IP||''}</td><td class="${s.X?'bad':''}">${s.X||''}</td><td class="${s.OFF?'ks-OFF':''}">${s.OFF||''}</td><td>${s.lb?koma(s.lb):''}</td><td class="${s.pct!=null&&s.pct<90?'bad':''}">${s.pct==null?'–':koma(s.pct)+'%'}</td></tr>`).join('')+'</tbody>';
 }
 function openPerson(nama, focus){
   const p=DATA.people.find(x=>x.nama===nama); if(!p) return;
@@ -894,7 +906,7 @@ $('rk').addEventListener('click',e=>{
   if(th){const k=th.dataset.k; sortDir=k===sortKey?-sortDir:(['nama','grup','dept'].includes(k)?1:-1); sortKey=k; renderTable(); return;}
   const tr=e.target.closest('tr[data-n]'); if(tr) openPerson(tr.dataset.n);
 });
-$('btnRekap').addEventListener('click',()=>{renderTable();$('dlgRk').showModal()});
+$('btnRekap').addEventListener('click',()=>{renderTable();$('rkLeg').innerHTML='<b>Warna:</b>'+KWARNA.filter(([k])=>k!=='kmin').map(([k,l])=>`<span><i class="ksw ks-${k}"></i>${l}</span>`).join('');$('dlgRk').showModal()});
 document.querySelectorAll('dialog').forEach(d=>{
   d.addEventListener('click',e=>{if(e.target===d||e.target.closest('.close'))d.close()});
 });
@@ -1768,6 +1780,8 @@ const tglK=t=>{const d=parse(t);return pad(d.getDate())+'-'+BULAN[d.getMonth()]+
 const n2=v=>v?koma(Math.round(v*100)/100):'';
 const lapKop=lbl=>{const logo=document.querySelector('.logo')?.getAttribute('src')||''; return `<div class="kkop">${logo?`<img src="${logo}" alt="">`:''}<div><b>${esc(CO())}</b><span>ABSEN PT. SAM BERLIAN JAYA · ${esc(lbl)}</span></div></div>`;};
 const LAP_CODES=['A','I','OFF','SKD','IP'];
+const KWARNA=[['T','Terlambat / pulang cepat'],['I','Izin'],['SKD','Sakit (SKD)'],['A','Alpa'],['IP','Cuti (IP)'],['OFF','Off day'],['kmin','Minggu']];
+const KLEG='<div class="kleg"><b>Keterangan warna:</b>'+KWARNA.map(([k,l])=>`<span><i class="ksw ${k==='kmin'?'kmin':'ks-'+k}"></i>${l}</span>`).join('')+'</div>';
 function lapBlok(p,D,dts){
   const CODES=LAP_CODES;
     const T={a:0,g:0,lh:0,lm:0,hk:0,tl:0,A:0,I:0,OFF:0,SKD:0,IP:0};
@@ -1775,12 +1789,13 @@ function lapBlok(p,D,dts){
       const g=d.jk?Math.round(d.jk*2)/2:0, hk=work?(d.hk||1):0;
       T.a+=d.jk||0; T.g+=g; if(sun) T.lm+=d.lb||0; else T.lh+=d.lb||0; T.hk+=hk; T.tl+=d.tl||0; if(CODES.includes(s)) T[s]++;
       const k=c=>s===c?'1':'';
-      return `<tr${sun?' class="kmin"':''}><td>${tglK(t)}</td><td>${esc(d.in||(CODES.includes(s)?(s==='IP'?'Cuti':s):''))}</td><td>${esc(d.out||'')}</td><td>${n2(d.jk)}</td><td>${g?koma(g):''}</td><td>${!sun&&d.lb?koma(d.lb):''}</td><td>${sun&&d.lb?koma(d.lb):''}</td><td>${hk||''}</td><td>${d.tl?hhmm(d.tl):''}</td><td>${k('A')}</td><td>${k('I')}</td><td>${k('OFF')}</td><td>${k('SKD')}</td><td>${k('IP')}</td><td class="l">${esc([d.pc?'Pulang cepat '+hhmm(d.pc):'',d.n||''].filter(Boolean).join(' · '))}</td></tr>`}).join('');
+      return `<tr class="${['T','I','SKD','A','IP','OFF'].includes(s)?'ks-'+s:sun?'kmin':''}"><td>${tglK(t)}</td><td>${esc(d.in||(CODES.includes(s)?(s==='IP'?'Cuti':s):''))}</td><td>${esc(d.out||'')}</td><td>${n2(d.jk)}</td><td>${g?koma(g):''}</td><td>${!sun&&d.lb?koma(d.lb):''}</td><td>${sun&&d.lb?koma(d.lb):''}</td><td>${hk||''}</td><td>${d.tl?hhmm(d.tl):''}</td><td>${k('A')}</td><td>${k('I')}</td><td>${k('OFF')}</td><td>${k('SKD')}</td><td>${k('IP')}</td><td class="l">${esc([d.pc?'Pulang cepat '+hhmm(d.pc):'',d.n||''].filter(Boolean).join(' · '))}</td></tr>`}).join('');
     return {T,html:`<div class="kblk">${lapKop('Periode '+D.label)}
       <div class="kwho"><span><b>${esc(p.nama)}</b><br>${esc(p.dept||p.grup)}</span><span style="text-align:right">Bagian: ${esc(p.grup)}<br>Jam kerja 08:00 – 17:00</span></div>
       <table><thead><tr><th rowspan="2">Tanggal</th><th rowspan="2">Jam Datang</th><th rowspan="2">Jam Pulang</th><th colspan="2">Total Jam Kerja</th><th colspan="2">Lembur</th><th rowspan="2">Hari Kerja</th><th rowspan="2">Terlambat</th><th colspan="5">Keterangan</th><th rowspan="2">Catatan</th></tr>
       <tr><th>Aktual</th><th>Pembulatan</th><th>Harian</th><th>Minggu</th><th>A</th><th>I</th><th>OFF</th><th>SKD</th><th>IP</th></tr></thead>
       <tbody>${rows}<tr class="ktot"><td>Total</td><td></td><td></td><td>${n2(T.a)}</td><td>${koma(T.g)}</td><td>${koma(T.lh)}</td><td>${koma(T.lm)}</td><td>${koma(T.hk)}</td><td>${hhmm(T.tl)}</td><td>${T.A}</td><td>${T.I}</td><td>${T.OFF}</td><td>${T.SKD}</td><td>${T.IP}</td><td></td></tr></tbody></table>
+      ${KLEG}
       <div class="kttd"><div>Dibuat oleh,<span>( HRD )</span></div><div>Diperiksa oleh,<span>( ............ )</span></div><div>Disetujui oleh,<span>( ............ )</span></div></div></div>`};
 }
 function lapRekap(p,list){   // list: [{D,T}] urut dari bulan terlama
@@ -1843,9 +1858,9 @@ const colL=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m
 // gaya sel: 1 judul, 2 tebal, 3 kepala tabel, 4 isi kiri, 5 isi tengah, 6 total, 7 hari Minggu, 8 catatan kecil, 9 tengah (ttd), 10 tebal kanan
 const XSTY=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
 <fonts count="4"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="14"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font><font><i/><sz val="8"/><color rgb="FF555555"/><name val="Arial"/></font></fonts>
-<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8E8E8"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF1D4D4"/></patternFill></fill></fills>
+<fills count="10"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8E8E8"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF1D4D4"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFDE4B3"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE2D4F7"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFCFE0FB"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF6A49C"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD3F0DC"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDFE3E6"/></patternFill></fill></fills>
 <borders count="2"><border/><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/><diagonal/></border></borders>
-<cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="13"><xf/><xf fontId="1" applyFont="1"/><xf fontId="2" applyFont="1"/>
+<cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="19"><xf/><xf fontId="1" applyFont="1"/><xf fontId="2" applyFont="1"/>
 <xf fontId="2" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
 <xf borderId="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
 <xf borderId="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
@@ -1853,7 +1868,7 @@ const XSTY=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet x
 <xf fillId="3" borderId="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
 <xf fontId="3" applyFont="1"/><xf applyAlignment="1"><alignment horizontal="center"/></xf>
 <xf fontId="2" applyFont="1" applyAlignment="1"><alignment horizontal="right"/></xf>
-<xf fontId="1" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="4"/></xf><xf fontId="2" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="5"/></xf></cellXfs></styleSheet>`;
+<xf fontId="1" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="4"/></xf><xf fontId="2" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="5"/></xf><xf fillId="4" borderId="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf fillId="5" borderId="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf fillId="6" borderId="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf fillId="7" borderId="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf fillId="8" borderId="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf fillId="9" borderId="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf></cellXfs></styleSheet>`;
 async function logoXls(){   // logo PT dari kepala dashboard → {bytes, ext, cx, cy}
   const im=document.querySelector('.logo'), src=im?.getAttribute('src')||''; if(!src) return null;
   try{ const b=new Uint8Array(await (await fetch(src)).arrayBuffer()), m=/^data:image\/(png|jpe?g)/i.exec(src);
@@ -1863,7 +1878,7 @@ async function logoXls(){   // logo PT dari kepala dashboard → {bytes, ext, cx
 function xlsxBlob(sheets,logo){
   const M='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
   const files=sheets.map((sh,si)=>{
-    const W=[]; sh.rows.forEach(r=>r.forEach((c,ci)=>{ if(!c||[1,2,8,9,10,11,12].includes(c.s)) return; const n=String(c.v??'').length; W[ci]=Math.max(W[ci]||4,Math.min(32,n+2)); }));
+    const W=[]; sh.rows.forEach(r=>r.forEach((c,ci)=>{ if(!c||[1,2,8,9,10,11,12].includes(c.s)||c.leg) return; const n=String(c.v??'').length; W[ci]=Math.max(W[ci]||4,Math.min(32,n+2)); }));
     const cols=Array.from({length:sh.ncol},(_,i)=>`<col min="${i+1}" max="${i+1}" width="${(W[i]||6)*1.15}" customWidth="1"/>`).join('');
     const rows=sh.rows.map((r,ri)=>`<row r="${ri+1}"${r.some(c=>c&&c.s===3)?' ht="30" customHeight="1"':r[0]&&r[0].s===11?' ht="22" customHeight="1"':''}>`+r.map((c,ci)=>{ if(!c) return '';
       const a=colL(ci)+(ri+1), st=c.s?` s="${c.s}"`:'';
@@ -1888,13 +1903,15 @@ function xlsxBlob(sheets,logo){
     {name:'xl/styles.xml',data:XSTY});
   return zipBlob(files);
 }
+const XKS=['T','I','SKD','A','IP','OFF'];   // gaya 13–18
 function tblCells(tb){
   const out=[], mg=[], occ=[];
   [...tb.rows].forEach((tr,ri)=>{ occ[ri]=occ[ri]||[]; out[ri]=out[ri]||[]; let c=0;
     for(const td of tr.cells){ while(occ[ri][c]) c++;
       const rs=td.rowSpan||1, cs=td.colSpan||1;
       let v=td.textContent.replace(/[▲▼]/g,'').trim(); if(/^-?\d+(,\d+)?$/.test(v)) v=+v.replace(',','.');
-      let st=td.tagName==='TH'?3:tr.classList.contains('ktot')?6:tr.classList.contains('kmin')?7:td.classList.contains('l')?4:5;
+      const ks=XKS.find(k=>tr.classList.contains('ks-'+k)||td.classList.contains('ks-'+k));
+      let st=td.tagName==='TH'?3:tr.classList.contains('ktot')?6:ks?13+XKS.indexOf(ks):tr.classList.contains('kmin')?7:td.classList.contains('l')?4:5;
       if(st===5&&typeof v==='string'&&v.length>9) st=4;
       for(let a=0;a<rs;a++) for(let b=0;b<cs;b++){ (occ[ri+a]=occ[ri+a]||[])[c+b]=1; (out[ri+a]=out[ri+a]||[])[c+b]={v:a||b?'':v,s:st}; }
       if(rs>1||cs>1) mg.push([ri,c,ri+rs-1,c+cs-1]); c+=cs; } });
@@ -1910,6 +1927,7 @@ function lembarXls(name,blocks,land){   // blocks: [{judul,sub,kiri,kanan,tb,cat
     rows.push([]);
     const t0=rows.length; T.rows.forEach(x=>rows.push(x)); T.merges.forEach(([a,c,d,e])=>merges.push([a+t0,c,d+t0,e]));
     if(b.cat){ rows.push([{v:b.cat,s:8}]); }
+    { const lg=[{v:'Warna:',s:2,leg:1}]; KWARNA.forEach(([k,l],i)=>{ lg[i*2+1]={v:l,s:k==='kmin'?7:13+XKS.indexOf(k),leg:1}; }); rows.push([],lg); }
     rows.push([],[]);
     const pos=[n-6,n-4,n-2].map(x=>Math.max(0,x)), lab=['Dibuat oleh,','Diperiksa oleh,','Disetujui oleh,'], nm=['( HRD )','( ............ )','( ............ )'];
     const a=[], z=[]; pos.forEach((c,i)=>{ a[c]={v:lab[i],s:9}; z[c]={v:nm[i],s:9}; });
